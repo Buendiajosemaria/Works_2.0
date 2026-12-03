@@ -1,0 +1,506 @@
+// Index of work, hover previews, case sheets, contact form. No dependencies.
+(() => {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // One list drives the index, the previews and the case sheets.
+  const projects = [
+    {
+      slug: 'aston-martin', title: 'Aston Martin', discipline: 'Fluid simulation', context: 'Personal project',
+      vimeo: '1167886315', poster: 'assets/video/aston-preview.jpg', tag: '01',
+      text: 'Personal project; 30s motorsport homage exploring aerodynamics through fluid simulation. 644k poly vehicle model fully rigged and animated across Embergen and Blender. Rendered at 3840×2160 in Blender Cycles.',
+      tools: 'Rigging → fluid sim → texturing → lighting → rendering → post production. Blender, Embergen, Cycles.'
+    },
+    {
+      slug: 'andrea-lounge-chair', title: 'Andrea Lounge Chair', discipline: 'Product visualization', context: 'Recreation in two weeks',
+      vimeo: '943452326', tag: '02',
+      text: 'Recreation of the Andrea Lounge Chair by Claesson Koivisto Rune. 4 sequences across 6 camera angles. Hair simulation with 50K+ strands for fabric detail. Rendered at 3840×2160 in Blender Cycles. Turnaround: 2 weeks.',
+      tools: 'Blender, hair simulation, Cycles.'
+    },
+    {
+      slug: 'xo-archviz', title: 'XO Archviz', discipline: 'Architectural visualization', context: 'Own studio, Quito, 2023–2024',
+      vimeo: '939863488', poster: 'assets/img/xo-archviz.jpg', tag: '03',
+      text: 'Co-founded boutique archviz studio in Quito, Ecuador (2023–2024). Converted CAD data into a detailed 5-story mixed-use building. 23 interior spaces, 6 exterior angles. 42 final deliverables across 3 client projects.',
+      tools: 'CAD → Houdini → UE5 Blueprints → final render.'
+    },
+    {
+      slug: 'kara-solar', title: 'Kara Solar', discipline: '3D animation & production', context: 'NGO, 2021–2022',
+      link: 'https://karasolar.com/', poster: 'assets/img/kara-solar.jpg', tag: '04',
+      text: 'Producer and 3D animator, remote from Quito, for an NGO serving isolated rainforest communities. Sole producer and creator of 8 regionalized CG shorts for onboarding personnel across its active regions, handling 3D, compositing and post-production end to end. Integrated video with dynamic 3D sequences built in Unreal Engine, and converted CAD data into detailed 3D models of the NGO’s products to show their design and functionality.',
+      tools: 'CAD → 3D models → Unreal Engine sequences → compositing → post production.'
+    },
+    {
+      slug: 'auditiva', title: 'AUDITIVA', discipline: 'Real-time audiovisual', context: 'TouchDesigner × Unreal Engine',
+      vimeo: '939834458', poster: 'assets/video/auditiva-td.jpg', tag: '05',
+      text: 'Driftwood overgrowing with leaves and flowers, rendered out of Unreal Engine as an EXR image sequence. A 100+ node TouchDesigner network plays that sequence live and reacts to 48 kHz audio at 60 fps: the analysis of the sound drives how the frames move, mirror and displace.',
+      tools: 'Unreal Engine → EXR sequence → TouchDesigner (audio analysis, 100+ nodes) → real-time output.'
+    },
+    {
+      slug: 'ad-campaigns', title: 'Ad campaigns', discipline: 'Post-production direction', context: 'Director of Post Production',
+      text: 'Post-production direction for brand campaigns. Open a brand to see the work on Instagram.',
+      tools: 'Six brands on Instagram.',
+      brands: [
+        ['Quadriccio', 'https://www.instagram.com/quadriccio/', 'quadriccio'],
+        ['Be life', 'https://www.instagram.com/somosbelife/', 'belife'],
+        ['Vivi', 'https://www.instagram.com/somosviviec/', 'vivi'],
+        ['Waykana', 'https://www.instagram.com/waykana.ecuador/', 'waykana'],
+        ['El Cocinero', 'https://www.instagram.com/elcocineroec/', 'elcocinero'],
+        ['Palma de Oro', 'https://www.instagram.com/somospalmadeoroec/', 'palmadeoro']
+      ]
+    }
+  ];
+  const showreel = {
+    slug: 'showreel', title: 'Showreel', discipline: 'Selected work', context: '3D and post production',
+    youtube: 'KkAI6kBD7p8', poster: 'assets/video/reel-fallback.jpg',
+    text: 'Intention creates presence. Converting ideas to images, working internationally.', tools: ''
+  };
+  // AI evaluation roles. Wording and numbers follow the CV; nothing here beyond what it states.
+  const ai = [
+    {
+      slug: 'spacex-super-intelligence', title: 'SpaceX Super Intelligence', short: 'SpaceX SI',
+      discipline: 'AI Tutor, Image (contractor)', context: '04/2026 – present', period: '2026 – now',
+      text: 'Trains and evaluates Grok models across image, video, audio and 3D/interactive at SpaceX Super Intelligence (formerly xAI): 5,700+ tasks over 700+ hours of logged task time in 1,400+ evaluation queues. Remote, Starbase, Texas.',
+      bullets: [
+        'Trained and evaluated Grok models in 4 modalities (image, video, audio and 3D/interactive), submitting 5,700+ tasks over 700+ hours of logged task time in 1,400+ evaluation queues, including blind side-by-side comparisons against competitor models.',
+        'Rated generated and edited images and video on 8 criteria: visual quality, composition, motion quality, motion engagement, prompt adherence, subject consistency, audio quality and sync, and voice consistency. Wrote justifications tied to specific frames and timestamps for use as training data.',
+        'Hold the Express Lane badge for P0 (top-priority) video evaluations, which require watching every video in full with sound and citing concrete moments. Also rated long-form agent-generated videos of 16–180 seconds.',
+        'Applied 6+ years of film production and post-production experience to video understanding: wrote shot-level annotations of camera movement, camera angle, shot depth and depth of field, and audited AI-generated captions describing edits between source and target videos. Caught errors such as handheld footage labeled as a static camera.',
+        'Evaluated a speech-to-speech voice model against a competitor in spoken conversations of 4+ turns, rating transcription, pronunciation, accent, content and naturalness. Transcribed film-clip dialogue with speaker attribution, millisecond timestamps, and non-speech sounds.',
+        'Judged 307 Grok-generated 3D assets, animations and playable game prototypes on graphics, playability, quality of life and audio. For image-to-3D, scored shape and texture fidelity (thin parts, holes, floating geometry, baked-in lighting) as one of 3 blind raters per item.'
+      ],
+      tools: 'Multimodal model evaluation, side-by-side preference rating, speech and audio evaluation, 3D asset evaluation, shot-level video annotation.'
+    },
+    {
+      slug: 'alignerr', title: 'Alignerr', discipline: 'AI Data Analyst (contractor)', context: '03/2025 – 04/2026', period: '2025 – 2026',
+      text: 'Evaluated and annotated multimedia content for generative and analytical AI, including AI evaluation for Netflix. Remote, Fremont, California.',
+      bullets: [
+        'Evaluated and annotated multimedia content in 50+ projects, focusing on temporal structure, narrative flow, and visual composition to inform generative and analytical AI performance.',
+        'Identified key visual attributes across frames and sequences for research-driven initiatives advancing AI visual understanding.'
+      ],
+      tools: 'Multimedia content annotation, video understanding, training data curation, Labelbox.'
+    },
+    {
+      slug: 'outlier', title: 'Outlier', discipline: 'AI Data Analyst (contractor)', context: '10/2024 – 04/2026', period: '2024 – 2026',
+      text: 'Created training data and rated model outputs across business, advertising and creative domains, including RLHF training data for Meta, multimodal evaluation for OpenAI and voice data generation for xAI. Remote, Oakland, California.',
+      bullets: [
+        'Created and organized training data across business, advertising, and creative domains; wrote and refined prompts and model responses to improve output accuracy.',
+        'Assessed model outputs for factuality, relevance and quality, providing structured feedback to strengthen AI understanding and generation capabilities as part of an international team.'
+      ],
+      tools: 'RLHF, prompt engineering, response writing and rating, training data curation.'
+    }
+  ];
+  ai.forEach(a => { a.group = ai; });
+  projects.forEach(p => { p.group = projects; });
+  const bySlug = Object.fromEntries([...projects, ...ai, showreel].map(p => [p.slug, p]));
+
+  /* ---------- Index ---------- */
+  const list = document.querySelector('[data-index]');
+  list.innerHTML = projects.map(p => `
+    <li>
+      <a class="row" href="#${p.slug}" data-slug="${p.slug}">
+        <span class="row-title">${p.title}</span>
+        <span class="row-discipline">${p.discipline}</span>
+        <span class="row-context">${p.context}</span>
+      </a>
+    </li>`).join('') + `
+    <li>
+      <a class="row row-reel" href="#showreel" data-slug="showreel">
+        <span class="row-title">Showreel</span>
+        <span class="row-discipline">${showreel.discipline}</span>
+        <span class="row-context">${showreel.context}</span>
+      </a>
+    </li>`;
+
+  /* Hover preview: a small film window that trails the cursor (fine pointers only). */
+  const preview = document.querySelector('[data-preview]');
+  if (finePointer) {
+    let built = false, x = 0, y = 0, tx = 0, ty = 0, raf = 0, active = null;
+    const build = () => {
+      if (built) return; built = true;
+      preview.innerHTML = projects.map(p => p.vimeo
+        ? `<iframe data-for="${p.slug}" src="https://player.vimeo.com/video/${p.vimeo}?background=1&autoplay=1&muted=1&loop=1&dnt=1" tabindex="-1" title="" allow="autoplay"></iframe>`
+        : p.brands ? `<div class="preview-brands" data-for="${p.slug}">${p.brands.map(b => `<img src="assets/img/brands/${b[2]}.webp" alt="">`).join('')}</div>`
+        : `<img data-for="${p.slug}" src="${p.poster}" alt="">`).join('');
+    };
+    // Load the preview players only when the index comes near the screen.
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some(e => e.isIntersecting)) { build(); obs.disconnect(); }
+    }, { rootMargin: '600px 0px' }).observe(list);
+
+    const move = () => {
+      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+      preview.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(move) : 0;
+    };
+    list.addEventListener('pointermove', e => {
+      tx = e.clientX + 24; ty = e.clientY - preview.offsetHeight / 2;
+      if (tx + preview.offsetWidth > innerWidth - 16) tx = e.clientX - preview.offsetWidth - 24;
+      if (!active) { x = tx; y = ty; }
+      if (!raf) raf = requestAnimationFrame(move);
+    });
+    list.addEventListener('pointerover', e => {
+      const row = e.target.closest('.row'); if (!row) return;
+      active = row.dataset.slug;
+      if (!preview.querySelector(`[data-for="${active}"]`)) { preview.classList.remove('is-visible'); return; }
+      preview.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('is-on', el.dataset.for === active));
+      preview.classList.add('is-visible');
+    });
+    list.addEventListener('pointerleave', () => { active = null; preview.classList.remove('is-visible'); });
+  }
+
+  /* ---------- AI evaluation ---------- */
+  const aiList = document.querySelector('[data-ai]');
+  aiList.innerHTML = ai.map(a => `
+    <li>
+      <a class="row" href="#${a.slug}" data-slug="${a.slug}">
+        <span class="row-title">${a.title}</span>
+        <span class="row-discipline">${a.discipline.replace(' (contractor)', '')}</span>
+        <span class="row-context">${a.period}</span>
+      </a>
+    </li>`).join('');
+
+  /* The Alignerr card's bust (≈50 KB) loads as the section comes near, so the first hover has it. */
+  if (window.AsciiCards && AsciiCards.preload && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { AsciiCards.preload(); near.disconnect(); }
+    }, { rootMargin: '600px 0px' });
+    near.observe(document.querySelector('#ai'));
+  }
+
+  /* Hover: an ASCII motion card with the role's highlights trails the cursor (fine pointers). */
+  const asciiBox = document.querySelector('[data-ascii-preview]');
+  if (finePointer && window.AsciiCards) {
+    const card = AsciiCards.mount(asciiBox.querySelector('canvas'));
+    card.fit(innerWidth > 1700 ? 14 : innerWidth > 1240 ? 13 : 12);
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, active = null;
+    const move = () => {
+      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+      asciiBox.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(move) : 0;
+    };
+    aiList.addEventListener('pointermove', e => {
+      const w = asciiBox.offsetWidth, h = asciiBox.offsetHeight;
+      tx = e.clientX + 28; ty = Math.min(Math.max(12, e.clientY - h / 2), innerHeight - h - 12);
+      if (tx + w > innerWidth - 16) tx = e.clientX - w - 28;
+      if (!active) { x = tx; y = ty; }
+      if (!raf) raf = requestAnimationFrame(move);
+    });
+    aiList.addEventListener('pointerover', e => {
+      const row = e.target.closest('.row'); if (!row || row.dataset.slug === active) return;
+      active = row.dataset.slug;
+      card.show(active);
+      asciiBox.classList.add('is-visible');
+    });
+    aiList.addEventListener('pointerleave', () => { active = null; asciiBox.classList.remove('is-visible'); setTimeout(() => { if (!active) card.hide(); }, 240); });
+  }
+
+  /* ---------- Case sheet ---------- */
+  const sheet = document.querySelector('[data-case]');
+  const $ = s => sheet.querySelector(s);
+  let current = null, opener = null;
+
+  let sheetCard = null;
+  const media = p => {
+    if (p.bullets) return `<canvas class="ascii-canvas" aria-hidden="true"></canvas>`;
+    if (p.youtube) return `<iframe src="https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    if (p.vimeo) return `<iframe src="https://player.vimeo.com/video/${p.vimeo}?autoplay=1&dnt=1&color=ededed&title=0&byline=0&portrait=0" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    if (p.link) return `<figure class="case-still"><img src="${p.poster}" alt="The Kara Solar boat in the site's real-time scene"><a class="btn" href="${p.link}" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></figure>`;
+    return `<ul class="brand-grid">${p.brands.map(b => `<li><a href="${b[1]}" target="_blank" rel="noopener"><img src="assets/img/brands/${b[2]}.webp" alt=""><span>${b[0]}</span><span class="visually-hidden"> on Instagram (opens in a new tab)</span></a></li>`).join('')}</ul>`;
+  };
+
+  const openCase = (slug, fromHash) => {
+    const p = bySlug[slug]; if (!p) return;
+    current = p;
+    const isAI = !!p.bullets;
+    const labels = isAI ? ['Company', 'Role', 'Period'] : ['Project', 'Discipline', 'Context'];
+    sheet.querySelectorAll('[data-case-label]').forEach((el, i) => { el.textContent = labels[i]; });
+    $('[data-case-tools-label]').textContent = isAI ? 'Skills' : 'Pipeline & tools';
+    const list = $('[data-case-list]');
+    list.hidden = !isAI;
+    list.querySelector('ul').innerHTML = isAI ? p.bullets.map(b => `<li>${b}</li>`).join('') : '';
+    $('[data-case-title]').textContent = p.title;
+    $('[data-case-discipline]').textContent = p.discipline;
+    $('[data-case-context]').textContent = p.context;
+    $('[data-case-text]').textContent = p.text;
+    $('[data-case-tools]').textContent = p.tools;
+    $('[data-case-tools]').parentElement.hidden = !p.tools;
+    const group = p.group || [], i = group.indexOf(p);
+    $('[data-case-count]').textContent = i >= 0 ? `${i + 1} / ${group.length}` : '';
+    $('[data-case-next]').hidden = i < 0;
+    $('[data-case-next]').textContent = isAI ? 'Next role' : 'Next project';
+    $('[data-case-media]').classList.toggle('is-grid', !!p.brands);
+    $('[data-case-media]').classList.toggle('is-still', !!p.link);
+    $('[data-case-media]').classList.toggle('is-ascii', isAI);
+    if (sheetCard) { sheetCard.hide(); sheetCard = null; }
+    $('[data-case-media]').innerHTML = media(p);
+    if (isAI && window.AsciiCards) {
+      const box = $('[data-case-media]');
+      sheetCard = AsciiCards.mount(box.querySelector('canvas'));
+      const avail = Math.min(box.clientWidth || innerWidth, 860) - 32;
+      sheetCard.fit(Math.max(8, Math.min(16, Math.floor(avail / (sheetCard.cols * 0.6)))));
+      sheetCard.show(p.slug);
+    }
+    if (!sheet.open) { opener = fromHash ? null : document.activeElement; sheet.showModal(); }
+    sheet.scrollTop = 0;
+    if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
+  };
+  const closeCase = () => sheet.open && sheet.close();
+
+  sheet.addEventListener('close', () => {
+    if (sheetCard) { sheetCard.hide(); sheetCard = null; }
+    setTimeout(() => { if (!sheet.open) $('[data-case-media]').innerHTML = ''; }, 280);
+    if (location.hash && bySlug[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+    if (opener && opener.focus) opener.focus();
+  });
+  $('[data-close]').addEventListener('click', closeCase);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeCase(); });
+  $('[data-case-next]').addEventListener('click', () => {
+    const group = current.group, i = group.indexOf(current);
+    openCase(group[(i + 1) % group.length].slug);
+  });
+
+  /* ---------- Crawl: the pinned sections slow to a crawl but never stop ----------
+     Each 3D stage and AUDITIVA used to pin dead still while you scrolled through it. Now its pin
+     keeps moving up: at normal speed as it arrives, easing down to 4% of the scroll over about a
+     third of a screen, crawling, then easing back up as it leaves. The pin is taller than the
+     screen by the distance it crawls (S), so nothing shows beneath it, and the section gives that
+     distance back (negative margin) so the next one follows straight on.
+     Browsers with scroll-driven animations run it on the compositor (no lag behind the scroll): the
+     pinned stretch is the section's view timeline from `cover <screen height>` for T pixels.
+     Others update it on scroll. */
+  (() => {
+    const items = [...document.querySelectorAll('[data-stage], [data-auditiva]')]
+      .map(sec => ({ sec, pin: sec.querySelector('.stage-pin, .aud-pin'), name: sec.id.replace(/\W/g, '') }));
+    if (reduceMotion || !items.length) return;
+    const K = 0.04;
+    // Distance travelled at progress p (0..1 through the pinned stretch), in units of that stretch.
+    const F = (p, r) => {
+      const a = Math.min(p / r, 1), b = Math.max(0, (p - 1 + r) / r);
+      return K * p + (1 - K) * r / 3 * (1 - (1 - a) ** 3 + b ** 3);
+    };
+    const css = 'CSS' in window && CSS.supports('animation-timeline: view()');
+    const style = document.createElement('style');
+    document.head.append(style);
+    const layout = () => {
+      const vh = innerHeight;
+      let rules = '';
+      for (const it of items) {
+        if (it.sec.classList.contains('is-fallback')) {
+          Object.assign(it.pin.style, { height: '', transform: '', animation: '' });
+          it.sec.style.marginBottom = ''; it.sec.style.removeProperty('--crawl'); it.T = 0;
+          continue;
+        }
+        const span = it.sec.offsetHeight - vh;
+        it.r = Math.min(0.3, (vh * 0.3) / span);
+        const F1 = F(1, it.r);
+        it.S = (F1 * span) / (1 + F1);
+        it.T = span - it.S;
+        it.pin.style.height = `${vh + it.S}px`;
+        it.sec.style.marginBottom = `${-it.S}px`;
+        it.sec.style.setProperty('--crawl', `${it.S}px`);
+        it.sec.dataset.crawl = it.S.toFixed(2);
+        if (css) {
+          let kf = '';
+          for (let i = 0; i <= 40; i++) kf += `${(i * 2.5).toFixed(1)}%{transform:translate3d(0,${(-F(i / 40, it.r) * it.T).toFixed(2)}px,0)}`;
+          const n = it.name, id = CSS.escape(it.sec.id);
+          rules += `@keyframes crawl-${n}{${kf}}#${id}{view-timeline:--crawl-${n} block}` +
+            `#${id}>.stage-pin,#${id}>.aud-pin{animation:crawl-${n} linear both;animation-timeline:--crawl-${n};animation-range:cover ${vh}px cover ${(vh + it.T).toFixed(2)}px}`;
+        }
+      }
+      style.textContent = rules;
+      update();
+    };
+    const update = () => {
+      if (css) return;
+      for (const it of items) {
+        if (!it.T) continue;
+        const p = Math.min(1, Math.max(0, -it.sec.getBoundingClientRect().top / it.T));
+        it.pin.style.transform = p > 0 ? `translate3d(0,${(-F(p, it.r) * it.T).toFixed(2)}px,0)` : '';
+      }
+    };
+    if (!css) addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', layout);
+    // A stage that falls back (no WebGL) loses its pin, so lay out again when that happens.
+    const fallbacks = () => items.map(it => it.sec.classList.contains('is-fallback')).join();
+    let seen = fallbacks();
+    const mo = new MutationObserver(() => { const now = fallbacks(); if (now !== seen) { seen = now; layout(); } });
+    items.forEach(it => mo.observe(it.sec, { attributes: true, attributeFilter: ['class'] }));
+    layout();
+  })();
+
+  /* ---------- Clients: each one takes you to the work done for it ---------- */
+  document.querySelectorAll('.client[data-goto]').forEach(a => a.addEventListener('click', e => {
+    const row = document.querySelector(`.index-ai .row[data-slug="${a.dataset.goto}"]`);
+    if (!row) return;
+    e.preventDefault();
+    row.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    row.classList.remove('is-flash'); void row.offsetWidth; row.classList.add('is-flash');
+    row.focus({ preventScroll: true });
+  }));
+
+  /* ---------- Theatre: the full film, grown out of the preview or button that opened it ---------- */
+  const theatre = document.querySelector('[data-theatre]');
+  const screen = theatre.querySelector('[data-theatre-screen]');
+  let playing = null, theatreOpener = null;
+  const player = p => p.youtube
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+    : `<iframe src="https://player.vimeo.com/video/${p.vimeo}?autoplay=1&dnt=1&color=ededed&title=0&byline=0&portrait=0" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  const openTheatre = (slug, trigger) => {
+    const p = bySlug[slug]; if (!p || !(p.vimeo || p.youtube)) return;
+    playing = p; theatreOpener = trigger || null;
+    theatre.querySelector('[data-theatre-tag]').textContent = p.tag ? `${p.tag} ${p.title}` : p.title;
+    theatre.querySelector('[data-theatre-title]').textContent = p.discipline;
+    theatre.querySelector('[data-theatre-case]').hidden = p === showreel;
+    screen.innerHTML = player(p);
+    const frame = screen.querySelector('iframe');
+    theatre.showModal();
+    // Flight: the preview's rectangle grows into the screen, then the player fades in over it.
+    let from = null;
+    if (trigger) {
+      try { from = trigger.dataset.from ? JSON.parse(trigger.dataset.from) : null; } catch (err) { from = null; }
+      delete trigger.dataset.from;
+      if (!from) { const r = trigger.getBoundingClientRect(); from = { x: r.x, y: r.y, w: r.width, h: r.height }; }
+    }
+    // The flight (or, with reduced motion, a still) covers the screen until the player says it is
+    // ready; if it never does (blocked, offline), the still stays with a link to the film's page.
+    const to = screen.getBoundingClientRect();
+    const flight = document.createElement('div');
+    flight.className = 'theatre-flight';
+    if (p.poster) flight.style.backgroundImage = `url("${p.poster}")`;
+    Object.assign(flight.style, { left: to.x + 'px', top: to.y + 'px', width: to.width + 'px', height: to.height + 'px' });
+    theatre.append(flight);
+    if (from && !reduceMotion) {
+      const sx = from.w / to.width, sy = from.h / to.height;
+      flight.animate([
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${sx}, ${sy})`, opacity: 0.85 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 620, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
+    }
+    let landed = false;
+    const land = () => {
+      if (landed || playing !== p) return; landed = true;
+      removeEventListener('message', onMessage);
+      setTimeout(() => flight.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).finished.then(() => flight.remove()), 300);
+    };
+    const onMessage = e => {
+      if (e.source !== frame.contentWindow) return;
+      let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+      if (d && (d.event === 'ready' || d.event === 'onReady' || d.event === 'initialDelivery')) land();
+    };
+    addEventListener('message', onMessage);
+    if (p.youtube) frame.addEventListener('load', () => setTimeout(land, 400));
+    setTimeout(() => {
+      if (landed || playing !== p) return;
+      removeEventListener('message', onMessage);
+      const url = p.youtube ? `https://www.youtube.com/watch?v=${p.youtube}` : `https://vimeo.com/${p.vimeo}`;
+      const note = document.createElement('div');
+      note.className = 'theatre-fallback';
+      note.innerHTML = `<p class="mono">The player did not load here.</p><a class="btn" href="${url}" target="_blank" rel="noopener">Watch on ${p.youtube ? 'YouTube' : 'Vimeo'} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>`;
+      theatre.append(note);
+    }, 7000);
+  };
+  const closeTheatre = () => theatre.open && theatre.close();
+  theatre.addEventListener('close', () => {
+    screen.innerHTML = '';
+    theatre.querySelectorAll('.theatre-flight, .theatre-fallback').forEach(el => el.remove());
+    if (theatreOpener && theatreOpener.isConnected && getComputedStyle(theatreOpener).visibility !== 'hidden') theatreOpener.focus({ preventScroll: true });
+    playing = null;
+  });
+  theatre.querySelector('[data-theatre-close]').addEventListener('click', closeTheatre);
+  theatre.querySelector('[data-theatre-case]').addEventListener('click', () => { const p = playing; closeTheatre(); if (p) openCase(p.slug); });
+  theatre.addEventListener('click', e => { if (e.target === theatre) closeTheatre(); });
+
+  document.addEventListener('click', e => {
+    const row = e.target.closest('.row[data-slug]');
+    const play = e.target.closest('[data-play]');
+    const trigger = e.target.closest('[data-open]');
+    if (play) { e.preventDefault(); openTheatre(play.dataset.play, play); }
+    else if (row) { e.preventDefault(); openCase(row.dataset.slug); }
+    else if (trigger) { e.preventDefault(); openCase(trigger.dataset.open); }
+  });
+  const fromHash = () => { const s = location.hash.slice(1); if (bySlug[s]) openCase(s, true); };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+
+  /* ---------- Showreel hero: YouTube in the background, muted; a local stand-in if it cannot play ---------- */
+  const hero = document.querySelector('[data-hero]');
+  if (hero) {
+    const yt = hero.querySelector('[data-yt]');
+    const standIn = hero.querySelector('.hero-video');
+    let ytPlayer = null, ytPlaying = false, heroVisible = true;
+    const useStandIn = () => {
+      if (ytPlaying || reduceMotion) return;
+      if (!standIn.src) standIn.src = standIn.dataset.src;
+      if (heroVisible) standIn.play().then(() => hero.classList.add('is-standin')).catch(() => {});
+    };
+    if (!reduceMotion && !/[?&]noyt\b/.test(location.search)) {
+      window.onYouTubeIframeAPIReady = () => {
+        ytPlayer = new YT.Player(yt, {
+          host: 'https://www.youtube-nocookie.com', videoId: yt.dataset.yt,
+          playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: yt.dataset.yt, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+          events: {
+            onReady: e => { e.target.mute(); if (heroVisible) e.target.playVideo(); },
+            onStateChange: e => {
+              if (e.data === 1) { ytPlaying = true; hero.classList.add('is-playing'); standIn.pause(); }
+            }
+          }
+        });
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.onerror = useStandIn;
+      document.head.append(tag);
+      setTimeout(useStandIn, 3500);
+    } else if (!reduceMotion) useStandIn();
+    // Pause the reel while it is off screen.
+    new IntersectionObserver(([e]) => {
+      heroVisible = e.isIntersecting;
+      if (ytPlayer && ytPlayer.playVideo) heroVisible ? ytPlayer.playVideo() : ytPlayer.pauseVideo();
+      if (standIn.src) heroVisible ? standIn.play().catch(() => {}) : standIn.pause();
+    }).observe(hero);
+  }
+
+  /* ---------- Header: clear over the showreel and the stages, solid over everything else ---------- */
+  const bar = document.querySelector('.bar');
+  const immersive = [...document.querySelectorAll('[data-hero], [data-stage], [data-auditiva]')];
+  const setBar = () => {
+    const y = 40;
+    const over = immersive.some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y + 40; });
+    bar.classList.toggle('is-solid', !over);
+  };
+  setBar(); addEventListener('scroll', setBar, { passive: true });
+
+  /* ---------- Contact form: errors under each field, success only after Formspree answers ---------- */
+  const form = document.querySelector('[data-form]');
+  const status = form.querySelector('[data-form-status]');
+  const submit = form.querySelector('button[type="submit"]');
+  const messages = {
+    name: 'Please add your name.',
+    email: 'Please add an email address I can reply to, like name@example.com.',
+    message: 'Please write a short message about your project.'
+  };
+  const check = f => {
+    const ok = f.checkValidity();
+    f.setAttribute('aria-invalid', String(!ok));
+    document.getElementById(f.id + '-error').textContent = ok ? '' : messages[f.name];
+    return ok;
+  };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fields = [...form.querySelectorAll('input, textarea')];
+    const bad = fields.filter(f => !check(f));
+    if (bad.length) { bad[0].focus(); status.textContent = ''; return; }
+    submit.disabled = true; status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+      form.reset(); status.textContent = 'Thanks, your message is on its way. I will reply by email.';
+    } catch (err) {
+      status.textContent = 'The message could not be sent. Please try again in a moment.';
+    } finally { submit.disabled = false; }
+  });
+  form.querySelectorAll('input, textarea').forEach(f => f.addEventListener('blur', () => { if (f.getAttribute('aria-invalid') === 'true') check(f); }));
+
+  document.querySelector('[data-year]').textContent = new Date().getFullYear();
+  if (reduceMotion) document.documentElement.classList.add('reduce-motion');
+})();
