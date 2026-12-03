@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+assets/models/source.glb
+assets/models/clean.glb

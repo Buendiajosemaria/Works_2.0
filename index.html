@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>José María Ortega: 3D Design &amp; Visual Development</title>
+  <meta name="description" content="José María Ortega is a 3D designer, post-production director and AI evaluator based in Nürnberg, working internationally on fluid simulation, archviz, motion and product visualization.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="José María Ortega: 3D Design &amp; Visual Development">
+  <meta property="og:description" content="Intention creates presence. Converting ideas to images, working internationally from Nürnberg.">
+  <meta property="og:image" content="https://joseortega.work/assets/img/stage-poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="assets/js/stage.min.js">
+  <link rel="preload" href="assets/video/reel-fallback.jpg" as="image" fetchpriority="high">
+  <link rel="preconnect" href="https://www.youtube-nocookie.com">
+  <link rel="preconnect" href="https://player.vimeo.com">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#work">Skip to work</a>
+
+<header class="bar">
+  <nav class="bar-nav" aria-label="Main">
+    <a class="chip chip-strong" href="#top"><span class="name-long">José María Ortega</span><span class="name-short">J. M. Ortega</span></a>
+    <a class="chip" href="#work">Work</a>
+    <a class="chip" href="#ai">AI</a>
+    <a class="chip" href="#info">Info</a>
+    <a class="chip" href="#contact">Contact</a>
+  </nav>
+  <div class="bar-aside">
+    <span class="bar-note">Available for contract work &amp; collaborations</span>
+    <button class="chip chip-button" type="button" data-play="showreel">Showreel <span aria-hidden="true">▶</span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Showreel first. The reel plays muted behind the name; the button opens it with sound. -->
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <div class="hero-media" aria-hidden="true">
+      <img class="hero-poster" src="assets/video/reel-fallback.jpg" alt="" width="1280" height="720" fetchpriority="high">
+      <video class="hero-video" muted loop playsinline preload="none" data-src="assets/video/reel-fallback.mp4"></video>
+      <div class="hero-yt" data-yt="KkAI6kBD7p8"></div>
+    </div>
+    <div class="hero-copy">
+      <p class="mono"><span class="tag">Showreel</span> <span class="tag tag-dim">3D design &amp; post production</span></p>
+      <h1 class="display" id="hero-title">José María Ortega</h1>
+      <p class="intro-lede">3D design &amp; visual development. Intention creates presence: converting ideas to images, working internationally.</p>
+      <button class="film-cta" type="button" data-play="showreel">
+        <span class="film-cta-icon" aria-hidden="true">▶</span><span>Watch the showreel</span><span class="film-cta-time">with sound</span>
+      </button>
+    </div>
+    <nav class="hero-next" aria-label="On this page">
+      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Scroll into the work: four projects in real-time 3D, one in motion, and AI evaluation in ASCII</p>
+      <ol class="mono">
+        <li><a href="#s-aston"><span>01</span>Aston Martin</a></li>
+        <li><a href="#s-andrea"><span>02</span>Andrea Lounge Chair</a></li>
+        <li><a href="#s-xo"><span>03</span>XO Archviz</a></li>
+        <li><a href="#s-kara"><span>04</span>Kara Solar</a></li>
+        <li><a href="#s-auditiva"><span>05</span>AUDITIVA</a></li>
+        <li><a href="#ai"><span>06</span>AI evaluation</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  <!-- 01. The car in burnout smoke; the film plays in the dark above it. Scrolling moves the camera through four shots. -->
+  <section class="stage" id="s-aston" data-stage data-scene="smoke" aria-label="Aston Martin, real-time 3D">
+    <script type="application/json">
+      {
+        "model": "assets/models/hero.glb",
+        "modelRotationY": -90,
+        "background": "#0a0a0a",
+        "exposure": 1.0,
+        "camera": { "pos": [5.0, 0.95, 7.0], "look": [-1.6, 0.4, 0.2] },
+        "turn": 7,
+        "preview": {
+          "film": "aston-martin", "label": "Watch the film", "duration": "0:30",
+          "video": "assets/video/aston-preview.mp4", "poster": "assets/video/aston-preview.jpg",
+          "aspect": 1.7778, "gain": 0.85, "feather": 0.06, "depth": 6,
+          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
+        }
+      }
+    </script>
+    <div class="stage-pin">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture class="stage-poster" aria-hidden="true">
+        <source srcset="assets/img/stage-poster.webp" type="image/webp">
+        <img src="assets/img/stage-poster.jpg" alt="" width="1600" height="1000" loading="lazy">
+      </picture>
+      <p class="stage-status mono" data-stage-status>Loading model</p>
+
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">01 Aston Martin</span> <span class="tag tag-dim">Personal project</span></p>
+          <p class="chapter-line">A 30-second motorsport homage exploring aerodynamics through fluid simulation.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Model</span> <span class="tag tag-dim">644k polygons</span></p>
+          <p class="chapter-line">Vehicle fully rigged and animated across Embergen and Blender.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Render</span> <span class="tag tag-dim">3840 × 2160</span></p>
+          <p class="chapter-line">Smoke simulated in Embergen, rendered in Blender Cycles.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Film</span> <span class="tag tag-dim">30 s</span></p>
+          <p class="chapter-line">See the airflow in motion.</p>
+        </div>
+      </div>
+
+      <div class="stage-foot mono">
+        <span class="stage-index">01 / 05</span>
+        <span class="scroll-hint" aria-hidden="true">Scroll</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <button class="chip chip-button film-chip" type="button" data-play="aston-martin">Watch the film <span aria-hidden="true">▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. The chair in a dark terracotta studio, its film on a screen behind it. -->
+  <section class="stage" id="s-andrea" data-stage data-scene="studio" aria-label="Andrea Lounge Chair, real-time 3D">
+    <script type="application/json">
+      {
+        "model": "assets/models/chair.glb",
+        "background": "#0a0908",
+        "exposure": 1.0,
+        "lens": [30, 36, 46],
+        "sway": 0.25,
+        "camera": { "pos": [1.35, 0.95, 2.8], "look": [-0.25, 0.6, -0.2] },
+        "turn": 7,
+        "preview": {
+          "film": "andrea-lounge-chair", "label": "Watch the film",
+          "vimeo": "943452326", "aspect": 1.7778, "feather": 0.06, "depth": 3,
+          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
+        }
+      }
+    </script>
+    <div class="stage-pin">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/andrea-chair.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+      <p class="stage-status mono" data-stage-status>Loading model</p>
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">02 Andrea Lounge Chair</span> <span class="tag tag-dim">Product visualization</span></p>
+          <p class="chapter-line">A recreation of the Andrea Lounge Chair by Claesson Koivisto Rune, turned around in two weeks.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Textile</span> <span class="tag tag-dim">50K+ strands</span></p>
+          <p class="chapter-line">In the film, a hair simulation of more than 50,000 strands builds the fabric's detail.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Sequences</span> <span class="tag tag-dim">4 sequences · 6 angles</span></p>
+          <p class="chapter-line">Four sequences across six camera angles, rendered at 3840 × 2160 in Blender Cycles.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Film</span></p>
+          <p class="chapter-line">Watch the chair come together.</p>
+        </div>
+      </div>
+      <div class="stage-foot mono">
+        <span class="stage-index">02 / 05</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <button class="chip chip-button film-chip" type="button" data-play="andrea-lounge-chair">Watch the film <span aria-hidden="true">▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. XO Archviz: the still life from the studio's short films, its film on the backdrop. -->
+  <section class="stage" id="s-xo" data-stage data-scene="still" aria-label="XO Archviz, real-time 3D">
+    <script type="application/json">
+      {
+        "model": "assets/models/xo.glb",
+        "background": "#0b0a09",
+        "exposure": 1.0,
+        "lens": [30, 36, 46],
+        "sway": 0.25,
+        "camera": { "pos": [1.2, 0.95, 2.6], "look": [-0.12, 0.6, 0.0] },
+        "turn": 7,
+        "preview": {
+          "film": "xo-archviz", "label": "Watch the film",
+          "vimeo": "939863488", "aspect": 1.7778, "feather": 0.06, "depth": 2.5,
+          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
+        }
+      }
+    </script>
+    <div class="stage-pin">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/xo-archviz.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+      <p class="stage-status mono" data-stage-status>Loading model</p>
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">03 XO Archviz</span> <span class="tag tag-dim">Own studio · Quito · 2023–2024</span></p>
+          <p class="chapter-line">The boutique architectural visualization studio I co-founded in Quito, Ecuador.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">CAD to building</span> <span class="tag tag-dim">5 stories</span></p>
+          <p class="chapter-line">Converted CAD data into a detailed five-story mixed-use building.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">42 deliverables</span> <span class="tag tag-dim">23 interiors · 6 exteriors</span></p>
+          <p class="chapter-line">Forty-two final deliverables across three client projects, from CAD through Houdini to Unreal Engine.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Film</span></p>
+          <p class="chapter-line">A still life from the studio's short films. Watch them in full.</p>
+        </div>
+      </div>
+      <div class="stage-foot mono">
+        <span class="stage-index">03 / 05</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <button class="chip chip-button film-chip" type="button" data-play="xo-archviz">Watch the film <span aria-hidden="true">▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. Kara Solar's boat bobbing in clear tropical water. -->
+  <section class="stage stage-bright" id="s-kara" data-stage data-scene="lagoon" aria-label="Kara Solar boat, real-time 3D">
+    <script type="application/json">
+      {
+        "model": "assets/models/boat.glb",
+        "exposure": 0.8,
+        "sun": [0.55, 0.8, -0.25],
+        "draft": 0.24,
+        "lens": [30, 38, 52],
+        "sway": 0.6,
+        "camera": { "pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4] },
+        "turn": 7
+      }
+    </script>
+    <div class="stage-pin">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+      <p class="stage-status mono" data-stage-status>Loading model</p>
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">04 Kara Solar</span> <span class="tag tag-dim">NGO · 2021–2022</span></p>
+          <p class="chapter-line">Solar-powered river transport for isolated rainforest communities.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">CAD to 3D</span> <span class="tag tag-dim">Producer &amp; 3D animator</span></p>
+          <p class="chapter-line">I turned the NGO's CAD data into detailed 3D models that show how its boats are designed and how they work.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">8 CG shorts</span> <span class="tag tag-dim">Unreal Engine</span></p>
+          <p class="chapter-line">As sole producer, I made 8 regionalized CG shorts to onboard personnel across the NGO's regions, from 3D to post.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Kara Solar</span> <span class="tag tag-dim">karasolar.com</span></p>
+          <p class="chapter-line">Their boats run on sunlight. Go and see what they are building.</p>
+          <a class="btn btn-link" href="https://karasolar.com/" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+      <div class="stage-foot mono">
+        <span class="stage-index">04 / 05</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <a class="chip chip-button film-chip" href="https://karasolar.com/" target="_blank" rel="noopener">karasolar.com <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. AUDITIVA: the model is lost, so the renders carry it. Scrolling grows the driftwood in the
+       lighting pass, wipes to the final colour on the same frame, then shows the TouchDesigner side. -->
+  <section class="auditiva" id="s-auditiva" data-auditiva aria-labelledby="aud-title">
+    <div class="aud-pin">
+      <canvas class="aud-canvas" aria-hidden="true"></canvas>
+      <div class="aud-split" aria-hidden="true"><span class="mono">Final colour</span><span class="mono">Lighting only</span></div>
+      <figure class="aud-window" aria-hidden="true">
+        <div class="aud-window-bar mono"><span>TouchDesigner</span><span>audio in · 60 fps</span></div>
+        <video muted loop playsinline preload="none" poster="assets/video/auditiva-td.jpg" data-src="assets/video/auditiva-td.mp4"></video>
+      </figure>
+      <div class="aud-copy">
+        <div class="chapter is-active" data-aud-step>
+          <p class="mono"><span class="tag">05 AUDITIVA</span> <span class="tag tag-dim">Real-time audiovisual</span></p>
+          <p class="chapter-line">Driftwood overgrows with leaves and flowers, rendered out of Unreal Engine as an EXR sequence.</p>
+        </div>
+        <div class="chapter" data-aud-step>
+          <p class="mono"><span class="tag">Unreal Engine</span> <span class="tag tag-dim">Lighting / colour</span></p>
+          <p class="chapter-line">The lighting pass and the final colour, frame for frame.</p>
+        </div>
+        <div class="chapter" data-aud-step>
+          <p class="mono"><span class="tag">TouchDesigner</span> <span class="tag tag-dim">100+ nodes · 48 kHz</span></p>
+          <p class="chapter-line">A TouchDesigner network plays the sequence live, reacting to the audio at 60 fps.</p>
+        </div>
+        <div class="chapter" data-aud-step>
+          <h2 class="aud-title display" id="aud-title">AUDITIVA</h2>
+          <p class="chapter-line">Watch the sound grow a garden.</p>
+        </div>
+      </div>
+      <button class="disc" type="button" data-play="auditiva" aria-label="Watch the AUDITIVA film">
+        <video muted loop playsinline preload="none" poster="assets/video/auditiva-button.jpg" data-src="assets/video/auditiva-button.mp4" aria-hidden="true"></video>
+        <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="disc-path" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"/></defs>
+          <text><textPath href="#disc-path" textLength="520">WATCH THE FILM · AUDITIVA · WATCH THE FILM · AUDITIVA ·</textPath></text>
+        </svg>
+        <span class="disc-play" aria-hidden="true">▶</span>
+      </button>
+      <div class="stage-foot mono">
+        <span class="stage-index">05 / 05</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-aud-progress></span></span>
+        <button class="chip chip-button film-chip" type="button" data-play="auditiva">Watch the film <span aria-hidden="true">▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Index of work, after Kühl & Han: one row per project, preview on hover, case sheet on click -->
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="index-head mono" aria-hidden="true">
+      <span>Project</span><span>Discipline</span><span>Context</span>
+    </div>
+    <h2 class="visually-hidden" id="work-title">Selected work</h2>
+    <ul class="index" data-index></ul>
+    <div class="preview" data-preview aria-hidden="true"></div>
+  </section>
+
+  <!-- AI evaluation: one row per role, an ASCII motion card with the highlights on hover, the full entry on click -->
+  <section class="work ai" id="ai" aria-labelledby="ai-title">
+    <h2 class="mono section-label" id="ai-title">AI evaluation</h2>
+    <p class="ai-lede">Training and judging generative models across image, video, audio and 3D, with a film and post-production eye.</p>
+    <div class="index-head mono" aria-hidden="true">
+      <span>Company</span><span>Role</span><span>Period</span>
+    </div>
+    <ul class="index index-ai" data-ai></ul>
+    <p class="ai-credit">The bust in the Alignerr card is a scan of the head of Michelangelo’s David, from a plaster cast at <a href="https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645" target="_blank" rel="noopener">SMK – Statens Museum for Kunst / Scan the World</a> (CC0), optimised by <a href="https://sketchfab.com/3d-models/head-of-michelangelos-david-optimised-d29af50360624e5e9b1855666475380d" target="_blank" rel="noopener">Thomas Flynn</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
+    <div class="ascii-preview" data-ascii-preview aria-hidden="true"><canvas></canvas></div>
+  </section>
+
+  <section class="clients" aria-labelledby="clients-title">
+    <h2 class="mono section-label" id="clients-title">Selected clients</h2>
+    <!-- Each client takes you to the work done for it. -->
+    <ul class="client-list">
+      <li><a class="client" href="#ai" data-goto="spacex-super-intelligence"><img src="assets/img/clients/spacex-si.webp" alt="SpaceX Super Intelligence" width="319" height="170" loading="lazy"><span class="mono">AI Tutor (Image), training and evaluating Grok as a contractor</span></a></li>
+      <li><a class="client" href="#s-kara"><img src="assets/img/clients/kara-solar.webp" alt="Kara Solar" width="210" height="120" loading="lazy"><span class="mono">3D Design, Post Production</span></a></li>
+      <li><a class="client" href="#ai" data-goto="outlier"><img src="assets/img/clients/meta.webp" alt="Meta" width="515" height="120" loading="lazy"><span class="mono">AI Training &amp; RLHF via Outlier</span></a></li>
+      <li><a class="client" href="#ai" data-goto="alignerr"><img src="assets/img/clients/netflix.webp" alt="Netflix" width="446" height="120" loading="lazy"><span class="mono">AI Evaluation via Alignerr</span></a></li>
+      <li><a class="client" href="#ai" data-goto="outlier"><img src="assets/img/clients/openai.webp" alt="OpenAI" width="435" height="120" loading="lazy"><span class="mono">Multimodal AI Evaluation via Outlier</span></a></li>
+      <!-- SharkNinja (3D Design), hidden for now: <li><img src="assets/img/clients/sharkninja.webp" alt="SharkNinja" width="533" height="120" loading="lazy"><span class="mono">3D Design</span></li> -->
+    </ul>
+  </section>
+
+  <section class="info" id="info" aria-labelledby="info-title">
+    <h2 class="mono section-label" id="info-title">Info</h2>
+    <p class="statement">DAAD scholar turning fluid simulations, motion capture pipelines, and AI training into work that ships internationally.</p>
+    <div class="info-grid">
+      <figure class="portrait">
+        <picture>
+          <source srcset="assets/img/jose-ortega.webp" type="image/webp">
+          <img src="assets/img/jose-ortega.jpg" alt="José María Ortega standing in front of a historic stone building" width="900" height="1316" loading="lazy">
+        </picture>
+      </figure>
+      <div class="bio">
+        <p>I'm José, a 3D Designer, Post Production Director, and AI training specialist currently based in Nürnberg, Germany, pursuing a Master's in Design for Digital Futures on a DAAD scholarship at TH Georg Simon Ohm.</p>
+        <p>Before moving to Germany, I spent five years building across Ecuador's creative industry, engineering an inertial motion capture pipeline at Imán Transmedia that helped win the Taicca Innovative Content Grant, co-founding a small boutique architectural visualization studio, XO Archviz, to deliver architectural walkthroughs for commercial developments, and directing post-production at WINGMAN for brands like DANEC. I've also produced 3D visualizations for solar energy campaigns reaching indigenous communities across Latin America and Oceania through Kara Solar.</p>
+        <p>Today I train and evaluate Grok models across image, video, audio and 3D as an AI Tutor at SpaceX Super Intelligence (formerly xAI). Before that I produced fluid simulations and 3D assets for Brick Design SF, and evaluated multimodal outputs, annotated film sequences and generated RLHF training data for models deployed by Meta, Netflix, OpenAI and xAI through Outlier and Alignerr.</p>
+        <p>Trilingual. Cambridge-certified English, native Spanish, B2 German. Available for contract work, creative collaboration, and art direction worldwide.</p>
+        <p>I absolutely love videogames and all things media, I believe in the power of intention, passion, and the present moment as drivers for a fulfilling life. Send me a message if you would like to get in touch!</p>
+      </div>
+      <div class="tools">
+        <h3 class="mono">Tools &amp; skills</h3>
+        <ul class="mono">
+          <li>Blender</li><li>After Effects</li><li>Unreal Engine 5</li><li>DaVinci Resolve</li><li>ComfyUI</li><li>Figma</li>
+          <li>Premiere Pro</li><li>Photoshop</li><li>TouchDesigner</li><li>Motion Capture</li><li>Fluid Simulation</li><li>RLHF &amp; AI Evaluation</li>
+        </ul>
+        <h3 class="mono">Based in</h3>
+        <p>Nürnberg, working worldwide</p>
+        <h3 class="mono">Specialties</h3>
+        <p>3D Design, Post Production, AI Training &amp; Deployment</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <h2 class="display contact-title" id="contact-title">Let's work together.</h2>
+    <form class="contact-form" action="https://formspree.io/f/xgolnool" method="POST" novalidate data-form>
+      <div class="field">
+        <label class="mono" for="name">Name</label>
+        <input type="text" id="name" name="name" autocomplete="name" required placeholder="Your name" aria-describedby="name-error">
+        <p class="field-error" id="name-error"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required placeholder="your@email.com" aria-describedby="email-error">
+        <p class="field-error" id="email-error"></p>
+      </div>
+      <div class="field field-wide">
+        <label class="mono" for="message">Message</label>
+        <textarea id="message" name="message" rows="4" required placeholder="Tell me about your project..." aria-describedby="message-error"></textarea>
+        <p class="field-error" id="message-error"></p>
+      </div>
+      <div class="form-foot">
+        <button type="submit" class="btn">Send message</button>
+        <p class="form-status" role="status" data-form-status></p>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>José María Ortega</p>
+  <p>Nürnberg, Germany</p>
+  <p><a href="https://instagram.com/eljosemariaortega" target="_blank" rel="noopener">Instagram</a> · <a href="https://linkedin.com/in/joseworks" target="_blank" rel="noopener">LinkedIn</a></p>
+  <p>© <span data-year>2026</span></p>
+</footer>
+
+<!-- Case sheet, after Kühl & Han's case pages: meta row, context, film, credits -->
+<dialog class="case" data-case aria-labelledby="case-title">
+  <div class="case-bar">
+    <span class="mono" data-case-count></span>
+    <button class="chip chip-button" type="button" data-close autofocus>Close</button>
+  </div>
+  <div class="case-meta">
+    <div><p class="mono" data-case-label>Project</p><h2 id="case-title" data-case-title></h2></div>
+    <div><p class="mono" data-case-label>Discipline</p><p data-case-discipline></p></div>
+    <div><p class="mono" data-case-label>Context</p><p data-case-context></p></div>
+  </div>
+  <p class="case-text" data-case-text></p>
+  <div class="case-media" data-case-media></div>
+  <div class="case-list" data-case-list hidden>
+    <p class="mono">What I did</p>
+    <ul></ul>
+  </div>
+  <div class="case-foot">
+    <div><p class="mono" data-case-tools-label>Pipeline &amp; tools</p><p data-case-tools></p></div>
+    <button class="chip chip-button" type="button" data-case-next>Next project</button>
+  </div>
+</dialog>
+
+<!-- Theatre: the full film, grown out of whatever preview or button opened it -->
+<dialog class="theatre" data-theatre aria-labelledby="theatre-title">
+  <div class="theatre-bar">
+    <p class="mono"><span class="tag" data-theatre-tag></span> <span id="theatre-title" data-theatre-title></span></p>
+    <div class="theatre-actions">
+      <button class="chip chip-button" type="button" data-theatre-case>Project details</button>
+      <button class="chip chip-button" type="button" data-theatre-close autofocus>Close</button>
+    </div>
+  </div>
+  <div class="theatre-screen" data-theatre-screen></div>
+</dialog>
+
+<script src="assets/js/ascii.js" defer></script>
+<script src="assets/js/auditiva.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script type="module" src="assets/js/stage.min.js"></script>
+</body>
+</html>

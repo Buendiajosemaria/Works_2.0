@@ -1,0 +1,130 @@
+# Design notes: joseortega.work (V2)
+
+References: XK Studio (full-bleed media, mono chips), Kühl & Han (text index, case sheets), Dominik Fojcik (real-time 3D as the showpiece). The work carries the colour; the site stays neutral.
+
+## Structure
+
+1. **Showreel**: the site opens on the showreel (YouTube, muted, in the background), the name, a "Watch the showreel" button (theatre, with sound) and a scroll invitation listing the segments below. If YouTube cannot play within 3.5 s (blocked, offline, `?noyt`), a 17 s stand-in cut from the Aston Martin and AUDITIVA renders plays instead (`assets/video/reel-fallback.mp4`).
+2. **Five project segments**, numbered 01–05, each 300–420vh of scroll:
+   - 01 **Aston Martin**: the F1 car in burnout smoke on dark asphalt, lit like the film (`data-scene="smoke"`).
+   - 02 **Andrea Lounge Chair**: the chair in a dark terracotta studio after the film's backdrop (`data-scene="studio"`).
+   - 03 **XO Archviz**: the still life from the studio's short films, two vases on the side table and the chrome jack floating in front, in window light (`data-scene="still"`).
+   - 04 **Kara Solar**: the NGO's solar canoe bobbing in clear tropical water under a clear sky (`data-scene="lagoon"`). Links to karasolar.com.
+   - 05 **AUDITIVA**: no model survives, so the renders carry it (`assets/js/auditiva.js`, below).
+   No section stops dead: each slows to a crawl (4% of the scroll) and never halts (see Crawl).
+   Each stage holds one framing: the camera does not move. Scrolling turns the model gently (7° across the whole section, about twice the pointer's own sway) while the captions change. No close-ups: the web models do not hold detail up close.
+   Each 3D segment plays its film on a backdrop behind the model that fills the top half of the screen, edge to edge (the model stands in front and overlaps its lower edge), with a "Watch the film" chip on its lower-left corner; the chip, the backdrop itself and the foot button all open the theatre.
+3. **Index**: one large text row per project (Project / Discipline / Context). Hover shows a small film preview that trails the cursor; click opens the case sheet.
+4. **AI evaluation**: one row per role (Company / Role / Period). Hover shows an ASCII motion card with the role's highlights; click opens the full CV entry in the case sheet, with the same card animating in place of a film.
+5. **Selected clients**: logos in white, role underneath; each one takes you to the work done for it: SpaceX SI, Meta, Netflix and OpenAI scroll to their row in AI evaluation (SpaceX SI; Meta and OpenAI → Outlier; Netflix → Alignerr) and light it up, Kara Solar goes to its segment. SpaceX Super Intelligence (contractor, AI Tutor for Grok) replaces xAI. SharkNinja is hidden (commented out in `index.html`) until José confirms.
+6. **Info**: statement, portrait, bio, tools.
+7. **Contact**: form (Formspree).
+8. **Theatre**: full-screen dialog with the full film. It grows out of the preview's rectangle (or the button) that opened it, holds the still until the player reports ready, and falls back to a link to the film's page if the player never loads. "Project details" opens the case sheet.
+9. **Case sheet**: full-screen dialog. Project, discipline, context; short text; full-width film (or ASCII card); for AI roles the full list of what was done; pipeline and tools (skills for AI roles); next project or role. Each case has its own address (`#xo-archviz`, `#spacex-super-intelligence`).
+
+Direction for 3D projects: each one gets a representative mesh of the work in its own real-time stage where possible, like the Aston Martin. The stage is driven by the JSON block in the page, so a new project needs a model, one framing, a film backdrop and captions.
+
+## Tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--bg` | `#0a0a0a` | Everything |
+| `--fg` | `#ededed` | Text, active chips, buttons |
+| `--dim` | `#8c8c8c` | Secondary text, idle index rows (5.9:1 on `--bg`) |
+| `--line` | `#232323` | Section rules |
+| `--ai` | `#56b4e9` | AI section only: ASCII cards, list markers (Okabe–Ito sky blue, the CV's AI colour) |
+
+Type: **Instrument Sans** (variable, 400–700) for display and text, tight tracking on large sizes. **DM Mono** 400/500 for labels and chips, uppercase, +0.06em. Both self-hosted in `assets/fonts` (OFL).
+
+## The 3D stages
+
+- Source: `src/stage.js` (boots each stage when it comes within about a screen of the viewport), `src/rig.js` (renderer, scroll, camera path, chapters, visibility), `src/preview.js` (the film preview), `src/scenes/{aston,chair,lagoon}.js`. Build with `npm install`, then `npm run build` (writes `assets/js/stage.min.js`).
+- Shared JSON keys: `model`, `camera` (`pos`, `look`: the one framing), `turn` (degrees the model turns across the whole scroll, default 7), `lens` (fov wide / medium / narrow screens), `sway` (pointer parallax), `exposure`, `preview`. Narrow screens use a wider lens, pull the camera back and centre the subject.
+
+### Film preview (`src/preview.js`)
+
+- `video` + `poster`: a muted loop we host (`assets/video/aston-preview.mp4`, 11 s seamless, 1280 × 720, 2.5 MB) drawn as a soft-edged plane inside the scene, so the car occludes it and the smoke drifts in front.
+- `vimeo`: for films we only have on Vimeo (the chair). A Vimeo background player sits behind a transparent canvas; a plane in the scene cuts a soft hole in the canvas and the player is warped onto that plane with a CSS `matrix3d`, so it still sits behind the model in perspective. The hole opens only once the player reports ready, so a blocked player never shows. Replace with `video` when an MP4 of the chair film is available.
+- Placement: the backdrop is fixed in the world, square to the stage's camera, `depth` beyond the look point, and sized on every resize to fill `rect` of the screen (left, top, right, bottom as fractions; `rectNarrow` for portrait screens). Default `[0, 0.06, 1, 0.48]`: the top half, edge to edge, after José's reference. The film is cropped to cover it; a Vimeo player sits in a box with the backdrop's proportions and covers it.
+
+### Andrea Lounge Chair (`src/scenes/chair.js`)
+
+- Model: the delivery GLB (11 MB) through `scripts/chair.mjs` (drops the frosted-glass panel and the three backdrop planes, removes the fabric's transmission) and `gltf-transform optimize` (meshopt, WebP textures at 1024): `assets/models/chair.glb`, 0.8 MB. Native metres, front toward +Z.
+- Look: near-black studio with a terracotta floor (the film's backdrop colour, taken down), warm spot key front-left with soft shadows, cool rim behind-right, softbox environment for the lacquered frame. The textile uses sheen in place of the Cycles transmission. The frame is red like the upholstery (the delivery file had it blue; `chair.mjs` sets it).
+
+### Crawl (`site.js`)
+
+- The stages and AUDITIVA used to pin dead still. Now the pin keeps moving: normal speed as it arrives, easing down to 4% of the scroll over about a third of a screen, crawling, then easing back up as it leaves (speed `K + (1-K)·ramp²`, ramps of ~0.3 screen).
+- The pin is taller than the screen by the distance it crawls (`--crawl`, S), so nothing shows beneath it; the section gives S back with a negative bottom margin, so the next section follows straight on. Captions, foot and disc sit S above the pin's bottom; 3D stages frame the screen-sized top of the taller canvas (`camera.setViewOffset`), and the extra strip shows more floor as the stage crawls up.
+- Runs as a CSS scroll-driven animation (each section's view timeline, `cover <screen height>` for the pinned stretch) where supported, so it never lags the scroll; elsewhere it updates on scroll. Off with reduced motion.
+
+### XO Archviz (`src/scenes/xo.js`)
+
+- Model: the studio's side table (Unreal glTF with its dark wood textures) and two vases and the jack (FBX from the "Modern House" set, centimetres, Z-up, with collision hulls). The FBX files were converted in the browser with three's FBXLoader + GLTFExporter (no FBX tool runs here), then `scripts/xo.mjs` merges all four into one file (metres, hulls dropped) and `gltf-transform optimize` (meshopt, WebP at 2048, `--join false --flatten false` so the pieces stay separate): `assets/models/xo.glb`, 0.6 MB.
+- Layout from the films: both vases side by side on the table, the jack floating in front of them, toward the camera; it bobs and turns slowly.
+- Materials: the table keeps its wood; the vases came without textures (one pointed at a marble texture that wasn't included), so one is dark ceramic and one white marble (procedural veins); the jack is chrome.
+- Light: a low warm sun through a window (the spot projects the panes), cool fill and rim, dark micro-concrete floor. The film (Vimeo) plays on the backdrop.
+
+### Kara Solar (`src/scenes/lagoon.js`)
+
+- Model: the Unreal OBJ export (140 MB, one object, unwelded, no materials) through `scripts/boat-prep.py` (welds, splits into parts, classes each part: hull, canopy, metal, solar panel, seat, motor, fitting; drops duplicated panels; metres, hull bottom at 0, bow +Z) and `scripts/boat.mjs` (simplifies each part with an absolute error, creased normals, one mesh per class), then `gltf-transform meshopt`: `assets/models/boat.glb`, 0.36 MB, 36k triangles from 577k.
+- Materials are set in the scene by class name; the solar cells are a canvas texture (6 × 10 cells, busbars).
+- Water: Gerstner swell (4 waves, calm) plus scrolling ripple normals; Fresnel sky reflection from a cube capture of the sky; sun glint; refraction to a virtual sandy bed (deepening away from the boat) with caustics and the boat's shadow cast along the sun; the submerged hull seen through the surface from a first pass rendered without the water; absorption per channel for the turquoise. The water is not drawn inside the hull: the hull's waterline outline is measured from the mesh at load.
+- The boat heaves, pitches and rolls from the swell height under bow, stern and both sides; the scroll adds the gentle turn. No film backdrop yet (no Kara Solar footage).
+- Sky: a clear tropical gradient with a sun glow (not Preetham, which washed out at the low angles these shots use).
+
+### AUDITIVA (`assets/js/auditiva.js`)
+
+- The project: driftwood overgrowing with leaves and flowers, rendered out of Unreal as an EXR sequence; a 100+ node TouchDesigner network plays the sequence live and reacts to 48 kHz audio at 60 fps.
+- Section (420vh): scrolling grows the driftwood in the lighting-only pass (on black, like the page); a wipe, left to right, reveals the final colour of the same frame (the two renders are frame-matched: the lighting pass runs at half speed, so colour time × 1.94); the TouchDesigner window slides in with the screen recording; then the title and a round button (the live output in a disc, the label circling it) into the film.
+- Frames: `assets/seq/auditiva/{l,c}00–71.webp`, 1280 × 720, 4 MB for both passes, loaded coarse to fine (every 8th frame first). Re-extract with the commands in the commit that added them, or: colour `-t 22 -vf fps=36/11`, lighting `-t 42.68 -vf setpts=PTS/1.94,fps=36/11` plus a lift of black to `#0a0a0a`.
+
+### Aston Martin (`src/scenes/aston.js`)
+
+- Settings live in the JSON block inside `index.html` (`data-stage`): model path, model rotation, the framing (`camera`), in a space where the model is scaled to 4.6 units long and sits on the floor at the origin.
+- Length: 300vh (200vh of scroll for four captions). One framing, about 9.5 units from the car (José's first shot); the car turns 7° across the scroll.
+- Model: the Aston Martin AMR (Blender export, 348 MB) reduced to `assets/models/hero.glb` (3 MB): body and four wheels only, textures 2048px WebP, about 225k triangles, meshopt geometry. The car's nose points along +X in the export, so `"modelRotationY": -90` turns it toward the first camera.
+- Re-exporting: put the Blender .glb at `assets/models/source.glb` (git-ignored), run `npm run model`, then re-render the poster (`assets/img/stage-poster.*`, 1600 × 1000, overlays hidden). `scripts/clean-model.mjs` lists the node names it keeps; update it if the Blender scene renames them.
+- Decal fix: the BOSS decal on the front-left wing endplate was warped by that face's UVs (the texture is clean). `clean-model.mjs` finds the face by the decal's patch in the atlas and replaces its UVs with one rotation + scale projection fitted to the old ones. Add an entry to `decals` there for any other warped decal; it logs what it changed or why it skipped.
+- The model shows flaws up close, so do not add close-ups.
+- Narrow screens: wider lens, camera 1.55× further back and the car centred, so the whole car stays in frame.
+- Lighting (matched to the film): one warm overhead key, a spotlight slightly behind and left of the car (`keyDir` in `stage.js`), which makes the pool of light on the floor and casts the shadows. Warm studio environment for reflections, a warm rim from behind-right, a faint cool fill, fog into black.
+- Floor: dark asphalt, procedural textures in `assets/img/floor/` (albedo, normal, roughness; regenerate with `python3 scripts/asphalt.py`).
+- Embers: additive points drifting up through the smoke.
+
+### Smoke (`src/smoke.js`)
+
+The film's smoke is a 20 GB VDB, which cannot ship. The site raymarches its own smoke in real time instead:
+
+- A 64³ tileable noise texture (Perlin-Worley + Worley) is baked on the GPU once at load. Density is that noise, domain-warped and drifted over time, shaped into a low bank that rolls off the rear wheels and banks around the car (`shape()`). The bank's top is shaped on the warped position, so it billows rather than ending flat, and low-frequency noise lifts some columns into taller plumes.
+- Lighting: one key matching the spotlight (`uLightDir`, `uLightColor`), 4-step shadow ray, Henyey-Greenstein phase, a powder term, a small multiple-scattering lobe and a cool ambient that fades toward the floor. That gives cream tops and charcoal undersides, as in the film.
+- Pipeline per frame: car and floor render to a half-float target with depth → smoke marches at reduced resolution, stopping at the scene depth, and also writes where along the ray it starts → temporal accumulation (new jitter each frame, history reprojected and clamped to the current neighbourhood) → composite: depth-aware upsample that drops smoke behind thin parts (wing slats), then ACES, vignette, dither.
+- Shape and look are uniforms on `smoke.smokeMat` (`uSigma` density, `uCoverage`, `uBank` height, `uExtent`, `uCenter`, `uWheelL/R`). `stage.js` sets the wheel positions and bank height from the model's bounds after load.
+- Quality tiers (`tiers` in `stage.js`): smoke resolution in CSS pixels and march steps, from 0.85 / 44 down to 0.42 / 20. Phones start at the third tier. If frames run over 26 ms for a while, the quality drops a tier.
+- Test mode: `?smoke=hi` pins the top tier, disables camera easing and exposes `window.__stage` for tuning in the console. Software WebGL (SwiftShader) is slow but renders it correctly for screenshots.
+- A possible upgrade is pre-rendered flipbooks of the real sim (EmberGen export with 6-way lighting) on camera-facing cards. They would look closer to the film, but the files would be large and the cards break up when the camera orbits.
+
+### Performance and fallbacks
+
+- Pixel ratio capped at 1.75 (1.5 on phones). Renders only while the stage is on screen and the tab is visible. The smoke keeps it animating while visible; with reduced motion it renders 16 frames for the smoke to settle, then stops.
+- Fallbacks: no WebGL2 or a failed load shows the poster and lists the captions; `prefers-reduced-motion` keeps one still shot and lists the captions.
+
+## Motion
+
+- Camera eases toward the scroll position (exponential smoothing), with a small pointer parallax.
+- Captions cross-fade with a 12px rise. Case sheet slides up 16px and fades in.
+- Chips and buttons press to 0.97. Hover effects only on fine pointers.
+
+## ASCII cards (`assets/js/ascii.js`)
+
+Generative ASCII motion cards for the AI roles, after the look of ASCII Motion's community gallery: black ground, DM Mono, sky blue density ramp (` .,:;-=+*xo#%@`).
+
+- Two character grids on one canvas. The ui grid (56 × 24) carries the frame, labels, the big number, figures and highlights at a readable size. The art grid sits behind it, 2× across and 3× down with glyphs about half the size (112 × 72 cells), so the scenes have enough resolution to read as pictures. Labels that sit over art get a black backing.
+- Each card: title and dates in the frame, a live scene, one big number in a 5-pixel half-block font that counts up, supporting figures, three highlights, place in the bottom frame. Cards decode in (cells scramble through the ramp before settling) and run at about 24 frames a second; the busiest card costs about 4–6 ms a frame.
+- Scenes. SpaceX Super Intelligence: four tiles, one per modality: a landscape resolving out of noise step by step, film running through a gate, a waveform passing a playhead, a shaded torus turning (after donut.c). Alignerr: a three-shot sequence in a full-width 2.4 : 1 viewer with a review overlay (shot, timecode, size, camera, depth of field, framing), a timeline with the cuts and the note being written. Shot 1, wide: a figure walks into a gallery towards a plinth with a small bust. Shot 2, full, tracking: the walk cycle past pilasters. Shot 3, close-up: the head of David turning slowly through the frontal view while the light comes up. Outlier: prompt → response → ratings, with the reward curve climbing.
+- Walk cycle: a jointed side-view figure (tapered capsules for thighs, shins, feet, upper arms, forearms, hands; torso, neck, head) driven by gait curves per leg (hip flexion, a small loading knee bend after contact and a large swing bend, foot landing toes-up and peeling off heel first). Pelvis height keeps the lower foot on the floor (the bob); arms swing against the legs; root travel is integrated so the planted foot does not slide. Near limbs draw brightest, then the body, then the far side.
+- David: `assets/models/david-head.bin` (≈48 KB: 2,706 vertices, 5,416 triangles, int16 positions), packed by `scripts/david.mjs` from a scan of SMK's plaster cast of the head of Michelangelo's David (SMK – Statens Museum for Kunst / Scan the World, CC0), optimised by Thomas Flynn (CC BY 4.0). The credit is on the page under the AI rows; keep it. `ascii.js` rasterises it in software into the art grid (z-buffer, smooth normals, 2 × 2 supersampling), lit almost from the camera, then smooths and equalises the bust's tones across the glyph ramp so the eye sockets, nose and mouth read; it uses a marble grey ramp instead of the blue. It loads when the AI section comes near (`AsciiCards.preload`), path resolved next to `ascii.js` or from `window.ASCII_ASSETS.david`.
+- Sizes: hover card 12–14 px depending on the screen (about 400–470 px wide); in the case sheet it scales to the sheet, up to 16 px.
+- Content rules: numbers and wording come from the CV only. No model versions, competitor names, codenames or eval-set sizes (SpaceX contract). Client names for Alignerr and Outlier repeat the Selected clients section. The Alignerr card and sheet do not mention Outlier.
+- Box-drawing lines and block characters are drawn as rectangles, so frames join cleanly in any font. Reduced motion shows one finished frame per card (`still` in its spec).
+- To add a card: add a spec to `SPECS` (title, dates, place, scene function, still time, big number or word, label column, figures, highlights) and a matching entry with `bullets` in the `ai` list in `site.js`. Scenes draw into the art grid with `field()` (a per-cell function, like a shader, with optional supersampling), `renderMesh()` or `shade()`. For review, `AsciiCards.mount(canvas).frame(slug, seconds)` draws one moment and stops.
