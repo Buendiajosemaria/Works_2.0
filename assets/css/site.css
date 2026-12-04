@@ -17,6 +17,7 @@
   --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --gut: clamp(16px, 2vw, 28px);
+  --frame: 1920px;       /* the widest the page gets; wider screens get black margins */
   color-scheme: dark;
 }
 
@@ -72,6 +73,22 @@ input, textarea { caret-color: var(--fg); }
   transition: background-color 240ms ease;
 }
 .bar.is-solid { background: rgb(10 10 10 / 0.92); }
+/* ---------------------------------------------------------------- Wide screens
+   Past --frame the page stops growing: it sits centred with black margins, the header keeps to
+   the same edges, and the full-bleed media (reel, stages, AUDITIVA) fade into the margins rather
+   than ending on a hard edge. */
+main, .foot { max-width: var(--frame); margin-inline: auto; }
+@media (min-width: 1960px) {
+  .bar { padding-inline: calc((100% - var(--frame)) / 2 + var(--gut)); }
+  .stage-pin::before, .aud-pin::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to right, var(--bg), rgb(10 10 10 / 0) 72px, rgb(10 10 10 / 0) calc(100% - 72px), var(--bg));
+  }
+  .hero-media::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right, var(--bg), rgb(10 10 10 / 0) 72px, rgb(10 10 10 / 0) calc(100% - 72px), var(--bg));
+  }
+}
 .bar-nav { display: flex; }
 .bar-nav .chip { min-height: 32px; }
 .name-short { display: none; }
@@ -197,9 +214,10 @@ input, textarea { caret-color: var(--fg); }
 /* The YouTube player, sized to cover the band and scaled past its own edges so no player chrome shows. */
 .hero-yt, .hero-media iframe {
   position: absolute; left: 50%; top: 50%; width: max(100cqw, 177.78cqh); height: max(56.25cqw, 100cqh);
-  transform: translate(-50%, -50%) scale(1.12); border: 0; pointer-events: none; opacity: 0; transition: opacity 1200ms ease;
+  transform: translate(-50%, -50%) scale(1.12); border: 0; pointer-events: none; opacity: 0; transition: opacity 120ms ease;
 }
-.hero.is-playing .hero-media iframe { opacity: 1; }
+/* in slowly, out at once (so the player's own buttons never show while it fades) */
+.hero.is-playing .hero-media iframe { opacity: 1; transition: opacity 1200ms ease; }
 .hero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to top, var(--bg) 0%, rgb(10 10 10 / 0) 34%),
     linear-gradient(to bottom, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 22%); }
@@ -320,8 +338,11 @@ input, textarea { caret-color: var(--fg); }
 .preview > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 260ms ease; }
 .preview > .is-on { opacity: 1; }
 .preview > img { object-fit: cover; }
-.preview-brands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #222; }
-.preview-brands img { width: 100%; height: 100%; object-fit: contain; padding: 14%; background: var(--fg); }
+/* WINGMAN: the six brands on dark tiles, a caption along the bottom */
+.preview-brands { display: grid; grid-template: repeat(2, minmax(0, 1fr)) auto / repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.preview-brands > span { display: grid; place-items: center; min-height: 0; background: var(--raise); }
+.preview-brands img { max-width: 64%; max-height: 58%; width: auto; height: auto; object-fit: contain; filter: grayscale(1); }
+.preview-brands p { grid-column: 1 / -1; padding: 7px 10px; background: #000; color: var(--dim); }
 
 /* ---------------------------------------------------------------- AI evaluation */
 .ai-lede { max-width: 34ch; margin-bottom: clamp(40px, 7vh, 72px); font-size: clamp(1.375rem, 1rem + 1.3vw, 2.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
@@ -426,11 +447,21 @@ input, textarea { caret-color: var(--fg); }
 .case-list ul { display: grid; gap: 14px; }
 .case-list li { position: relative; padding-left: 22px; color: #cfcfcf; font-size: 1.0625rem; line-height: 1.55; }
 .case-list li::before { content: "◆"; position: absolute; left: 0; top: 0.15em; font-size: 0.7em; color: var(--ai); }
-.brand-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
-.brand-grid a { display: grid; place-items: center; gap: 14px; aspect-ratio: 4 / 3; padding: 24px; background: var(--fg); color: #000; transition: background-color 160ms ease; }
-.brand-grid img { height: clamp(48px, 7vw, 96px); width: auto; max-width: 70%; object-fit: contain; }
-.brand-grid span { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-@media (hover: hover) and (pointer: fine) { .brand-grid a:hover { background: #fff; } }
+.reel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.reel-card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; height: 100%; padding: 18px 18px 16px; background: var(--raise); transition: background-color 160ms ease; }
+.reel-logo { position: relative; aspect-ratio: 16 / 9; margin-bottom: 6px; }
+.reel-logo img { position: absolute; inset: 0; margin: auto; max-width: 62%; max-height: 72%; width: auto; height: auto; object-fit: contain; filter: grayscale(1); opacity: 0.85; transition: filter 240ms ease, opacity 240ms ease; }
+.reel-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); }
+.reel-brand { color: var(--fg); }
+.reel-role { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; }
+.reel-go { justify-self: start; display: inline-flex; align-items: center; min-height: 30px; margin-top: 6px; padding: 0 10px; background: #000; color: var(--fg); transition: background-color 160ms ease, color 160ms ease; }
+.reel-card:focus-visible { outline-offset: -3px; }
+.reel-card:focus-visible .reel-logo img { filter: none; opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .reel-card:hover { background: #1b1b1b; }
+  .reel-card:hover .reel-logo img { filter: none; opacity: 1; }
+  .reel-card:hover .reel-go { background: var(--fg); color: #000; }
+}
 .case-foot { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-top: 32px; }
 .case-foot .mono { color: var(--dim); margin-bottom: 6px; }
 .case-foot p:not(.mono) { max-width: 60ch; }
@@ -474,7 +505,11 @@ input, textarea { caret-color: var(--fg); }
   .case-meta > div:first-child { grid-column: 1 / -1; }
   .case-hook, .case-text, .case-list { margin-left: 0; }
   .case-media { margin-inline: calc(var(--gut) * -1); }
-  .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reel-card { gap: 8px; padding: 14px 12px 12px; }
+  .reel-meta { flex-direction: column; gap: 4px; }
+  .reel-role { font-size: 0.9375rem; }
+  .reel-go-long { display: none; }
 }
 @media (max-width: 380px) {
   .name-long { display: none; }

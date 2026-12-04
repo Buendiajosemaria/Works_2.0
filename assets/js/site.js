@@ -43,16 +43,17 @@
       tools: 'Unreal Engine → EXR sequence → TouchDesigner (audio analysis, 100+ nodes) → real-time output.'
     },
     {
-      slug: 'ad-campaigns', title: 'Ad campaigns', discipline: 'Post-production direction', context: 'Director of Post Production',
-      text: 'Post-production direction for brand campaigns. Open a brand to see the work on Instagram.',
-      tools: 'Six brands on Instagram.',
-      brands: [
-        ['Quadriccio', 'https://www.instagram.com/quadriccio/', 'quadriccio'],
-        ['Be life', 'https://www.instagram.com/somosbelife/', 'belife'],
-        ['Vivi', 'https://www.instagram.com/somosviviec/', 'vivi'],
-        ['Waykana', 'https://www.instagram.com/waykana.ecuador/', 'waykana'],
-        ['El Cocinero', 'https://www.instagram.com/elcocineroec/', 'elcocinero'],
-        ['Palma de Oro', 'https://www.instagram.com/somospalmadeoroec/', 'palmadeoro']
+      slug: 'wingman', title: 'WINGMAN', discipline: 'Post-production direction', context: 'Social campaigns · Quito',
+      text: 'Director of Post Production at WINGMAN in Quito, September to November 2024. For Quadriccio, Be Life, Vivi, Waykana and Palma de Oro I supervised three post-producers through their entire process and kept every delivery on the brand’s schedule. El Cocinero I post-produced myself, from scratch. One video per brand below.',
+      tools: 'Six videos on Instagram, one per brand.',
+      // [brand, logo, video, what I did, posted]
+      videos: [
+        ['Quadriccio', 'quadriccio', 'https://www.instagram.com/p/DAW1Dp4CXk9/', 'Supervised the post-production', 'Sep 2024'],
+        ['Be Life', 'belife', 'https://www.instagram.com/p/DBrrNUHik8J/', 'Supervised the post-production', 'Oct 2024'],
+        ['Vivi', 'vivi', 'https://www.instagram.com/p/DBSFT9LSJrc/', 'Supervised the post-production', 'Oct 2024'],
+        ['Waykana', 'waykana', 'https://www.instagram.com/p/C-VjjKjPDk-/', 'Supervised the post-production', 'Aug 2024'],
+        ['El Cocinero', 'elcocinero', 'https://www.instagram.com/p/DBj6eDNMkWx/', 'Post-produced it myself, from scratch', 'Oct 2024'],
+        ['Palma de Oro', 'palmadeoro', 'https://www.instagram.com/p/C_39TTqy6ZH/', 'Supervised the post-production', 'Sep 2024']
       ]
     }
   ];
@@ -126,7 +127,7 @@
       if (built) return; built = true;
       preview.innerHTML = projects.map(p => p.vimeo
         ? `<iframe data-for="${p.slug}" src="https://player.vimeo.com/video/${p.vimeo}?background=1&autoplay=1&muted=1&loop=1&dnt=1" tabindex="-1" title="" allow="autoplay"></iframe>`
-        : p.brands ? `<div class="preview-brands" data-for="${p.slug}">${p.brands.map(b => `<img src="assets/img/brands/${b[2]}.webp" alt="">`).join('')}</div>`
+        : p.videos ? `<div class="preview-brands" data-for="${p.slug}">${p.videos.map(v => `<span><img src="assets/img/brands/${v[1]}.webp" alt=""></span>`).join('')}<p class="mono">${p.videos.length} videos · Instagram</p></div>`
         : `<img data-for="${p.slug}" src="${p.poster}" alt="">`).join('');
     };
     // Load the preview players only when the index comes near the screen.
@@ -212,7 +213,12 @@
     if (p.youtube) return `<iframe src="https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     if (p.vimeo) return `<iframe src="https://player.vimeo.com/video/${p.vimeo}?autoplay=1&dnt=1&color=ededed&title=0&byline=0&portrait=0" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     if (p.link) return `<figure class="case-still"><img src="${p.poster}" alt="The Kara Solar boat in the site's real-time scene"><a class="btn" href="${p.link}" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></figure>`;
-    return `<ul class="brand-grid">${p.brands.map(b => `<li><a href="${b[1]}" target="_blank" rel="noopener"><img src="assets/img/brands/${b[2]}.webp" alt=""><span>${b[0]}</span><span class="visually-hidden"> on Instagram (opens in a new tab)</span></a></li>`).join('')}</ul>`;
+    return `<ul class="reel-grid">${p.videos.map(([brand, logo, url, role, date]) => `<li><a class="reel-card" href="${url}" target="_blank" rel="noopener">
+      <span class="reel-logo"><img src="assets/img/brands/${logo}.webp" alt="${brand}" loading="lazy"></span>
+      <span class="reel-meta mono"><span class="reel-brand">${brand}</span><span>${date}</span></span>
+      <span class="reel-role">${role}</span>
+      <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+    </a></li>`).join('')}</ul>`;
   };
 
   const openCase = (slug, fromHash) => {
@@ -241,7 +247,7 @@
     $('[data-case-count]').textContent = i >= 0 ? `${i + 1} / ${group.length}` : '';
     $('[data-case-next]').hidden = i < 0;
     $('[data-case-next]').textContent = isAI ? 'Next role' : 'Next project';
-    $('[data-case-media]').classList.toggle('is-grid', !!p.brands);
+    $('[data-case-media]').classList.toggle('is-grid', !!p.videos);
     $('[data-case-media]').classList.toggle('is-still', !!p.link && !p.vimeo);
     $('[data-case-media]').classList.toggle('is-ascii', isAI);
     if (sheetCard) { sheetCard.hide(); sheetCard = null; }
@@ -446,15 +452,35 @@
       if (!standIn.src) standIn.src = standIn.dataset.src;
       if (heroVisible) standIn.play().then(() => hero.classList.add('is-standin')).catch(() => {});
     };
+    // The player shows its own buttons whenever it is not simply playing (paused, ended, cued) and
+    // for a moment after it resumes, and a playlist loop adds previous/next. So: loop by seeking back
+    // just before the end, and show the player only once it has been playing for a moment; the
+    // poster sits behind it the rest of the time.
+    let reveal = 0;
+    const show = on => {
+      clearTimeout(reveal);
+      if (on) reveal = setTimeout(() => hero.classList.add('is-playing'), 1200);
+      else hero.classList.remove('is-playing');
+    };
     if (!reduceMotion && !/[?&]noyt\b/.test(location.search)) {
       window.onYouTubeIframeAPIReady = () => {
         ytPlayer = new YT.Player(yt, {
           host: 'https://www.youtube-nocookie.com', videoId: yt.dataset.yt,
-          playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: yt.dataset.yt, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+          playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0 },
           events: {
-            onReady: e => { e.target.mute(); if (heroVisible) e.target.playVideo(); },
+            onReady: e => {
+              e.target.mute();
+              if (heroVisible) e.target.playVideo();
+              setInterval(() => {
+                const p = ytPlayer;
+                if (p.getPlayerState?.() !== 1) return;
+                if (p.getDuration() - p.getCurrentTime() < 0.6) p.seekTo(0, true);
+              }, 200);
+            },
             onStateChange: e => {
-              if (e.data === 1) { ytPlaying = true; hero.classList.add('is-playing'); standIn.pause(); }
+              if (e.data === 1) { if (!ytPlaying || !hero.classList.contains('is-playing')) show(true); ytPlaying = true; standIn.pause(); hero.classList.remove('is-standin'); }
+              else if (e.data === 0) { e.target.seekTo(0, true); e.target.playVideo(); }
+              else if (e.data !== 3) show(false);          // buffering keeps the picture; anything else hides it
             }
           }
         });
@@ -468,8 +494,10 @@
     // Pause the reel while it is off screen.
     new IntersectionObserver(([e]) => {
       heroVisible = e.isIntersecting;
-      if (ytPlayer && ytPlayer.playVideo) heroVisible ? ytPlayer.playVideo() : ytPlayer.pauseVideo();
-      if (standIn.src) heroVisible ? standIn.play().catch(() => {}) : standIn.pause();
+      if (ytPlayer && ytPlayer.playVideo) {
+        if (heroVisible) ytPlayer.playVideo(); else { show(false); ytPlayer.pauseVideo(); }
+      }
+      if (standIn.src && !ytPlaying) heroVisible ? standIn.play().catch(() => {}) : standIn.pause();
     }).observe(hero);
   }
 
