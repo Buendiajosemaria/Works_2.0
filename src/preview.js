@@ -19,13 +19,9 @@ const VERT = /* glsl */`
 const EDGE = /* glsl */`
   uniform float uFeather, uAspect, uOpacity;
   varying vec2 vUv;
-  // a soft edge that wanders along each side like a waterline, not a ruled feather
-  float wave(float t, float k) { return sin(t * 11.0 + k) * 0.5 + sin(t * 23.0 + k * 2.3) * 0.3 + sin(t * 41.0 + k * 0.7) * 0.2; }
   float edge() {
     vec2 q = min(vUv, 1.0 - vUv);
-    q.x += wave(vUv.y, vUv.x > 0.5 ? 4.1 : 0.0) * uFeather * 0.45 / uAspect;
-    q.y += wave(vUv.x, vUv.y > 0.5 ? 2.7 : 1.3) * uFeather * 0.45;
-    return smoothstep(0.0, uFeather * 1.6 / uAspect, q.x) * smoothstep(0.0, uFeather * 1.6, q.y);
+    return smoothstep(0.0, uFeather / uAspect, q.x) * smoothstep(0.0, uFeather, q.y);
   }`;
 
 export class FilmPreview {

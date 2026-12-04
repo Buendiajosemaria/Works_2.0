@@ -452,16 +452,41 @@
       if (!standIn.src) standIn.src = standIn.dataset.src;
       if (heroVisible) standIn.play().then(() => hero.classList.add('is-standin')).catch(() => {});
     };
-    // The player shows its own buttons whenever it is not simply playing (paused, ended, cued) and
-    // for a moment after it resumes, and a playlist loop adds previous/next. So: loop by seeking back
-    // just before the end, and show the player only once it has been playing for a moment; the
-    // poster sits behind it the rest of the time.
-    let reveal = 0;
+    // The reel has its own buttons beside its tag: pause/play and sound. YouTube draws its own
+    // button for a few seconds whenever playback starts or changes, so the picture only shows once
+    // it has been playing for a while; a pause the viewer asked for keeps the picture.
+    const controls = hero.querySelector('[data-reel-controls]');
+    const playBtn = hero.querySelector('[data-reel-play]');
+    const soundBtn = hero.querySelector('[data-reel-sound]');
+    let reveal = 0, userPaused = false, ytReady = false;
     const show = on => {
       clearTimeout(reveal);
-      if (on) reveal = setTimeout(() => hero.classList.add('is-playing'), 1200);
+      if (on) reveal = setTimeout(() => hero.classList.add('is-playing'), 3000);
       else hero.classList.remove('is-playing');
     };
+    const setPlay = playing => {
+      playBtn.setAttribute('aria-pressed', String(!playing));
+      playBtn.querySelector('[data-icon]').textContent = playing ? '❚❚' : '▶';
+      playBtn.querySelector('[data-label]').textContent = playing ? 'Pause' : 'Play';
+    };
+    const setSound = on => {
+      soundBtn.setAttribute('aria-pressed', String(on));
+      soundBtn.querySelector('[data-label]').textContent = on ? 'Sound off' : 'Sound on';
+    };
+    playBtn.addEventListener('click', () => {
+      if (ytPlaying && ytPlayer) {
+        if (ytPlayer.getPlayerState() === 1) { userPaused = true; ytPlayer.pauseVideo(); setPlay(false); }
+        else { userPaused = false; ytPlayer.playVideo(); setPlay(true); }
+      } else if (standIn.src) {
+        if (standIn.paused) { userPaused = false; standIn.play().catch(() => {}); setPlay(true); }
+        else { userPaused = true; standIn.pause(); setPlay(false); }
+      }
+    });
+    soundBtn.addEventListener('click', () => {
+      if (!ytPlayer) return;
+      if (ytPlayer.isMuted()) { ytPlayer.unMute(); ytPlayer.setVolume(80); setSound(true); }
+      else { ytPlayer.mute(); setSound(false); }
+    });
     if (!reduceMotion && !/[?&]noyt\b/.test(location.search)) {
       window.onYouTubeIframeAPIReady = () => {
         ytPlayer = new YT.Player(yt, {
@@ -478,9 +503,14 @@
               }, 200);
             },
             onStateChange: e => {
-              if (e.data === 1) { if (!ytPlaying || !hero.classList.contains('is-playing')) show(true); ytPlaying = true; standIn.pause(); hero.classList.remove('is-standin'); }
+              if (e.data === 1) {
+                if (!hero.classList.contains('is-playing')) show(true);
+                ytPlaying = true; standIn.pause(); hero.classList.remove('is-standin');
+                if (!ytReady) { ytReady = true; controls.hidden = false; soundBtn.hidden = false; setPlay(true); }
+              }
               else if (e.data === 0) { e.target.seekTo(0, true); e.target.playVideo(); }
-              else if (e.data !== 3) show(false);          // buffering keeps the picture; anything else hides it
+              else if (e.data === 2 && userPaused) clearTimeout(reveal);   // the viewer's pause keeps the picture
+              else if (e.data !== 3) show(false);
             }
           }
         });
@@ -491,14 +521,75 @@
       document.head.append(tag);
       setTimeout(useStandIn, 3500);
     } else if (!reduceMotion) useStandIn();
-    // Pause the reel while it is off screen.
+    standIn.addEventListener('playing', () => { if (!ytPlaying) { controls.hidden = false; setPlay(true); } });
+    // Pause the reel while it is off screen (and, coming back, only resume what the viewer didn't pause).
     new IntersectionObserver(([e]) => {
       heroVisible = e.isIntersecting;
-      if (ytPlayer && ytPlayer.playVideo) {
-        if (heroVisible) ytPlayer.playVideo(); else { show(false); ytPlayer.pauseVideo(); }
+      if (ytPlayer && ytPlayer.playVideo && ytPlaying) {
+        if (!heroVisible) { show(false); ytPlayer.pauseVideo(); }
+        else if (!userPaused) ytPlayer.playVideo();
+        else hero.classList.add('is-playing');
       }
-      if (standIn.src && !ytPlaying) heroVisible ? standIn.play().catch(() => {}) : standIn.pause();
+      if (standIn.src && !ytPlaying) heroVisible && !userPaused ? standIn.play().catch(() => {}) : standIn.pause();
     }).observe(hero);
+  }
+
+  /* ---------- Display layer: ASCII artefacts that flicker up in the vignette now and then ---------- */
+  // Same characters and greys as the AI section's cards: a small patch scrambles in through the
+  // ramp, drifts as a noise field for a moment, and dissolves. One at a time, in the project on screen.
+  if (!reduceMotion) {
+    const RAMP = ' .,:;-=+*xo#%@';
+    const hash = (x, y, t) => { const h = Math.sin(x * 127.1 + y * 311.7 + t * 74.7) * 43758.5453; return h - Math.floor(h); };
+    const noise = (x, y) => (Math.sin(x * 1.7 + Math.sin(y * 1.3)) + Math.sin(y * 2.1 + Math.cos(x * 0.9)) + 2) / 4;
+    const hosts = [...document.querySelectorAll('.fx-vig')].map(v => v.parentElement);
+    const seen = new Map();
+    const io = new IntersectionObserver(es => es.forEach(e => seen.set(e.target, e.intersectionRatio)), { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    hosts.forEach(h => io.observe(h));
+    const spawn = () => {
+      setTimeout(spawn, 900 + Math.random() * 2600);
+      if (document.hidden) return;
+      let host = null, best = 0.4;
+      seen.forEach((r, h) => { if (r > best) { best = r; host = h; } });
+      if (!host) return;
+      const box = host.getBoundingClientRect();
+      const W = box.width, vh = innerHeight;
+      const win = Math.min(W, vh * 16 / 9);
+      const side = (W - win) / 2 + win * 0.1;               // the vignette's width on each side
+      const fs = W < 720 ? 9 : 11, cw = fs * 0.6;
+      const maxCols = Math.floor((side - 10) / cw);
+      if (maxCols < 3) return;
+      const cols = Math.min(maxCols, 3 + Math.floor(Math.random() * 9)), rows = 1 + Math.floor(Math.random() * 5);
+      const left = Math.random() < 0.5;
+      const x = left ? 6 + Math.random() * (side - cols * cw - 10) : W - 6 - cols * cw - Math.random() * (side - cols * cw - 10);
+      const y = -box.top + vh * (0.12 + Math.random() * 0.36);      // upper part: the captions and the name live lower down
+      const el = document.createElement('pre');
+      el.className = 'fx-glyph' + (Math.random() < 0.3 ? ' is-fg' : '');
+      el.setAttribute('aria-hidden', 'true');
+      el.style.left = `${x.toFixed(0)}px`; el.style.top = `${y.toFixed(0)}px`;
+      host.append(el);
+      const life = 900 + Math.random() * 1500, t0 = performance.now(), ox = Math.random() * 50, oy = Math.random() * 50;
+      const tick = now => {
+        const t = (now - t0) / life;
+        if (t >= 1) { el.remove(); return; }
+        const k = Math.floor((now - t0) / 70);                         // ~14 changes a second
+        const settle = Math.min(1, t * 5), fade = Math.min(1, (1 - t) * 3);
+        let out = '';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const v = noise(ox + c * 0.55 + t * 2.2, oy + r * 0.8 - t * 1.3);
+            if (hash(c, r, 1) >= Math.min(settle, fade) * 0.95) { out += ' '; continue; }   // grains come and go one by one
+            out += settle < 1 && hash(c, r, k) > settle
+              ? RAMP[1 + Math.floor(hash(c, r, k + 7) * (RAMP.length - 1))]                // scrambling in
+              : RAMP[Math.max(1, Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1))))];
+          }
+          if (r < rows - 1) out += '\n';
+        }
+        if (el.textContent !== out) el.textContent = out;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    setTimeout(spawn, 1500);
   }
 
   /* ---------- Header: clear over the showreel and the stages, solid over everything else ---------- */
