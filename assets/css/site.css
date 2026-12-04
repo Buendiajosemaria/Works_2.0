@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; }
 input, textarea { caret-color: var(--fg); }
 
 .mono { font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.display { font-weight: 500; letter-spacing: -0.045em; line-height: 0.92; }
+.display { font-weight: 500; letter-spacing: -0.03em; line-height: 0.92; }   /* tighter and Instrument Sans's r meets its t */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 300; padding: 10px 14px; background: var(--fg); color: var(--bg); font: 500 0.8125rem var(--mono); text-transform: uppercase; transform: translateY(-200%); }
 .skip-link:focus-visible { transform: none; }
@@ -80,46 +80,51 @@ input, textarea { caret-color: var(--fg); }
 
 
 /* ---------------------------------------------------------------- Display layer
-   The page is a display: a dot grid fills it, and each scene (reel, stages, AUDITIVA) sits in it
-   as a box no wider than 16:9, so it never stretches on wide screens. Each box dissolves into the
-   grid at its sides through a soft, slowly moving water-like edge, carries a fine cell texture, and
-   bends red and blue apart towards its sides (Chromium; elsewhere the sides stay clean). Text and
-   buttons sit above all of it, untouched. */
+   The page is a display: a dot grid fills it. Each project (the reel, the stages, AUDITIVA) plays
+   full-bleed as before, framed by a vignette of that same grid whose inner edge is soft and moves
+   slowly, like water. On wide screens the vignette also covers whatever is wider than 16:9, so a
+   scene never reads stretched. Small ASCII artefacts flicker up in the vignette now and then
+   (site.js, the AI section's characters and greys). Over the media: a fine cell texture, and red
+   and blue pulled apart down the sides (Chromium; elsewhere the sides stay clean). Text and buttons
+   sit above all of it. */
 :root {
-  --media-w: min(100%, calc(100svh * 16 / 9));
-  --media-in: max(var(--gut), calc((100% - var(--media-w)) / 2 + var(--media-w) * 0.07));   /* inside a box's soft edge */
-  --edge-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.011' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='110' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Crect x='70' y='-400' width='1460' height='1800' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
-  --edge-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.017' numOctaves='2' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='80' xChannelSelector='G' yChannelSelector='R'/%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E%3Crect x='45' y='-400' width='1510' height='1800' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
+  --window: min(100%, calc(100svh * 16 / 9));               /* the clear part of a project, at most 16:9 */
+  --vig-in: max(var(--gut), calc((100% - var(--window)) / 2 + var(--window) * 0.1));   /* inside the vignette */
+  --grid: radial-gradient(circle, rgb(255 255 255 / 0.12) 0.8px, transparent 1.25px) 0 0 / 12px 12px;
+  --window-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1600' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.006' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='70' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='30'/%3E%3C/filter%3E%3Crect x='85' y='-500' width='830' height='2600' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
 }
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.12) 0.8px, transparent 1.25px) 0 0 / 12px 12px;
-}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--grid); }
 .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.stage-media, .preview-layer, .aud-media { position: absolute; top: 0; bottom: 0; left: 0; right: 0; width: var(--media-w); margin-inline: auto; }
-.stage-media, .aud-media, .hero-media {
-  -webkit-mask-image: var(--edge-a), var(--edge-b); mask-image: var(--edge-a), var(--edge-b);
-  -webkit-mask-size: 100% 150%, 100% 170%; mask-size: 100% 150%, 100% 170%;
+.stage-media, .aud-media { position: absolute; inset: 0; }
+/* the vignette: the grid on black, everywhere but a soft, moving window in the middle */
+.fx-vig {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.12) 0.8px, transparent 1.25px) 0 0 / 12px 12px fixed, var(--bg);
+  -webkit-mask-image: linear-gradient(#000, transparent 12%), var(--window-edge), linear-gradient(#000, #000);
+  mask-image: linear-gradient(#000, transparent 12%), var(--window-edge), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100svh, var(--window) 170%, 100% 100%; mask-size: 100% 100svh, var(--window) 170%, 100% 100%;
+  -webkit-mask-position: 0 0, 50% 0, 0 0; mask-position: 0 0, 50% 0, 0 0;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  -webkit-mask-composite: source-over, xor; mask-composite: add, exclude;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .stage-media, .aud-media, .hero-media { animation: tide 23s ease-in-out infinite alternate; }
-}
+@media (prefers-reduced-motion: no-preference) { .fx-vig { animation: tide 26s ease-in-out infinite alternate; } }
 @keyframes tide {
-  from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
-  to { -webkit-mask-position: 0 100%, 0 0; mask-position: 0 100%, 0 0; }
+  from { -webkit-mask-position: 0 0, 50% 0%, 0 0; mask-position: 0 0, 50% 0%, 0 0; }
+  to { -webkit-mask-position: 0 0, 50% 100%, 0 0; mask-position: 0 0, 50% 100%, 0 0; }
 }
 /* cells: the dark gaps between the pixels of a coarse display */
 .fx-cells { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle, transparent 0.9px, rgb(0 0 0 / 0.32) 1.7px) 0 0 / 4px 4px; opacity: 0.42; }
-/* aberration: strips down each side, strongest at the edge */
-.fx-ca { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 16%; pointer-events: none;
+/* aberration: strips down each side of the window, strongest towards the edge */
+.fx-ca { position: absolute; z-index: 2; top: 0; bottom: 0; left: calc((100% - var(--window)) / 2); width: calc(var(--window) * 0.18); pointer-events: none;
   -webkit-backdrop-filter: url(#fx-ca-l); backdrop-filter: url(#fx-ca-l);
-  -webkit-mask-image: linear-gradient(to right, #000 20%, transparent); mask-image: linear-gradient(to right, #000 20%, transparent); }
-.fx-ca-r { left: auto; right: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 25%, transparent); mask-image: linear-gradient(to right, #000 25%, transparent); }
+.fx-ca-r { left: auto; right: calc((100% - var(--window)) / 2);
   -webkit-backdrop-filter: url(#fx-ca-r); backdrop-filter: url(#fx-ca-r);
-  -webkit-mask-image: linear-gradient(to left, #000 20%, transparent); mask-image: linear-gradient(to left, #000 20%, transparent); }
+  -webkit-mask-image: linear-gradient(to left, #000 25%, transparent); mask-image: linear-gradient(to left, #000 25%, transparent); }
+/* ASCII artefacts (site.js): a few characters that scramble in, drift and dissolve */
+.fx-glyph { position: absolute; z-index: 2; margin: 0; pointer-events: none; white-space: pre; font: 500 11px/1.15 var(--mono); letter-spacing: 0; color: var(--dim); }
+.fx-glyph.is-fg { color: var(--fg); }
+@media (max-width: 719px) { .fx-glyph { font-size: 9px; } }
 
 /* ---------------------------------------------------------------- Stage */
 .stage { position: relative; height: 300vh; }
@@ -213,6 +218,7 @@ body::before {
   .stage { height: auto; }
   .stage-pin { position: relative; height: auto; overflow: visible; }
   .stage-media { position: relative; height: 78svh; }
+  .fx-vig, .fx-ca { display: none; }
   .stage-status { top: 39svh; }
   .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
   .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
@@ -233,7 +239,7 @@ body::before {
 /* The reel runs in a band across the top; the name sits below it on black. The reel has
    burnt-in captions near its middle, so nothing of ours is laid over it but the header. */
 .hero { position: relative; display: grid; grid-template-rows: minmax(38%, 1fr) auto auto; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
-.hero-media { position: relative; overflow: hidden; width: var(--media-w); justify-self: center; background: #000; container-type: size; }
+.hero-media { position: relative; overflow: hidden; background: #000; container-type: size; }
 .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-video { opacity: 0; transition: opacity 900ms ease; }
 .hero.is-standin .hero-video { opacity: 1; }
@@ -246,9 +252,14 @@ body::before {
 .hero.is-playing .hero-media iframe { opacity: 1; transition: opacity 1200ms ease; }
 .hero-media::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(to bottom, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 22%); }
-.hero-media { -webkit-mask-image: var(--edge-a), var(--edge-b), linear-gradient(#000 58%, transparent); mask-image: var(--edge-a), var(--edge-b), linear-gradient(#000 58%, transparent);
-  -webkit-mask-size: 100% 150%, 100% 170%, 100% 100%; mask-size: 100% 150%, 100% 170%, 100% 100%; }
+.hero-media { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.hero > .fx-vig { z-index: 0; }
 .hero-copy { position: relative; z-index: 1; padding: 0 var(--gut); margin-top: clamp(-56px, -4vh, -24px); }
+.hero-copy > .mono { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hero-controls { display: inline-flex; gap: 2px; margin-left: auto; }
+.hero-controls[hidden] { display: none !important; }
+.hero-controls .chip { gap: 8px; min-height: 28px; pointer-events: auto; }
+.hero-controls .chip span[aria-hidden] { font-size: 0.625rem; }
 .hero-copy .display { margin-top: 14px; font-size: clamp(3rem, 1.2rem + 7.6vw, 9.5rem); }
 .film-cta {
   display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; min-height: 52px; padding: 0 20px 0 8px;
@@ -284,8 +295,8 @@ body::before {
 /* Captions, foot and the disc's ring sit over both passes during the wipe: difference keeps them
    legible on the black lighting pass and on the grey colour render alike. */
 .auditiva .aud-copy, .auditiva .stage-foot, .disc-ring { mix-blend-mode: difference; }
-.auditiva .stage-foot { left: var(--media-in); right: var(--media-in); }
-.auditiva .disc { right: var(--media-in); }
+.auditiva .stage-foot { left: var(--vig-in); right: var(--vig-in); }
+.auditiva .disc { right: var(--vig-in); }
 .aud-window {
   --in: 0; position: absolute; z-index: 1; right: var(--gut); top: clamp(72px, 12vh, 120px); width: min(46vw, 720px);
   background: #000; box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
@@ -294,7 +305,7 @@ body::before {
 .aud-window-bar { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #1b1b1b; color: var(--dim); }
 .aud-window-bar span:first-child { color: var(--fg); }
 .aud-window video { width: 100%; aspect-ratio: 1120 / 604; object-fit: cover; background: #111; }
-.aud-copy { position: absolute; z-index: 2; left: var(--media-in); right: var(--media-in); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
+.aud-copy { position: absolute; z-index: 2; left: var(--vig-in); right: var(--vig-in); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
 .aud-title { font-size: clamp(3rem, 1rem + 8vw, 10rem); }
 .auditiva .chapter-line { transition: color 400ms ease; }
 /* The round button into the film: the live output in a disc, the label running round it. */
