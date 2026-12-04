@@ -19,9 +19,13 @@ const VERT = /* glsl */`
 const EDGE = /* glsl */`
   uniform float uFeather, uAspect, uOpacity;
   varying vec2 vUv;
+  // a soft edge that wanders along each side like a waterline, not a ruled feather
+  float wave(float t, float k) { return sin(t * 11.0 + k) * 0.5 + sin(t * 23.0 + k * 2.3) * 0.3 + sin(t * 41.0 + k * 0.7) * 0.2; }
   float edge() {
     vec2 q = min(vUv, 1.0 - vUv);
-    return smoothstep(0.0, uFeather / uAspect, q.x) * smoothstep(0.0, uFeather, q.y);
+    q.x += wave(vUv.y, vUv.x > 0.5 ? 4.1 : 0.0) * uFeather * 0.45 / uAspect;
+    q.y += wave(vUv.x, vUv.y > 0.5 ? 2.7 : 1.3) * uFeather * 0.45;
+    return smoothstep(0.0, uFeather * 1.6 / uAspect, q.x) * smoothstep(0.0, uFeather * 1.6, q.y);
   }`;
 
 export class FilmPreview {
@@ -30,6 +34,7 @@ export class FilmPreview {
     this.filmAspect = cfg.aspect || 16 / 9;
     this.opacity = 0; this.loaded = false; this.playing = false;
     const pin = ctx.root.querySelector('.stage-pin');
+    const media = ctx.root.querySelector('.stage-media') || pin;   // the scene's box (capped at 16:9)
     const uniforms = {
       uFeather: { value: cfg.feather ?? 0.06 }, uAspect: { value: 1 }, uOpacity: { value: 0 },
       uCrop: { value: new Vector4(1, 1, 0, 0) }
@@ -43,7 +48,7 @@ export class FilmPreview {
       this.frame.setAttribute('aria-hidden', 'true');
       this.frame.innerHTML = `<iframe src="https://player.vimeo.com/video/${cfg.vimeo}?background=1&autoplay=1&muted=1&loop=1&dnt=1" tabindex="-1" title="" allow="autoplay"></iframe>`;
       if (cfg.tint) this.frame.style.filter = cfg.tint;
-      pin.prepend(this.frame);
+      media.prepend(this.frame);
       this.iframe = this.frame.querySelector('iframe');
       // Open the hole only once the player says it is ready, so a blocked or failed player never
       // shows as a blank panel.

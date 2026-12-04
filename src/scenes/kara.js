@@ -69,7 +69,7 @@ export function kara(ctx) {
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') point(e.clientX, e.clientY); }, { passive: true });
     addEventListener('touchmove', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
     addEventListener('touchstart', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
-    addEventListener('pointerdown', e => { if (mix > 0.5 && e.target.closest('.stage-pin') === canvas.parentElement && !e.target.closest('a, button')) tap(e.clientX, e.clientY); }, { passive: true });
+    addEventListener('pointerdown', e => { if (mix > 0.5 && e.target.closest('.stage-pin') === canvas.closest('.stage-pin') && !e.target.closest('a, button')) tap(e.clientX, e.clientY); }, { passive: true });
   }
 
   let bright = true;
