@@ -21,7 +21,12 @@ References: XK Studio (full-bleed media, mono chips), Kühl & Han (text index, c
 6. **Info**: statement, portrait, bio, tools.
 7. **Contact**: form (Formspree).
 8. **Theatre**: full-screen dialog with the full film. It grows out of the preview's rectangle (or the button) that opened it, holds the still until the player reports ready, and falls back to a link to the film's page if the player never loads. "Project details" opens the case sheet.
-9. **Wide screens**: the page stops growing at 1920 px (`--frame`): wider screens get black margins, the header keeps to the frame's edges, and the reel, the stages and AUDITIVA fade into the margins instead of ending on a hard edge.
+9. **Display layer** (José, 2026-12-04: full screen again, with an overall filter like Dominik Fojcik's CRT, but leaning into the ASCII display theme). The page uses the whole screen; a faint dot grid (12 px) fills it. Each scene — reel, stages, AUDITIVA — sits in it as a box no wider than 16:9 (`--media-w`), so nothing stretches on wide screens, and:
+   - dissolves into the grid at its sides through a soft, water-like edge: two turbulence-displaced, blurred SVG masks (`--edge-a`, `--edge-b`) intersected and drifting against each other (`tide`, 23 s), so the edge slowly shifts; the reel's lower edge fades by mask too, so the grid shows through;
+   - carries a fine cell texture (`.fx-cells`, 4 px, the dark gaps of a coarse display);
+   - bends red and blue apart down its sides (`.fx-ca`: strips with `backdrop-filter: url(#fx-ca-l / -r)`, SVG filters at the top of the body; Chromium only, other browsers keep clean sides);
+   - the film backdrops' own feathers wander like a waterline (`preview.js`, `edge()`).
+   Text, chips and buttons sit above all of it, untouched. AUDITIVA's captions, foot and disc invert what's under them, so they keep inside the render's soft edge (`--media-in`).
 10. **Case sheet**: full-screen dialog. Project, discipline, context; short text; full-width film (or ASCII card); for AI roles the full list of what was done; pipeline and tools (skills for AI roles); next project or role. Each case has its own address (`#xo-archviz`, `#spacex-super-intelligence`).
 
 Direction for 3D projects: each one gets a representative mesh of the work in its own real-time stage where possible, like the Aston Martin. The stage is driven by the JSON block in the page, so a new project needs a model, one framing, a film backdrop and captions.

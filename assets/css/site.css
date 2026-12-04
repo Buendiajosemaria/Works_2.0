@@ -17,7 +17,6 @@
   --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --gut: clamp(16px, 2vw, 28px);
-  --frame: 1920px;       /* the widest the page gets; wider screens get black margins */
   color-scheme: dark;
 }
 
@@ -73,33 +72,60 @@ input, textarea { caret-color: var(--fg); }
   transition: background-color 240ms ease;
 }
 .bar.is-solid { background: rgb(10 10 10 / 0.92); }
-/* ---------------------------------------------------------------- Wide screens
-   Past --frame the page stops growing: it sits centred with black margins, the header keeps to
-   the same edges, and the full-bleed media (reel, stages, AUDITIVA) fade into the margins rather
-   than ending on a hard edge. */
-main, .foot { max-width: var(--frame); margin-inline: auto; }
-@media (min-width: 1960px) {
-  .bar { padding-inline: calc((100% - var(--frame)) / 2 + var(--gut)); }
-  .stage-pin::before, .aud-pin::before {
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: linear-gradient(to right, var(--bg), rgb(10 10 10 / 0) 72px, rgb(10 10 10 / 0) calc(100% - 72px), var(--bg));
-  }
-  .hero-media::before {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(to right, var(--bg), rgb(10 10 10 / 0) 72px, rgb(10 10 10 / 0) calc(100% - 72px), var(--bg));
-  }
-}
 .bar-nav { display: flex; }
 .bar-nav .chip { min-height: 32px; }
 .name-short { display: none; }
 .bar-aside { display: flex; align-items: center; gap: 2px; }
 .bar-note { font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: #000; min-height: 32px; display: inline-flex; align-items: center; padding: 0 10px; }
 
+
+/* ---------------------------------------------------------------- Display layer
+   The page is a display: a dot grid fills it, and each scene (reel, stages, AUDITIVA) sits in it
+   as a box no wider than 16:9, so it never stretches on wide screens. Each box dissolves into the
+   grid at its sides through a soft, slowly moving water-like edge, carries a fine cell texture, and
+   bends red and blue apart towards its sides (Chromium; elsewhere the sides stay clean). Text and
+   buttons sit above all of it, untouched. */
+:root {
+  --media-w: min(100%, calc(100svh * 16 / 9));
+  --media-in: max(var(--gut), calc((100% - var(--media-w)) / 2 + var(--media-w) * 0.07));   /* inside a box's soft edge */
+  --edge-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.011' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='110' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Crect x='70' y='-400' width='1460' height='1800' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
+  --edge-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.017' numOctaves='2' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='80' xChannelSelector='G' yChannelSelector='R'/%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E%3Crect x='45' y='-400' width='1510' height='1800' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.12) 0.8px, transparent 1.25px) 0 0 / 12px 12px;
+}
+.fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.stage-media, .preview-layer, .aud-media { position: absolute; top: 0; bottom: 0; left: 0; right: 0; width: var(--media-w); margin-inline: auto; }
+.stage-media, .aud-media, .hero-media {
+  -webkit-mask-image: var(--edge-a), var(--edge-b); mask-image: var(--edge-a), var(--edge-b);
+  -webkit-mask-size: 100% 150%, 100% 170%; mask-size: 100% 150%, 100% 170%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-media, .aud-media, .hero-media { animation: tide 23s ease-in-out infinite alternate; }
+}
+@keyframes tide {
+  from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  to { -webkit-mask-position: 0 100%, 0 0; mask-position: 0 100%, 0 0; }
+}
+/* cells: the dark gaps between the pixels of a coarse display */
+.fx-cells { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle, transparent 0.9px, rgb(0 0 0 / 0.32) 1.7px) 0 0 / 4px 4px; opacity: 0.42; }
+/* aberration: strips down each side, strongest at the edge */
+.fx-ca { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 16%; pointer-events: none;
+  -webkit-backdrop-filter: url(#fx-ca-l); backdrop-filter: url(#fx-ca-l);
+  -webkit-mask-image: linear-gradient(to right, #000 20%, transparent); mask-image: linear-gradient(to right, #000 20%, transparent); }
+.fx-ca-r { left: auto; right: 0;
+  -webkit-backdrop-filter: url(#fx-ca-r); backdrop-filter: url(#fx-ca-r);
+  -webkit-mask-image: linear-gradient(to left, #000 20%, transparent); mask-image: linear-gradient(to left, #000 20%, transparent); }
+
 /* ---------------------------------------------------------------- Stage */
 .stage { position: relative; height: 300vh; }
 .stage-short { height: 250vh; }      /* three chapters */
 .stage-long { height: 400vh; }       /* six chapters (Kara Solar: the boat, then the village) */
-.stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
+.stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
 .stage.is-ready .stage-canvas { opacity: 1; }
 .stage-poster { position: absolute; inset: 0; display: none; }
@@ -186,7 +212,7 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 @media (prefers-reduced-motion: reduce) {
   .stage { height: auto; }
   .stage-pin { position: relative; height: auto; overflow: visible; }
-  .stage-canvas, .stage-poster { position: relative; height: 78svh; }
+  .stage-media { position: relative; height: 78svh; }
   .stage-status { top: 39svh; }
   .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
   .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
@@ -197,7 +223,7 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 /* No WebGL (or the model failed): the poster stands in, captions listed the same way. */
 .stage.is-fallback { height: auto; }
 .stage.is-fallback .stage-pin { position: relative; height: auto; overflow: visible; }
-.stage.is-fallback .stage-poster { position: relative; height: 78svh; }
+.stage.is-fallback .stage-media { position: relative; height: 78svh; }
 .stage.is-fallback .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
 .stage.is-fallback .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
 .stage.is-fallback .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px; }
@@ -206,8 +232,8 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 /* ---------------------------------------------------------------- Showreel hero */
 /* The reel runs in a band across the top; the name sits below it on black. The reel has
    burnt-in captions near its middle, so nothing of ours is laid over it but the header. */
-.hero { position: relative; display: grid; grid-template-rows: minmax(38%, 1fr) auto auto; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--bg); }
-.hero-media { position: relative; overflow: hidden; background: #000; container-type: size; }
+.hero { position: relative; display: grid; grid-template-rows: minmax(38%, 1fr) auto auto; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+.hero-media { position: relative; overflow: hidden; width: var(--media-w); justify-self: center; background: #000; container-type: size; }
 .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-video { opacity: 0; transition: opacity 900ms ease; }
 .hero.is-standin .hero-video { opacity: 1; }
@@ -218,9 +244,10 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 }
 /* in slowly, out at once (so the player's own buttons never show while it fades) */
 .hero.is-playing .hero-media iframe { opacity: 1; transition: opacity 1200ms ease; }
-.hero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to top, var(--bg) 0%, rgb(10 10 10 / 0) 34%),
-    linear-gradient(to bottom, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 22%); }
+.hero-media::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 22%); }
+.hero-media { -webkit-mask-image: var(--edge-a), var(--edge-b), linear-gradient(#000 58%, transparent); mask-image: var(--edge-a), var(--edge-b), linear-gradient(#000 58%, transparent);
+  -webkit-mask-size: 100% 150%, 100% 170%, 100% 100%; mask-size: 100% 150%, 100% 170%, 100% 100%; }
 .hero-copy { position: relative; z-index: 1; padding: 0 var(--gut); margin-top: clamp(-56px, -4vh, -24px); }
 .hero-copy .display { margin-top: 14px; font-size: clamp(3rem, 1.2rem + 7.6vw, 9.5rem); }
 .film-cta {
@@ -245,9 +272,10 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 @media (hover: hover) and (pointer: fine) { .hero-next a:hover { background: var(--fg); color: #000; } .hero-next a:hover span { color: #000; } }
 
 /* ---------------------------------------------------------------- AUDITIVA */
-.auditiva { position: relative; height: 420vh; background: var(--bg); }
+.auditiva { position: relative; height: 420vh; }
 .aud-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .aud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aud-media { z-index: 0; }
 .aud-split { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: rgb(255 255 255 / 0.9); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2); opacity: 0; transition: opacity 240ms ease; pointer-events: none; }
 .aud-split.is-on { opacity: 1; }
 .aud-split span { position: absolute; top: 50%; padding: 6px 8px; white-space: nowrap; }
@@ -256,6 +284,8 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 /* Captions, foot and the disc's ring sit over both passes during the wipe: difference keeps them
    legible on the black lighting pass and on the grey colour render alike. */
 .auditiva .aud-copy, .auditiva .stage-foot, .disc-ring { mix-blend-mode: difference; }
+.auditiva .stage-foot { left: var(--media-in); right: var(--media-in); }
+.auditiva .disc { right: var(--media-in); }
 .aud-window {
   --in: 0; position: absolute; z-index: 1; right: var(--gut); top: clamp(72px, 12vh, 120px); width: min(46vw, 720px);
   background: #000; box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
@@ -264,7 +294,7 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 .aud-window-bar { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #1b1b1b; color: var(--dim); }
 .aud-window-bar span:first-child { color: var(--fg); }
 .aud-window video { width: 100%; aspect-ratio: 1120 / 604; object-fit: cover; background: #111; }
-.aud-copy { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
+.aud-copy { position: absolute; z-index: 2; left: var(--media-in); right: var(--media-in); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
 .aud-title { font-size: clamp(3rem, 1rem + 8vw, 10rem); }
 .auditiva .chapter-line { transition: color 400ms ease; }
 /* The round button into the film: the live output in a disc, the label running round it. */
@@ -285,7 +315,7 @@ main, .foot { max-width: var(--frame); margin-inline: auto; }
 @media (prefers-reduced-motion: reduce) {
   .auditiva { height: auto; }
   .aud-pin { position: relative; height: auto; overflow: visible; display: grid; }
-  .aud-canvas { position: relative; height: 78svh; }
+  .aud-media { position: relative; height: 78svh; }
   .aud-split { display: none; }
   .aud-window { position: relative; inset: auto; width: auto; margin: 32px var(--gut) 0; opacity: 1; transform: none; }
   .aud-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
