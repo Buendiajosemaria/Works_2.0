@@ -30,7 +30,10 @@ export function runStage(root, sceneFactory) {
   renderer.outputColorSpace = SRGBColorSpace;
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
-  const ctx = { root, renderer, camera, config, dpr, small, reduceMotion, testMode, requestRender: () => requestRender() };
+  // `view`: this screen's framing (pull-back, look shift, lens slot) and the eased pointer, for
+  // scenes that frame a second camera the same way (scenes/kara.js).
+  const view = { distance: 1, lookShift: 1, lensIndex: 0, px: 0, py: 0 };
+  const ctx = { root, renderer, camera, config, dpr, small, reduceMotion, testMode, view, requestRender: () => requestRender() };
   const world = sceneFactory(ctx);
 
   // One framing per stage.
@@ -39,7 +42,7 @@ export function runStage(root, sceneFactory) {
 
   // The film: a backdrop behind the model (a video, or a player seen through the canvas).
   const preview = config.preview ? new FilmPreview(ctx, world, config.preview) : null;
-  if (preview) world.previewMesh = preview.mesh;
+  if (preview) { world.previewMesh = preview.mesh; world.preview = preview; }
   if (testMode) (window.__stages = window.__stages || {})[root.id] = { world, camera, ctx, preview };
 
   const timer = new Timer();
@@ -86,9 +89,10 @@ export function runStage(root, sceneFactory) {
     if (frameH < h) camera.setViewOffset(w, frameH, 0, 0, w, h); else camera.clearViewOffset();
     // Narrow screens: wider lens, camera further back, subject centred, so it stays in frame.
     const a = camera.aspect;
-    camera.fov = a < 0.8 ? lens[2] : a < 1.2 ? lens[1] : lens[0];
-    distance = a < 0.8 ? 1.55 : a < 1.2 ? 1.2 : 1;
-    lookShift = a < 0.8 ? 0 : a < 1.2 ? 0.5 : 1;
+    view.lensIndex = a < 0.8 ? 2 : a < 1.2 ? 1 : 0;
+    camera.fov = lens[view.lensIndex];
+    distance = view.distance = a < 0.8 ? 1.55 : a < 1.2 ? 1.2 : 1;
+    lookShift = view.lookShift = a < 0.8 ? 0 : a < 1.2 ? 0.5 : 1;
     camera.updateProjectionMatrix();
     framing(pos, look);
     world.resize(w, h);
@@ -129,6 +133,7 @@ export function runStage(root, sceneFactory) {
     progress = testMode ? target : progress + (target - progress) * (1 - Math.exp(-dt * 6));
     px += (pointerX - px) * (1 - Math.exp(-dt * 3));
     py += (pointerY - py) * (1 - Math.exp(-dt * 3));
+    view.px = px; view.py = py;
     const sway = config.sway ?? 1;
     camera.position.set(pos.x + px * 0.5 * sway, pos.y - py * 0.25 * sway, pos.z);
     camera.lookAt(look);
