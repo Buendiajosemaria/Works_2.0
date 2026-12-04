@@ -51,7 +51,7 @@
         ['Quadriccio', 'quadriccio', 'https://www.instagram.com/p/DAW1Dp4CXk9/', 'Supervised the post-production', 'Sep 2024'],
         ['Be Life', 'belife', 'https://www.instagram.com/p/DBrrNUHik8J/', 'Supervised the post-production', 'Oct 2024'],
         ['Vivi', 'vivi', 'https://www.instagram.com/p/DBSFT9LSJrc/', 'Supervised the post-production', 'Oct 2024'],
-        ['Waykana', 'waykana', 'https://www.instagram.com/p/C-VjjKjPDk-/', 'Supervised the post-production', 'Aug 2024'],
+        ['Waykana', 'waykana', 'https://www.instagram.com/p/DAEr5ULPasY/', 'Supervised the post-production', 'Sep 2024'],
         ['El Cocinero', 'elcocinero', 'https://www.instagram.com/p/DBj6eDNMkWx/', 'Post-produced it myself, from scratch', 'Oct 2024'],
         ['Palma de Oro', 'palmadeoro', 'https://www.instagram.com/p/C_39TTqy6ZH/', 'Supervised the post-production', 'Sep 2024']
       ]
