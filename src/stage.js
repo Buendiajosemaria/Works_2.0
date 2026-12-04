@@ -4,16 +4,14 @@
 import { runStage } from './rig.js';
 import { aston } from './scenes/aston.js';
 import { chair } from './scenes/chair.js';
-import { lagoon } from './scenes/lagoon.js';
 import { xo } from './scenes/xo.js';
-import { cloud } from './scenes/cloud.js';
+import { kara } from './scenes/kara.js';
 
 const SCENES = {
   smoke: Object.assign(aston, { antialias: false }),
   studio: Object.assign(chair, { antialias: true, alpha: true }),
   still: Object.assign(xo, { antialias: true, alpha: true }),
-  lagoon: Object.assign(lagoon, { antialias: true, alpha: true, maxDpr: 1.5 }),
-  cloud: Object.assign(cloud, { antialias: false, alpha: true })
+  kara: Object.assign(kara, { antialias: true, alpha: true, maxDpr: 1.5 })   // the boat, then the village
 };
 
 const boot = root => {

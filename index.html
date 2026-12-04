@@ -218,21 +218,33 @@
     </div>
   </section>
 
-  <!-- 04. Kara Solar · Wiñajai, in two parts like the film: the village from the drone survey, then
-       the boat in clear tropical water. The film plays on the backdrop behind both. -->
-  <section class="stage stage-short" id="s-kara" data-stage data-scene="cloud" aria-label="Kara Solar: the village of Sharamentsa from drone LiDAR, real-time 3D">
+  <!-- 04. Kara Solar · Wiñajai: the solar boat in its lagoon, then, further down, the day goes dark
+       and the village of Sharamentsa comes up out of it from the drone survey (src/scenes/kara.js).
+       The film plays on the backdrop behind both. -->
+  <section class="stage stage-long stage-bright" id="s-kara" data-stage data-scene="kara" aria-label="Kara Solar: the solar boat, then the village of Sharamentsa from drone LiDAR, real-time 3D">
     <script type="application/json">
       {
-        "model": "assets/models/sharamentsa.bin",
-        "background": "#0a0a0a",
-        "relief": 3,
-        "yaw": -28,
-        "pointSize": 1.6,
-        "fade": [95, 140],
-        "lens": [30, 38, 50],
-        "sway": 1.2,
-        "camera": { "pos": [0, 35, 51], "look": [0, 2, -11] },
+        "model": "assets/models/boat.glb",
+        "exposure": 0.8,
+        "sun": [0.55, 0.8, -0.25],
+        "draft": 0.24,
+        "lens": [30, 38, 52],
+        "sway": 0.6,
+        "camera": { "pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4] },
         "turn": 7,
+        "cloud": {
+          "model": "assets/models/sharamentsa.bin",
+          "at": [0.22, 0.46],
+          "background": "#0a0a0a",
+          "relief": 3,
+          "yaw": -28,
+          "pointSize": 1.6,
+          "fade": [95, 140],
+          "lens": [30, 38, 50],
+          "sway": 1.2,
+          "camera": { "pos": [0, 35, 51], "look": [0, 2, -11] },
+          "depth": 30
+        },
         "preview": {
           "film": "kara-solar", "label": "Watch the film", "duration": "2:05",
           "vimeo": "1252570304", "aspect": 1.7778, "feather": 0.06, "depth": 30,
@@ -242,12 +254,16 @@
     </script>
     <div class="stage-pin">
       <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/sharamentsa.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
-      <p class="stage-status mono" data-stage-status>Loading the village</p>
+      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+      <p class="stage-status mono" data-stage-status>Loading model</p>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
           <p class="mono"><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">2021–22 · NGO · remote · 2:05</span></p>
           <p class="chapter-line">One word that means both “welcome” and “I am arriving.”</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Boat</span> <span class="tag tag-dim">CAD to render</span></p>
+          <p class="chapter-line">I turned the solar boat’s CAD models into a render-ready asset and sailed it through a CG mangrove lagoon in Malaita.</p>
         </div>
         <div class="chapter" data-chapter>
           <p class="mono"><span class="tag">Map</span> <span class="tag tag-dim">Drone LiDAR</span></p>
@@ -257,77 +273,6 @@
           <p class="mono"><span class="tag">Globe</span> <span class="tag tag-dim">One camera move</span></p>
           <p class="chapter-line">From the village, up through the clouds into orbit, then light paths to each new territory: Wampis, Ayari, Tapanahony and Malaita.</p>
         </div>
-      </div>
-      <div class="stage-foot mono">
-        <span class="stage-index">04 / 05</span>
-        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch the film <span aria-hidden="true">▶</span></button>
-      </div>
-    </div>
-  </section>
-
-  <section class="stage stage-bright stage-short" id="s-kara-boat" data-stage data-scene="lagoon" aria-label="Kara Solar boat, real-time 3D">
-    <script type="application/json">
-      {
-        "model": "assets/models/boat.glb",
-        "exposure": 0.8,
-        "sun": [
-          0.55,
-          0.8,
-          -0.25
-        ],
-        "draft": 0.24,
-        "lens": [
-          30,
-          38,
-          52
-        ],
-        "sway": 0.6,
-        "camera": {
-          "pos": [
-            8.6,
-            1.7,
-            10.6
-          ],
-          "look": [
-            -0.9,
-            1.05,
-            0.4
-          ]
-        },
-        "turn": 7,
-        "preview": {
-          "film": "kara-solar",
-          "label": "Watch the film",
-          "duration": "2:05",
-          "vimeo": "1252570304",
-          "aspect": 1.7778,
-          "feather": 0.06,
-          "depth": 30,
-          "rect": [
-            0,
-            0.06,
-            1,
-            0.48
-          ],
-          "rectNarrow": [
-            0,
-            0.08,
-            1,
-            0.42
-          ]
-        }
-      }
-    </script>
-    <div class="stage-pin">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
-      <p class="stage-status mono" data-stage-status>Loading model</p>
-      <div class="stage-copy">
-        <div class="chapter is-active" data-chapter>
-          <p class="mono"><span class="tag">Boat</span> <span class="tag tag-dim">CAD to render</span></p>
-          <p class="chapter-line">I turned the solar boat’s CAD models into a render-ready asset and sailed it through a CG mangrove lagoon in Malaita.</p>
-        </div>
         <div class="chapter" data-chapter>
           <p class="mono"><span class="tag">Integrate</span> <span class="tag tag-dim">About 50 s of CG</span></p>
           <p class="chapter-line">Cut into the documentary footage, so the move from real river to planet and back plays as one journey.</p>
@@ -335,12 +280,13 @@
         <div class="chapter" data-chapter>
           <p class="mono"><span class="tag">Kara Solar</span> <span class="tag tag-dim">karasolar.com</span></p>
           <p class="chapter-line">It started with the Achuar of Ecuador and their own fleet of solar river boats, and is now taking that model to Indigenous partners on three continents.</p>
-          <a class="btn btn-link" href="https://karasolar.com/" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </div>
       </div>
+      <p class="stage-hint mono" aria-hidden="true"></p>
       <div class="stage-foot mono">
         <span class="stage-index">04 / 05</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <a class="chip chip-button site-chip" href="https://karasolar.com/" target="_blank" rel="noopener"><span class="site-chip-verb">Visit&nbsp;</span>Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch the film <span aria-hidden="true">▶</span></button>
       </div>
     </div>
@@ -421,7 +367,6 @@
       <li><a class="client" href="#ai" data-goto="outlier"><img src="assets/img/clients/meta.webp" alt="Meta" width="515" height="120" loading="lazy"><span class="mono">AI Training &amp; RLHF via Outlier</span></a></li>
       <li><a class="client" href="#ai" data-goto="alignerr"><img src="assets/img/clients/netflix.webp" alt="Netflix" width="446" height="120" loading="lazy"><span class="mono">AI Evaluation via Alignerr</span></a></li>
       <li><a class="client" href="#ai" data-goto="outlier"><img src="assets/img/clients/openai.webp" alt="OpenAI" width="435" height="120" loading="lazy"><span class="mono">Multimodal AI Evaluation via Outlier</span></a></li>
-      <!-- SharkNinja (3D Design), hidden for now: <li><img src="assets/img/clients/sharkninja.webp" alt="SharkNinja" width="533" height="120" loading="lazy"><span class="mono">3D Design</span></li> -->
     </ul>
   </section>
 

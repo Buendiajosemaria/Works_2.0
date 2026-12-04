@@ -4,19 +4,19 @@ References: XK Studio (full-bleed media, mono chips), Kühl & Han (text index, c
 
 ## Structure
 
-1. **Showreel**: the site opens on the showreel (YouTube, muted, in the background), the name, a "Watch the showreel" button (theatre, with sound) and a scroll invitation listing the segments below. If YouTube cannot play within 3.5 s (blocked, offline, `?noyt`), a 17 s stand-in cut from the Aston Martin and AUDITIVA renders plays instead (`assets/video/reel-fallback.mp4`).
+1. **Showreel**: the site opens on the showreel (YouTube, muted) in a band across the top of the screen, and below it, on black, the name, a "Watch the showreel" button (theatre, with sound) and a scroll invitation listing the segments below. If YouTube cannot play within 3.5 s (blocked, offline, `?noyt`), a 17 s stand-in cut from the Aston Martin and AUDITIVA renders plays instead (`assets/video/reel-fallback.mp4`). The reel has big burnt-in captions around its middle, so nothing is laid over it but the header: the band covers the space the name and the segment list leave (at least 38% of the screen), the reel is cropped to cover it, and its lower edge fades into the black the name sits on.
 2. **Five project segments**, numbered 01–05, each 300–420vh of scroll:
    - 01 **Aston Martin**: the F1 car in burnout smoke on dark asphalt, lit like the film (`data-scene="smoke"`).
    - 02 **Andrea Lounge Chair**: the chair in a dark terracotta studio after the film's backdrop (`data-scene="studio"`).
    - 03 **XO Archviz**: the still life from the studio's short films, two vases on the side table and the chrome jack floating in front, in window light (`data-scene="still"`).
-   - 04 **Kara Solar · Wiñajai**, in two parts like the film, the film (Vimeo) on the backdrop of both: the village of Sharamentsa from the drone survey as a point cloud (`data-scene="cloud"`), then the solar canoe bobbing in clear tropical water (`data-scene="lagoon"`). Links to karasolar.com. Both are 250vh (three chapters each).
+   - 04 **Kara Solar · Wiñajai**, one segment (`data-scene="kara"`, 400vh, six chapters), the film (Vimeo) on the backdrop throughout: the solar canoe bobbing in clear tropical water, then, as the scroll goes on, the day goes dark and the village of Sharamentsa comes up out of it as a point cloud from the drone survey. The points answer the pointer. "Visit Kara Solar ↗" sits beside "Watch the film" in the foot for the whole segment.
    - 05 **AUDITIVA**: no model survives, so the renders carry it (`assets/js/auditiva.js`, below).
    No section stops dead: each slows to a crawl (4% of the scroll) and never halts (see Crawl).
    Each stage holds one framing: the camera does not move. Scrolling turns the model gently (7° across the whole section, about twice the pointer's own sway) while the captions change. No close-ups: the web models do not hold detail up close.
    Each 3D segment plays its film on a backdrop behind the model that fills the top half of the screen, edge to edge (the model stands in front and overlaps its lower edge), with a "Watch the film" chip on its lower-left corner; the chip, the backdrop itself and the foot button all open the theatre.
 3. **Index**: one large text row per project (Project / Discipline / Context). Hover shows a small film preview that trails the cursor; click opens the case sheet.
 4. **AI evaluation**: one row per role (Company / Role / Period). Hover shows an ASCII motion card with the role's highlights; click opens the full CV entry in the case sheet, with the same card animating in place of a film.
-5. **Selected clients**: logos in white, role underneath; each one takes you to the work done for it: SpaceX SI, Meta, Netflix and OpenAI scroll to their row in AI evaluation (SpaceX SI; Meta and OpenAI → Outlier; Netflix → Alignerr) and light it up, Kara Solar goes to its segment. SpaceX Super Intelligence (contractor, AI Tutor for Grok) replaces xAI. SharkNinja is hidden (commented out in `index.html`) until José confirms.
+5. **Selected clients**: logos in white, role underneath; each one takes you to the work done for it: SpaceX SI, Meta, Netflix and OpenAI scroll to their row in AI evaluation (SpaceX SI; Meta and OpenAI → Outlier; Netflix → Alignerr) and light it up, Kara Solar goes to its segment. SpaceX Super Intelligence (contractor, AI Tutor for Grok) replaces xAI.
 6. **Info**: statement, portrait, bio, tools.
 7. **Contact**: form (Formspree).
 8. **Theatre**: full-screen dialog with the full film. It grows out of the preview's rectangle (or the button) that opened it, holds the still until the player reports ready, and falls back to a link to the film's page if the player never loads. "Project details" opens the case sheet.
@@ -38,7 +38,7 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 
 ## The 3D stages
 
-- Source: `src/stage.js` (boots each stage when it comes within about a screen of the viewport), `src/rig.js` (renderer, scroll, camera path, chapters, visibility), `src/preview.js` (the film preview), `src/scenes/{aston,chair,lagoon}.js`. Build with `npm install`, then `npm run build` (writes `assets/js/stage.min.js`).
+- Source: `src/stage.js` (boots each stage when it comes within about a screen of the viewport), `src/rig.js` (renderer, scroll, camera path, chapters, visibility), `src/preview.js` (the film preview), `src/scenes/{aston,chair,xo,kara,lagoon,cloud}.js`. Build with `npm install`, then `npm run build` (writes `assets/js/stage.min.js`).
 - Shared JSON keys: `model`, `camera` (`pos`, `look`: the one framing), `turn` (degrees the model turns across the whole scroll, default 7), `lens` (fov wide / medium / narrow screens), `sway` (pointer parallax), `exposure`, `preview`. Narrow screens use a wider lens, pull the camera back and centre the subject.
 
 ### Film preview (`src/preview.js`)
@@ -65,13 +65,20 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 - Materials: the table keeps its wood; the vases came without textures (one pointed at a marble texture that wasn't included), so the curved one is lavender ceramic (José) and the straight one white marble (procedural veins); the jack is chrome, at 0.45 of the file's size (small in the films). `layout` in the stage JSON can override positions, `jackScale` and `lavender`.
 - Light: a low warm sun through a window (the spot projects the panes), cool fill and rim, dark micro-concrete floor. The film (Vimeo) plays on the backdrop.
 
-### Kara Solar · Wiñajai: the village (`src/scenes/cloud.js`)
+### Kara Solar · Wiñajai (`src/scenes/kara.js`)
+
+- One stage, two worlds: the lagoon (`lagoon.js`) framed by the stage's camera, and the village (`cloud.js`) framed by its own camera (`cloud.camera` in the JSON), pulled back and centred on narrow screens the same way and swaying with the pointer. `cloud.at` is the stretch of the scroll (fractions, default 0.22–0.46) over which one becomes the other: a veil in the page's black darkens the lagoon, then a ragged front crosses the village and the points light up as it reaches them. Before the stretch only the lagoon is drawn, after it only the village. The class `stage-bright` (daylight captions) is on while the lagoon leads.
+- The film's backdrop is the same part of the screen in both: the village gets its own hole at its own depth, so the points in front of it still hide its lower edge.
+- Chapters: Hook, Boat (the lagoon); Map, Globe, Integrate, Kara Solar (the village).
+- Pointer: the cursor parts the points around it with a little turn and lights them; on phones a finger does the same while it scrolls (passive `touchmove`); a tap or click on the village sends a ripple out through it. A quiet note ("Move the cursor through the village" / "Touch the village") shows once the village is up, not on phones.
+
+### The village (`src/scenes/cloud.js`)
 
 - Source: the Metashape tie-point export of the drone survey (points.ply with track ids, tracks.ply with colours). `scripts/lidar.py` finds the ground plane (PCA, signed so the canopy is above the bare ground), drops outliers and stray points, shuffles, and packs 426k points as int16 positions + RGB: `assets/models/sharamentsa.bin`, 3.8 MB. Phones draw 60% of them.
 - Seen at an angle from above, the village a floating island in the lower half, the film above and behind it; heights exaggerated 3×; a scan line sweeps it slowly, as on the film's opening flyover.
 - The full dense cloud (3+ GB) is not for the web as is. A dense export subsampled to 1.5–2M points (about 15 MB in this format) would show roofs and the airstrip in more detail if wanted; the whole cloud would need streaming (Potree) and hosting beyond GitHub.
 
-### Kara Solar (`src/scenes/lagoon.js`)
+### The boat (`src/scenes/lagoon.js`)
 
 - Model: the Unreal OBJ export (140 MB, one object, unwelded, no materials) through `scripts/boat-prep.py` (welds, splits into parts, classes each part: hull, canopy, metal, solar panel, seat, motor, fitting; drops duplicated panels; metres, hull bottom at 0, bow +Z) and `scripts/boat.mjs` (simplifies each part with an absolute error, creased normals, one mesh per class), then `gltf-transform meshopt`: `assets/models/boat.glb`, 0.36 MB, 36k triangles from 577k.
 - Materials are set in the scene by class name; the solar cells are a canvas texture (6 × 10 cells, busbars).

@@ -81,6 +81,7 @@ input, textarea { caret-color: var(--fg); }
 /* ---------------------------------------------------------------- Stage */
 .stage { position: relative; height: 300vh; }
 .stage-short { height: 250vh; }      /* three chapters */
+.stage-long { height: 400vh; }       /* six chapters (Kara Solar: the boat, then the village) */
 .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
 .stage.is-ready .stage-canvas { opacity: 1; }
@@ -106,7 +107,7 @@ input, textarea { caret-color: var(--fg); }
 .chapter .btn { margin-top: 22px; }
 
 .stage-foot { position: absolute; z-index: 3; left: var(--gut); right: var(--gut); bottom: calc(var(--gut) + var(--crawl, 0px)); display: flex; align-items: center; gap: 16px; color: var(--dim); }
-.stage-index { color: var(--fg); }
+.stage-index { color: var(--fg); white-space: nowrap; }
 .stage-canvas { z-index: 1; }
 
 /* Film preview in the negative space (src/preview.js): a click target clipped to the preview's
@@ -136,7 +137,8 @@ input, textarea { caret-color: var(--fg); }
   .preview-layer:has(.preview-hit:hover) .preview-cta-icon { background: #000; color: var(--fg); transform: scale(1.08); }
 }
 
-/* Kara Solar's stage is daylight: lighter scrim, and its captions keep a shadow for the bright sky. */
+/* Kara Solar's stage opens in daylight (scenes/kara.js keeps .stage-bright on until the village
+   takes over): lighter scrim, and its captions keep a shadow for the bright sky. */
 .stage-bright .stage-pin::after { background: linear-gradient(to top, rgb(4 26 34 / 0.55) var(--crawl, 0px), rgb(4 26 34 / 0)); }
 .stage-bright .chapter-line { text-shadow: 0 1px 18px rgb(0 20 30 / 0.45); }
 .stage-bright .stage-foot { color: rgb(255 255 255 / 0.8); }
@@ -148,6 +150,14 @@ input, textarea { caret-color: var(--fg); }
 .film-chip { gap: 8px; min-height: 36px; pointer-events: auto; transition: color 160ms ease, background-color 240ms ease; }
 .film-chip span { font-size: 0.625rem; }
 .stage.is-last .film-chip { background: var(--fg); color: #000; }
+/* The project's own site, beside the film button for the whole stage. */
+.site-chip { min-height: 36px; pointer-events: auto; }
+.site-chip span[aria-hidden] { margin-left: 8px; font-size: 0.625rem; }
+/* Once the village is up, a quiet note that it answers the pointer. */
+.stage-hint { position: absolute; z-index: 3; right: var(--gut); bottom: calc(var(--gut) + 52px + var(--crawl, 0px)); color: var(--dim); opacity: 0; transition: opacity 600ms var(--ease); pointer-events: none; }
+.stage-hint::before { content: "Move the cursor through the village"; }
+@media (hover: none) { .stage-hint::before { content: "Touch the village"; } }
+.stage.is-ready:not(.stage-bright) .stage-hint { opacity: 1; }
 .stage-credit { text-transform: none; letter-spacing: 0.02em; }
 .stage-credit a { text-decoration: underline; text-underline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -164,7 +174,7 @@ input, textarea { caret-color: var(--fg); }
   .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
   .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
   .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px; }
-  .stage-track, .scroll-hint { display: none; }
+  .stage-track, .scroll-hint, .stage-hint { display: none; }
 }
 
 /* No WebGL (or the model failed): the poster stands in, captions listed the same way. */
@@ -177,23 +187,24 @@ input, textarea { caret-color: var(--fg); }
 .stage.is-fallback .stage-track, .stage.is-fallback .scroll-hint { display: none; }
 
 /* ---------------------------------------------------------------- Showreel hero */
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #000; }
-.hero-media { position: absolute; inset: 0; }
+/* The reel runs in a band across the top; the name sits below it on black. The reel has
+   burnt-in captions near its middle, so nothing of ours is laid over it but the header. */
+.hero { position: relative; display: grid; grid-template-rows: minmax(38%, 1fr) auto auto; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--bg); }
+.hero-media { position: relative; overflow: hidden; background: #000; container-type: size; }
 .hero-poster, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-video { opacity: 0; transition: opacity 900ms ease; }
 .hero.is-standin .hero-video { opacity: 1; }
-/* The YouTube player, sized to cover and scaled past its own edges so no player chrome shows. */
+/* The YouTube player, sized to cover the band and scaled past its own edges so no player chrome shows. */
 .hero-yt, .hero-media iframe {
-  position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78svh); height: max(56.25vw, 100svh);
+  position: absolute; left: 50%; top: 50%; width: max(100cqw, 177.78cqh); height: max(56.25cqw, 100cqh);
   transform: translate(-50%, -50%) scale(1.12); border: 0; pointer-events: none; opacity: 0; transition: opacity 1200ms ease;
 }
 .hero.is-playing .hero-media iframe { opacity: 1; }
-.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to top, rgb(10 10 10 / 0.92) 0%, rgb(10 10 10 / 0.4) 40%, rgb(10 10 10 / 0) 62%),
-    linear-gradient(to right, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 55%),
-    linear-gradient(to bottom, rgb(10 10 10 / 0.5), rgb(10 10 10 / 0) 22%); }
-.hero-copy { position: absolute; z-index: 1; left: var(--gut); right: var(--gut); bottom: clamp(132px, 20vh, 200px); }
-.hero-copy .display { margin-top: 18px; font-size: clamp(3rem, 1.2rem + 7.6vw, 9.5rem); }
+.hero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 0%, rgb(10 10 10 / 0) 34%),
+    linear-gradient(to bottom, rgb(10 10 10 / 0.55), rgb(10 10 10 / 0) 22%); }
+.hero-copy { position: relative; z-index: 1; padding: 0 var(--gut); margin-top: clamp(-56px, -4vh, -24px); }
+.hero-copy .display { margin-top: 14px; font-size: clamp(3rem, 1.2rem + 7.6vw, 9.5rem); }
 .film-cta {
   display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; min-height: 52px; padding: 0 20px 0 8px;
   border: 0; background: var(--fg); color: #000; cursor: pointer;
@@ -204,7 +215,7 @@ input, textarea { caret-color: var(--fg); }
 .film-cta-time { color: #555; }
 .film-cta:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .film-cta:hover { background: #fff; } .film-cta:hover .film-cta-icon { transform: scale(1.1); } }
-.hero-next { position: absolute; z-index: 1; left: var(--gut); right: var(--gut); bottom: var(--gut); display: grid; gap: 14px; }
+.hero-next { position: relative; z-index: 1; display: grid; gap: 14px; padding: clamp(20px, 4vh, 40px) var(--gut) var(--gut); }
 .hero-next-cue { display: flex; align-items: center; gap: 12px; color: var(--fg); }
 .hero-next-line { position: relative; width: 1px; height: 28px; background: rgb(255 255 255 / 0.25); overflow: hidden; flex: none; }
 .hero-next-line::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--fg); }
@@ -410,7 +421,7 @@ input, textarea { caret-color: var(--fg); }
 .case-still .btn { position: absolute; left: var(--gut); bottom: var(--gut); gap: 10px; }
 .case-media.is-ascii { aspect-ratio: auto; display: grid; place-items: center; padding: clamp(24px, 5vw, 64px) 16px; }
 .case-list { margin: clamp(40px, 7vh, 72px) 0 0 50%; max-width: 62ch; }
-.case-list[hidden] { display: none; }
+[hidden] { display: none !important; }
 .case-list .mono { color: var(--dim); margin-bottom: 14px; }
 .case-list ul { display: grid; gap: 14px; }
 .case-list li { position: relative; padding-left: 22px; color: #cfcfcf; font-size: 1.0625rem; line-height: 1.55; }
@@ -437,7 +448,6 @@ input, textarea { caret-color: var(--fg); }
   .bar-aside { display: none; }
   .bar-nav .chip:not(.chip-strong) { padding: 0 8px; }
   .hero-copy .display { font-size: clamp(2.75rem, 13vw, 4rem); }
-  .hero-copy { bottom: 150px; }
   .hero-next-cue { font-size: 0.6875rem; }
   .hero-next ol { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--gut) * -1); }
   .hero-next li { flex: none; }
@@ -446,6 +456,8 @@ input, textarea { caret-color: var(--fg); }
   .disc { width: 112px; bottom: calc(76px + var(--crawl, 0px)); }
   .aud-copy { bottom: calc(64px + var(--crawl, 0px)); right: 132px; }
   .preview-cta-time { display: none; }
+  .site-chip-verb { display: none; }
+  .stage-hint { display: none; }
   .theatre-actions [data-theatre-case] { display: none; }
   .stage-credit { display: none; }
   .index-head { display: none; }

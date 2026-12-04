@@ -125,23 +125,7 @@ export class FilmPreview {
   // size): `depth` beyond the look point, filling `rect` of the screen.
   resize(w, h, pos, look) {
     this.w = w; this.h = h;
-    const cam = this.ctx.camera, cfg = this.cfg;
-    const rect = (w / h < 0.8 && cfg.rectNarrow) || cfg.rect || [0, 0.06, 1, 0.5];
-    const f = look.clone().sub(pos);
-    const D = f.length() + (cfg.depth ?? 6);
-    f.normalize();
-    const r = f.clone().cross(new Vector3(0, 1, 0)).normalize();
-    const u = r.clone().cross(f);
-    const H = 2 * D * Math.tan(MathUtils.degToRad(cam.fov / 2)), W = H * cam.aspect;
-    const cx = ((rect[0] + rect[2]) / 2 - 0.5) * W, cy = (0.5 - (rect[1] + rect[3]) / 2) * H;
-    const pw = (rect[2] - rect[0]) * W, ph = (rect[3] - rect[1]) * H;
-    const m = this.mesh;
-    m.position.copy(pos).addScaledVector(f, D).addScaledVector(r, cx).addScaledVector(u, cy);
-    m.up.copy(u);
-    m.lookAt(m.position.clone().sub(f));
-    m.scale.set(pw, ph, 1);
-    m.updateMatrixWorld();
-    const aspect = pw / ph;
+    const aspect = placeBackdrop(this.mesh, this.ctx.camera, pos, look, this.cfg.depth ?? 6, this.rectFor(w, h));
     this.uniforms.uAspect.value = aspect;
     // Crop the film to cover the backdrop.
     const fa = this.filmAspect;
@@ -157,6 +141,8 @@ export class FilmPreview {
       Object.assign(this.iframe.style, { width: iw + 'px', height: ih + 'px', left: (bw - iw) / 2 + 'px', top: (bh - ih) / 2 + 'px' });
     }
   }
+
+  rectFor(w, h) { const cfg = this.cfg; return (w / h < 0.8 && cfg.rectNarrow) || cfg.rect || [0, 0.06, 1, 0.5]; }
 
   setActive(on) {
     if (this.video) {
@@ -198,6 +184,25 @@ export class FilmPreview {
       this.cta.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
     }
   }
+}
+
+// Square a backdrop plane to the camera at `pos` looking at `look`, `depth` beyond the look point,
+// sized to fill `rect` of the screen (fractions: left, top, right, bottom). Returns its aspect.
+export function placeBackdrop(m, cam, pos, look, depth, rect) {
+  const f = look.clone().sub(pos);
+  const D = f.length() + depth;
+  f.normalize();
+  const r = f.clone().cross(new Vector3(0, 1, 0)).normalize();
+  const u = r.clone().cross(f);
+  const H = 2 * D * Math.tan(MathUtils.degToRad(cam.fov / 2)), W = H * cam.aspect;
+  const cx = ((rect[0] + rect[2]) / 2 - 0.5) * W, cy = (0.5 - (rect[1] + rect[3]) / 2) * H;
+  const pw = (rect[2] - rect[0]) * W, ph = (rect[3] - rect[1]) * H;
+  m.position.copy(pos).addScaledVector(f, D).addScaledVector(r, cx).addScaledVector(u, cy);
+  m.up.copy(u);
+  m.lookAt(m.position.clone().sub(f));
+  m.scale.set(pw, ph, 1);
+  m.updateMatrixWorld();
+  return pw / ph;
 }
 
 // CSS matrix3d that maps a w×h element onto the quad p (tl, tr, br, bl), after Heckbert's
