@@ -1,4 +1,5 @@
-// Kara Solar: the solar canoe bobbing in clear, shallow tropical water under a clean sky.
+// Kara Solar, the boat: the solar canoe bobbing in clear, shallow tropical water under a clean sky,
+// the film (Wiñajai) on the backdrop in the sky behind it.
 // Water: Gerstner swell plus fine ripples; refraction through to a sandy bed with caustics and the
 // boat's shadow, the submerged hull seen through the surface (from a first pass without the water),
 // sky reflection with Fresnel, and a sun glint. Sky: Preetham (three's Sky), also the boat's light.
@@ -131,9 +132,11 @@ export function lagoon(ctx) {
       wu.uNear.value = cam.near; wu.uFar.value = cam.far;
 
       water.visible = false;
+      if (api.previewMesh) api.previewMesh.visible = false;     // the film's backdrop has no place under water
       renderer.setRenderTarget(refrRT);
       renderer.render(scene, cam);
       water.visible = true;
+      if (api.previewMesh) api.previewMesh.visible = true;
       renderer.setRenderTarget(null);
       renderer.render(scene, cam);
     }

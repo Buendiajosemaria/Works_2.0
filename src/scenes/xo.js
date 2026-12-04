@@ -1,6 +1,6 @@
 // XO Archviz: the still life from the studio's short films. Two vases side by side on the side
-// table (a dark ceramic one and a marble one), the chrome jack floating in front of them, toward
-// the camera. Archviz light: a warm low sun through a window
+// table (the curved one lavender, the other white marble), the small chrome jack floating in front
+// of them, toward the camera. Archviz light: a warm low sun through a window
 // (the spot projects the window's panes), a cool sky fill, a dark micro-concrete floor.
 // The film plays on the backdrop behind (a Vimeo player seen through the canvas, see preview.js).
 import {
@@ -74,20 +74,21 @@ export function xo(ctx) {
       const table = piece('table'), vase3 = piece('vase3'), vase5 = piece('vase5');
       jack = piece('jack');
       const top = table.userData.size.y;
+      const L = config.layout || {};
       // Materials. The Unreal file brings the table's wood; the vases' and the jack's came without textures.
       table.traverse(o => { if (o.isMesh) { o.material.roughness = 0.42; o.material.envMapIntensity = 0.6; } });
-      const ceramic = new MeshPhysicalMaterial({ color: 0x3a3633, roughness: 0.72, sheen: 0.4, sheenColor: new Color(0x8a8078) });
+      const ceramic = new MeshPhysicalMaterial({ color: new Color(L.lavender || '#b9a7d8'), roughness: 0.7, sheen: 0.5, sheenColor: new Color('#e6dcff') });
       const marble = new MeshPhysicalMaterial({ color: 0xffffff, map: marbleTexture(renderer), roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.15 });
       const chrome = new MeshStandardMaterial({ color: 0xf2f2f2, metalness: 1, roughness: 0.07, envMapIntensity: 1.3 });
       vase3.traverse(o => { if (o.isMesh) o.material = ceramic; });
       vase5.traverse(o => { if (o.isMesh) o.material = marble; });
       jack.traverse(o => { if (o.isMesh) o.material = chrome; });
       // Layout from the films: the vases side by side on the table, the jack floating in front.
-      const L = config.layout || {};
       vase3.position.set(...(L.vase3 || [-0.085, 0, -0.01])); vase3.position.y += top;
       vase5.position.set(...(L.vase5 || [0.088, 0, 0.012])); vase5.position.y += top;
       vase3.rotation.y = 0.4; vase5.rotation.y = -0.3;
-      jack.position.set(...(L.jack || [0.11, 0.13, 0.22])); jack.position.y += top;
+      jack.scale.setScalar(L.jackScale ?? 0.45);     // the jack is small in the films
+      jack.position.set(...(L.jack || [0.1, 0.11, 0.2])); jack.position.y += top;
       jackY = jack.position.y;
       jack.rotation.set(0.5, 0.3, 0.25);
       subject.add(table, vase3, vase5, jack);

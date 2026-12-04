@@ -80,6 +80,7 @@ input, textarea { caret-color: var(--fg); }
 
 /* ---------------------------------------------------------------- Stage */
 .stage { position: relative; height: 300vh; }
+.stage-short { height: 250vh; }      /* three chapters */
 .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
 .stage.is-ready .stage-canvas { opacity: 1; }
@@ -401,6 +402,9 @@ input, textarea { caret-color: var(--fg); }
 .case-media { margin: clamp(40px, 7vh, 80px) calc(var(--gut) * -1) 0; aspect-ratio: 16 / 9; background: #000; }
 .case-media iframe { width: 100%; height: 100%; border: 0; }
 .case-media.is-grid { aspect-ratio: auto; margin-inline: 0; background: none; }
+.case-hook { margin: clamp(24px, 4vh, 40px) 0 0 50%; max-width: 22ch; font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); line-height: 1.15; letter-spacing: -0.01em; }
+.case-hook + .case-text { margin-top: 16px; }
+.case-list li b { font-weight: 500; color: var(--fg); }
 .case-media.is-still { aspect-ratio: auto; position: relative; }
 .case-still img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .case-still .btn { position: absolute; left: var(--gut); bottom: var(--gut); gap: 10px; }
@@ -456,7 +460,7 @@ input, textarea { caret-color: var(--fg); }
   .foot { grid-template-columns: 1fr 1fr; }
   .case-meta { grid-template-columns: 1fr 1fr; }
   .case-meta > div:first-child { grid-column: 1 / -1; }
-  .case-text, .case-list { margin-left: 0; }
+  .case-hook, .case-text, .case-list { margin-left: 0; }
   .case-media { margin-inline: calc(var(--gut) * -1); }
   .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

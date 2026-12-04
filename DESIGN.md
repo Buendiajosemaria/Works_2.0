@@ -9,7 +9,7 @@ References: XK Studio (full-bleed media, mono chips), Kühl & Han (text index, c
    - 01 **Aston Martin**: the F1 car in burnout smoke on dark asphalt, lit like the film (`data-scene="smoke"`).
    - 02 **Andrea Lounge Chair**: the chair in a dark terracotta studio after the film's backdrop (`data-scene="studio"`).
    - 03 **XO Archviz**: the still life from the studio's short films, two vases on the side table and the chrome jack floating in front, in window light (`data-scene="still"`).
-   - 04 **Kara Solar**: the NGO's solar canoe bobbing in clear tropical water under a clear sky (`data-scene="lagoon"`). Links to karasolar.com.
+   - 04 **Kara Solar · Wiñajai**, in two parts like the film, the film (Vimeo) on the backdrop of both: the village of Sharamentsa from the drone survey as a point cloud (`data-scene="cloud"`), then the solar canoe bobbing in clear tropical water (`data-scene="lagoon"`). Links to karasolar.com. Both are 250vh (three chapters each).
    - 05 **AUDITIVA**: no model survives, so the renders carry it (`assets/js/auditiva.js`, below).
    No section stops dead: each slows to a crawl (4% of the scroll) and never halts (see Crawl).
    Each stage holds one framing: the camera does not move. Scrolling turns the model gently (7° across the whole section, about twice the pointer's own sway) while the captions change. No close-ups: the web models do not hold detail up close.
@@ -62,15 +62,21 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 
 - Model: the studio's side table (Unreal glTF with its dark wood textures) and two vases and the jack (FBX from the "Modern House" set, centimetres, Z-up, with collision hulls). The FBX files were converted in the browser with three's FBXLoader + GLTFExporter (no FBX tool runs here), then `scripts/xo.mjs` merges all four into one file (metres, hulls dropped) and `gltf-transform optimize` (meshopt, WebP at 2048, `--join false --flatten false` so the pieces stay separate): `assets/models/xo.glb`, 0.6 MB.
 - Layout from the films: both vases side by side on the table, the jack floating in front of them, toward the camera; it bobs and turns slowly.
-- Materials: the table keeps its wood; the vases came without textures (one pointed at a marble texture that wasn't included), so one is dark ceramic and one white marble (procedural veins); the jack is chrome.
+- Materials: the table keeps its wood; the vases came without textures (one pointed at a marble texture that wasn't included), so the curved one is lavender ceramic (José) and the straight one white marble (procedural veins); the jack is chrome, at 0.45 of the file's size (small in the films). `layout` in the stage JSON can override positions, `jackScale` and `lavender`.
 - Light: a low warm sun through a window (the spot projects the panes), cool fill and rim, dark micro-concrete floor. The film (Vimeo) plays on the backdrop.
+
+### Kara Solar · Wiñajai: the village (`src/scenes/cloud.js`)
+
+- Source: the Metashape tie-point export of the drone survey (points.ply with track ids, tracks.ply with colours). `scripts/lidar.py` finds the ground plane (PCA, signed so the canopy is above the bare ground), drops outliers and stray points, shuffles, and packs 426k points as int16 positions + RGB: `assets/models/sharamentsa.bin`, 3.8 MB. Phones draw 60% of them.
+- Seen at an angle from above, the village a floating island in the lower half, the film above and behind it; heights exaggerated 3×; a scan line sweeps it slowly, as on the film's opening flyover.
+- The full dense cloud (3+ GB) is not for the web as is. A dense export subsampled to 1.5–2M points (about 15 MB in this format) would show roofs and the airstrip in more detail if wanted; the whole cloud would need streaming (Potree) and hosting beyond GitHub.
 
 ### Kara Solar (`src/scenes/lagoon.js`)
 
 - Model: the Unreal OBJ export (140 MB, one object, unwelded, no materials) through `scripts/boat-prep.py` (welds, splits into parts, classes each part: hull, canopy, metal, solar panel, seat, motor, fitting; drops duplicated panels; metres, hull bottom at 0, bow +Z) and `scripts/boat.mjs` (simplifies each part with an absolute error, creased normals, one mesh per class), then `gltf-transform meshopt`: `assets/models/boat.glb`, 0.36 MB, 36k triangles from 577k.
 - Materials are set in the scene by class name; the solar cells are a canvas texture (6 × 10 cells, busbars).
 - Water: Gerstner swell (4 waves, calm) plus scrolling ripple normals; Fresnel sky reflection from a cube capture of the sky; sun glint; refraction to a virtual sandy bed (deepening away from the boat) with caustics and the boat's shadow cast along the sun; the submerged hull seen through the surface from a first pass rendered without the water; absorption per channel for the turquoise. The water is not drawn inside the hull: the hull's waterline outline is measured from the mesh at load.
-- The boat heaves, pitches and rolls from the swell height under bow, stern and both sides; the scroll adds the gentle turn. No film backdrop yet (no Kara Solar footage).
+- The boat heaves, pitches and rolls from the swell height under bow, stern and both sides; the scroll adds the gentle turn. The film plays on the backdrop in the sky (a Vimeo player seen through the canvas; the sea in front of it hides its lower edge at the horizon).
 - Sky: a clear tropical gradient with a sun glow (not Preetham, which washed out at the low angles these shots use).
 
 ### AUDITIVA (`assets/js/auditiva.js`)
@@ -128,3 +134,9 @@ Generative ASCII motion cards for the AI roles, after the look of ASCII Motion's
 - Content rules: numbers and wording come from the CV only. No model versions, competitor names, codenames or eval-set sizes (SpaceX contract). Client names for Alignerr and Outlier repeat the Selected clients section. The Alignerr card and sheet do not mention Outlier.
 - Box-drawing lines and block characters are drawn as rectangles, so frames join cleanly in any font. Reduced motion shows one finished frame per card (`still` in its spec).
 - To add a card: add a spec to `SPECS` (title, dates, place, scene function, still time, big number or word, label column, figures, highlights) and a matching entry with `bullets` in the `ai` list in `site.js`. Scenes draw into the art grid with `field()` (a per-cell function, like a shader, with optional supersampling), `renderMesh()` or `shade()`. For review, `AsciiCards.mount(canvas).frame(slug, seconds)` draws one moment and stops.
+
+## Hosting and preview
+
+- GitHub Pages from `Buendiajosemaria/Works_2.0`, branch `main`, folder `/` (root): https://buendiajosemaria.github.io/Works_2.0/. All paths are relative, so the site works under that sub-path. `.nojekyll` skips Jekyll.
+- Vimeo films play only on domains the Vimeo privacy settings allow: add `buendiajosemaria.github.io` (and `joseortega.work`) under each video's Embed → Where can this be embedded.
+- Custom domain later: Pages → Custom domain `joseortega.work`, plus the DNS records GitHub lists.
