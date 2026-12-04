@@ -218,18 +218,105 @@
     </div>
   </section>
 
-  <!-- 04. Kara Solar's boat bobbing in clear tropical water. -->
-  <section class="stage stage-bright" id="s-kara" data-stage data-scene="lagoon" aria-label="Kara Solar boat, real-time 3D">
+  <!-- 04. Kara Solar · Wiñajai, in two parts like the film: the village from the drone survey, then
+       the boat in clear tropical water. The film plays on the backdrop behind both. -->
+  <section class="stage stage-short" id="s-kara" data-stage data-scene="cloud" aria-label="Kara Solar: the village of Sharamentsa from drone LiDAR, real-time 3D">
+    <script type="application/json">
+      {
+        "model": "assets/models/sharamentsa.bin",
+        "background": "#0a0a0a",
+        "relief": 3,
+        "yaw": -28,
+        "pointSize": 1.6,
+        "fade": [95, 140],
+        "lens": [30, 38, 50],
+        "sway": 1.2,
+        "camera": { "pos": [0, 35, 51], "look": [0, 2, -11] },
+        "turn": 7,
+        "preview": {
+          "film": "kara-solar", "label": "Watch the film", "duration": "2:05",
+          "vimeo": "1252570304", "aspect": 1.7778, "feather": 0.06, "depth": 30,
+          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
+        }
+      }
+    </script>
+    <div class="stage-pin">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture class="stage-poster" aria-hidden="true"><img src="assets/img/sharamentsa.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+      <p class="stage-status mono" data-stage-status>Loading the village</p>
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">2021–22 · NGO · remote · 2:05</span></p>
+          <p class="chapter-line">One word that means both “welcome” and “I am arriving.”</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Map</span> <span class="tag tag-dim">Drone LiDAR</span></p>
+          <p class="chapter-line">I rebuilt the Achuar village of Sharamentsa from drone LiDAR maps for the opening top-down flyover.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Globe</span> <span class="tag tag-dim">One camera move</span></p>
+          <p class="chapter-line">From the village, up through the clouds into orbit, then light paths to each new territory: Wampis, Ayari, Tapanahony and Malaita.</p>
+        </div>
+      </div>
+      <div class="stage-foot mono">
+        <span class="stage-index">04 / 05</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch the film <span aria-hidden="true">▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage stage-bright stage-short" id="s-kara-boat" data-stage data-scene="lagoon" aria-label="Kara Solar boat, real-time 3D">
     <script type="application/json">
       {
         "model": "assets/models/boat.glb",
         "exposure": 0.8,
-        "sun": [0.55, 0.8, -0.25],
+        "sun": [
+          0.55,
+          0.8,
+          -0.25
+        ],
         "draft": 0.24,
-        "lens": [30, 38, 52],
+        "lens": [
+          30,
+          38,
+          52
+        ],
         "sway": 0.6,
-        "camera": { "pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4] },
-        "turn": 7
+        "camera": {
+          "pos": [
+            8.6,
+            1.7,
+            10.6
+          ],
+          "look": [
+            -0.9,
+            1.05,
+            0.4
+          ]
+        },
+        "turn": 7,
+        "preview": {
+          "film": "kara-solar",
+          "label": "Watch the film",
+          "duration": "2:05",
+          "vimeo": "1252570304",
+          "aspect": 1.7778,
+          "feather": 0.06,
+          "depth": 30,
+          "rect": [
+            0,
+            0.06,
+            1,
+            0.48
+          ],
+          "rectNarrow": [
+            0,
+            0.08,
+            1,
+            0.42
+          ]
+        }
       }
     </script>
     <div class="stage-pin">
@@ -238,27 +325,23 @@
       <p class="stage-status mono" data-stage-status>Loading model</p>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
-          <p class="mono"><span class="tag">04 Kara Solar</span> <span class="tag tag-dim">NGO · 2021–2022</span></p>
-          <p class="chapter-line">Solar-powered river transport for isolated rainforest communities.</p>
+          <p class="mono"><span class="tag">Boat</span> <span class="tag tag-dim">CAD to render</span></p>
+          <p class="chapter-line">I turned the solar boat’s CAD models into a render-ready asset and sailed it through a CG mangrove lagoon in Malaita.</p>
         </div>
         <div class="chapter" data-chapter>
-          <p class="mono"><span class="tag">CAD to 3D</span> <span class="tag tag-dim">Producer &amp; 3D animator</span></p>
-          <p class="chapter-line">I turned the NGO's CAD data into detailed 3D models that show how its boats are designed and how they work.</p>
-        </div>
-        <div class="chapter" data-chapter>
-          <p class="mono"><span class="tag">8 CG shorts</span> <span class="tag tag-dim">Unreal Engine</span></p>
-          <p class="chapter-line">As sole producer, I made 8 regionalized CG shorts to onboard personnel across the NGO's regions, from 3D to post.</p>
+          <p class="mono"><span class="tag">Integrate</span> <span class="tag tag-dim">About 50 s of CG</span></p>
+          <p class="chapter-line">Cut into the documentary footage, so the move from real river to planet and back plays as one journey.</p>
         </div>
         <div class="chapter" data-chapter>
           <p class="mono"><span class="tag">Kara Solar</span> <span class="tag tag-dim">karasolar.com</span></p>
-          <p class="chapter-line">Their boats run on sunlight. Go and see what they are building.</p>
+          <p class="chapter-line">It started with the Achuar of Ecuador and their own fleet of solar river boats, and is now taking that model to Indigenous partners on three continents.</p>
           <a class="btn btn-link" href="https://karasolar.com/" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </div>
       </div>
       <div class="stage-foot mono">
         <span class="stage-index">04 / 05</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <a class="chip chip-button film-chip" href="https://karasolar.com/" target="_blank" rel="noopener">karasolar.com <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch the film <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
@@ -418,6 +501,7 @@
     <div><p class="mono" data-case-label>Discipline</p><p data-case-discipline></p></div>
     <div><p class="mono" data-case-label>Context</p><p data-case-context></p></div>
   </div>
+  <p class="case-hook" data-case-hook hidden></p>
   <p class="case-text" data-case-text></p>
   <div class="case-media" data-case-media></div>
   <div class="case-list" data-case-list hidden>
@@ -426,6 +510,7 @@
   </div>
   <div class="case-foot">
     <div><p class="mono" data-case-tools-label>Pipeline &amp; tools</p><p data-case-tools></p></div>
+    <a class="chip chip-button" data-case-link href="#" target="_blank" rel="noopener" hidden>Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
     <button class="chip chip-button" type="button" data-case-next>Next project</button>
   </div>
 </dialog>

@@ -39,6 +39,7 @@ export function runStage(root, sceneFactory) {
 
   // The film: a backdrop behind the model (a video, or a player seen through the canvas).
   const preview = config.preview ? new FilmPreview(ctx, world, config.preview) : null;
+  if (preview) world.previewMesh = preview.mesh;
   if (testMode) (window.__stages = window.__stages || {})[root.id] = { world, camera, ctx, preview };
 
   const timer = new Timer();

@@ -24,10 +24,17 @@
       tools: 'CAD → Houdini → UE5 Blueprints → final render.'
     },
     {
-      slug: 'kara-solar', title: 'Kara Solar', discipline: '3D animation & production', context: 'NGO, 2021–2022',
-      link: 'https://karasolar.com/', poster: 'assets/img/kara-solar.jpg', tag: '04',
-      text: 'Producer and 3D animator, remote from Quito, for an NGO serving isolated rainforest communities. Sole producer and creator of 8 regionalized CG shorts for onboarding personnel across its active regions, handling 3D, compositing and post-production end to end. Integrated video with dynamic 3D sequences built in Unreal Engine, and converted CAD data into detailed 3D models of the NGO’s products to show their design and functionality.',
-      tools: 'CAD → 3D models → Unreal Engine sequences → compositing → post production.'
+      slug: 'kara-solar', title: 'Kara Solar · Wiñajai', discipline: 'Post-production & CG', context: 'Kara Solar (NGO), remote, 2021–22',
+      vimeo: '1252570304', link: 'https://karasolar.com/', poster: 'assets/img/kara-solar.jpg', tag: '04',
+      hook: 'Wiñajai: one word that means both “welcome” and “I am arriving.”',
+      text: 'Kara Solar started with the Achuar of Ecuador, who run their own fleet of solar river boats. Now it’s taking that model to Indigenous partners on three continents. Wiñajai is one of a series of regionalized shorts that introduce new communities to the program in the Achuar’s own voice. I took the live footage through the whole post-production process and created every CG shot.',
+      process: [
+        '<b>Map.</b> Rebuilt the Achuar village of Sharamentsa from drone LiDAR maps for the opening top-down flyover.',
+        '<b>Globe.</b> One continuous camera move rises from the village, up through the clouds and into orbit, then traces light paths to each new territory: Wampis (Peru), Ayari (Brazil), Tapanahony (Suriname) and Malaita (Solomon Islands).',
+        '<b>Boat.</b> Turned the solar boat’s CAD models into a render-ready asset and sailed it through a CG mangrove lagoon in Malaita.',
+        '<b>Integrate.</b> Cut about 50 seconds of CG into the documentary footage so the move from real river to planet and back plays as one journey.'
+      ],
+      tools: 'Unreal Engine · drone LiDAR · CAD → render-ready asset · compositing · post-production. 2:05.'
     },
     {
       slug: 'auditiva', title: 'AUDITIVA', discipline: 'Real-time audiovisual', context: 'TouchDesigner × Unreal Engine',
@@ -216,12 +223,18 @@
     sheet.querySelectorAll('[data-case-label]').forEach((el, i) => { el.textContent = labels[i]; });
     $('[data-case-tools-label]').textContent = isAI ? 'Skills' : 'Pipeline & tools';
     const list = $('[data-case-list]');
-    list.hidden = !isAI;
-    list.querySelector('ul').innerHTML = isAI ? p.bullets.map(b => `<li>${b}</li>`).join('') : '';
+    const items = p.bullets || p.process;
+    list.hidden = !items;
+    list.querySelector('.mono').textContent = isAI ? 'What I did' : 'Process';
+    list.querySelector('ul').innerHTML = items ? items.map(b => `<li>${b}</li>`).join('') : '';
     $('[data-case-title]').textContent = p.title;
     $('[data-case-discipline]').textContent = p.discipline;
     $('[data-case-context]').textContent = p.context;
     $('[data-case-text]').textContent = p.text;
+    const hook = $('[data-case-hook]');
+    hook.textContent = p.hook || ''; hook.hidden = !p.hook;
+    const out = $('[data-case-link]');
+    out.hidden = !p.link; if (p.link) out.href = p.link;
     $('[data-case-tools]').textContent = p.tools;
     $('[data-case-tools]').parentElement.hidden = !p.tools;
     const group = p.group || [], i = group.indexOf(p);
@@ -229,7 +242,7 @@
     $('[data-case-next]').hidden = i < 0;
     $('[data-case-next]').textContent = isAI ? 'Next role' : 'Next project';
     $('[data-case-media]').classList.toggle('is-grid', !!p.brands);
-    $('[data-case-media]').classList.toggle('is-still', !!p.link);
+    $('[data-case-media]').classList.toggle('is-still', !!p.link && !p.vimeo);
     $('[data-case-media]').classList.toggle('is-ascii', isAI);
     if (sheetCard) { sheetCard.hide(); sheetCard = null; }
     $('[data-case-media]').innerHTML = media(p);
