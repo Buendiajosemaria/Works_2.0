@@ -15,11 +15,11 @@
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/stage.min.js?v=b0edfc5e">
+  <link rel="modulepreload" href="assets/js/stage.min.js?v=602d8a91">
   <link rel="preload" href="assets/video/reel-fallback.jpg" as="image" fetchpriority="high">
   <link rel="preconnect" href="https://www.youtube-nocookie.com">
   <link rel="preconnect" href="https://player.vimeo.com">
-  <link rel="stylesheet" href="assets/css/site.css?v=a163fd88">
+  <link rel="stylesheet" href="assets/css/site.css?v=591eb94b">
 </head>
 <body>
 <!-- The display layer's chromatic aberration: red and blue pulled apart, outward on each side
@@ -49,10 +49,25 @@
 <header class="bar">
   <nav class="bar-nav" aria-label="Main">
     <a class="chip chip-strong" href="#top"><span class="name-long">José María Ortega</span><span class="name-short">J. M. Ortega</span></a>
-    <a class="chip" href="#work">Work</a>
+    <a class="chip" href="#work" data-side-toggle aria-controls="side" aria-expanded="false">Work</a>
     <a class="chip" href="#ai">AI</a>
     <a class="chip" href="#info">Info</a>
     <a class="chip" href="#contact">Contact</a>
+  </nav>
+  <!-- Quick access to the work, under the name: fixed beside the projects on wide screens (it
+       takes over from the hero's list once that has scrolled away), a drop-down from Work on
+       narrow ones. -->
+  <nav class="side mono" id="side" data-side aria-label="Projects">
+    <ol>
+      <li><a href="#s-aston"><span>01</span>Aston Martin</a></li>
+      <li><a href="#s-andrea"><span>02</span>Andrea Lounge Chair</a></li>
+      <li><a href="#s-xo"><span>03</span>XO Archviz</a></li>
+      <li><a href="#s-kara"><span>04</span>Kara Solar</a></li>
+      <li><a href="#s-auditiva"><span>05</span>AUDITIVA</a></li>
+      <li><a href="#s-overpressure"><span>06</span>Overpressure</a></li>
+      <li><a href="#s-wingman"><span>07</span>WINGMAN</a></li>
+      <li><a href="#ai"><span>08</span>AI evaluation</a></li>
+    </ol>
   </nav>
   <div class="bar-aside">
     <span class="bar-note">Available for contract work &amp; collaborations</span>
@@ -72,7 +87,7 @@
     </div>
     <i class="fx-vig" aria-hidden="true"></i>
     <div class="hero-copy">
-      <p class="mono"><span class="tag">Showreel</span> <span class="tag tag-dim">3D design &amp; post production</span><span class="hero-controls" data-reel-controls hidden><button class="chip chip-button" type="button" data-reel-play aria-pressed="false"><span aria-hidden="true" data-icon>❚❚</span><span data-label>Pause</span></button><button class="chip chip-button" type="button" data-reel-sound aria-pressed="false" hidden><span aria-hidden="true">♪</span><span data-label>Sound on</span></button></span></p>
+      <p class="mono"><span class="tag">Showreel</span> <span class="tag tag-dim">3D design &amp; post production</span><span class="hero-controls" data-reel-controls hidden><button class="chip chip-button" type="button" data-reel-play aria-pressed="false"><span aria-hidden="true" data-icon>❚❚</span><span data-label>Pause</span></button></span></p>
       <h1 class="display" id="hero-title">José María Ortega</h1>
       <p class="intro-lede">3D design &amp; visual development. Intention creates presence: converting ideas to images, working internationally.</p>
       <button class="film-cta" type="button" data-play="showreel">
@@ -80,7 +95,7 @@
       </button>
     </div>
     <nav class="hero-next" aria-label="On this page">
-      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Open the work: five projects in real-time 3D, one in motion, and AI evaluation in ASCII</p>
+      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Open the work: five projects in real-time 3D, two in motion, and AI evaluation in ASCII</p>
       <ol class="mono">
         <li><a href="#s-aston"><span>01</span>Aston Martin</a></li>
         <li><a href="#s-andrea"><span>02</span>Andrea Lounge Chair</a></li>
@@ -88,10 +103,13 @@
         <li><a href="#s-kara"><span>04</span>Kara Solar</a></li>
         <li><a href="#s-auditiva"><span>05</span>AUDITIVA</a></li>
         <li><a href="#s-overpressure"><span>06</span>Overpressure</a></li>
-        <li><a href="#ai"><span>07</span>AI evaluation</a></li>
+        <li><a href="#s-wingman"><span>07</span>WINGMAN</a></li>
+        <li><a href="#ai"><span>08</span>AI evaluation</a></li>
       </ol>
     </nav>
   </section>
+
+  <h2 class="visually-hidden" id="work">Selected work</h2>
 
   <!-- 01. The car in burnout smoke; the film plays in the dark above it. Scrolling moves the camera through four shots. -->
   <section class="stage" id="s-aston" data-stage data-collapsible data-scene="smoke" aria-label="Aston Martin, real-time 3D">
@@ -112,7 +130,7 @@
       }
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Aston Martin">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/stage-poster.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 55%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/aston-wide-960.webp 960w, assets/img/strips/aston-wide-1440.webp 1440w, assets/img/strips/aston-wide-1920.webp 1920w, assets/img/strips/aston-wide-2560.webp 2560w, assets/img/strips/aston-wide-3200.webp 3200w, assets/img/strips/aston-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/aston-1280.webp" srcset="assets/img/strips/aston-640.webp 640w, assets/img/strips/aston-960.webp 960w, assets/img/strips/aston-1280.webp 1280w, assets/img/strips/aston-1920.webp 1920w, assets/img/strips/aston-2560.webp 2560w, assets/img/strips/aston-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">01 Aston Martin</span> <span class="tag tag-dim">Personal project</span></span>
         <span class="stage-head-line">A 30-second motorsport homage exploring aerodynamics through fluid simulation.</span>
@@ -122,10 +140,7 @@
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
-        <picture class="stage-poster" aria-hidden="true">
-          <source srcset="assets/img/stage-poster.webp" type="image/webp">
-          <img src="assets/img/stage-poster.jpg" alt="" width="1600" height="1000" loading="lazy">
-        </picture>
+        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/aston-1280.webp" srcset="assets/img/strips/aston-640.webp 640w, assets/img/strips/aston-960.webp 960w, assets/img/strips/aston-1280.webp 1280w, assets/img/strips/aston-1920.webp 1920w, assets/img/strips/aston-2560.webp 2560w, assets/img/strips/aston-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
         <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
       </div>
       <p class="stage-status mono" data-stage-status>Loading model</p>
@@ -151,7 +166,7 @@
 
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Aston Martin">✕</button>
-        <span class="stage-index">01 / 06</span>
+        <span class="stage-index">01 / 07</span>
         <span class="scroll-hint" aria-hidden="true">Scroll</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <button class="chip chip-button film-chip" type="button" data-play="aston-martin">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
@@ -178,7 +193,7 @@
       }
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Andrea Lounge Chair">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/andrea-chair.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 90%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/andrea-wide-960.webp 960w, assets/img/strips/andrea-wide-1440.webp 1440w, assets/img/strips/andrea-wide-1920.webp 1920w, assets/img/strips/andrea-wide-2560.webp 2560w, assets/img/strips/andrea-wide-3200.webp 3200w, assets/img/strips/andrea-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/andrea-1280.webp" srcset="assets/img/strips/andrea-640.webp 640w, assets/img/strips/andrea-960.webp 960w, assets/img/strips/andrea-1280.webp 1280w, assets/img/strips/andrea-1920.webp 1920w, assets/img/strips/andrea-2560.webp 2560w, assets/img/strips/andrea-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">02 Andrea Lounge Chair</span> <span class="tag tag-dim">Product visualization</span></span>
         <span class="stage-head-line">A recreation of the Andrea Lounge Chair by Claesson Koivisto Rune, turned around in two weeks.</span>
@@ -188,7 +203,7 @@
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
-        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/andrea-chair.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/andrea-1280.webp" srcset="assets/img/strips/andrea-640.webp 640w, assets/img/strips/andrea-960.webp 960w, assets/img/strips/andrea-1280.webp 1280w, assets/img/strips/andrea-1920.webp 1920w, assets/img/strips/andrea-2560.webp 2560w, assets/img/strips/andrea-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
         <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
       </div>
       <p class="stage-status mono" data-stage-status>Loading model</p>
@@ -212,7 +227,7 @@
       </div>
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Andrea Lounge Chair">✕</button>
-        <span class="stage-index">02 / 06</span>
+        <span class="stage-index">02 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <button class="chip chip-button film-chip" type="button" data-play="andrea-lounge-chair">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
@@ -238,7 +253,7 @@
       }
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open XO Archviz">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/xo-archviz.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 95%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/xo-wide-960.webp 960w, assets/img/strips/xo-wide-1440.webp 1440w, assets/img/strips/xo-wide-1920.webp 1920w, assets/img/strips/xo-wide-2560.webp 2560w, assets/img/strips/xo-wide-3200.webp 3200w, assets/img/strips/xo-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/xo-1280.webp" srcset="assets/img/strips/xo-640.webp 640w, assets/img/strips/xo-960.webp 960w, assets/img/strips/xo-1280.webp 1280w, assets/img/strips/xo-1920.webp 1920w, assets/img/strips/xo-2560.webp 2560w, assets/img/strips/xo-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">03 XO Archviz</span> <span class="tag tag-dim">Own studio · Quito · 2023–2024</span></span>
         <span class="stage-head-line">The boutique architectural visualization studio I co-founded in Quito, Ecuador.</span>
@@ -248,7 +263,7 @@
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
-        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/xo-archviz.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/xo-1280.webp" srcset="assets/img/strips/xo-640.webp 640w, assets/img/strips/xo-960.webp 960w, assets/img/strips/xo-1280.webp 1280w, assets/img/strips/xo-1920.webp 1920w, assets/img/strips/xo-2560.webp 2560w, assets/img/strips/xo-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
         <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
       </div>
       <p class="stage-status mono" data-stage-status>Loading model</p>
@@ -272,7 +287,7 @@
       </div>
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close XO Archviz">✕</button>
-        <span class="stage-index">03 / 06</span>
+        <span class="stage-index">03 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <button class="chip chip-button film-chip" type="button" data-play="xo-archviz">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
@@ -314,7 +329,7 @@
       }
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Kara Solar">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 70%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/kara-wide-960.webp 960w, assets/img/strips/kara-wide-1440.webp 1440w, assets/img/strips/kara-wide-1920.webp 1920w, assets/img/strips/kara-wide-2560.webp 2560w, assets/img/strips/kara-wide-3200.webp 3200w, assets/img/strips/kara-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/kara-1280.webp" srcset="assets/img/strips/kara-640.webp 640w, assets/img/strips/kara-960.webp 960w, assets/img/strips/kara-1280.webp 1280w, assets/img/strips/kara-1920.webp 1920w, assets/img/strips/kara-2560.webp 2560w, assets/img/strips/kara-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">2021–22 · NGO · remote · 2:05</span></span>
         <span class="stage-head-line">One word that means both “welcome” and “I am arriving.”</span>
@@ -324,7 +339,7 @@
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
-        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/kara-1280.webp" srcset="assets/img/strips/kara-640.webp 640w, assets/img/strips/kara-960.webp 960w, assets/img/strips/kara-1280.webp 1280w, assets/img/strips/kara-1920.webp 1920w, assets/img/strips/kara-2560.webp 2560w, assets/img/strips/kara-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
         <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
       </div>
       <p class="stage-status mono" data-stage-status>Loading model</p>
@@ -357,7 +372,7 @@
       <p class="stage-hint mono" aria-hidden="true"></p>
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Kara Solar">✕</button>
-        <span class="stage-index">04 / 06</span>
+        <span class="stage-index">04 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <a class="chip chip-button site-chip" href="https://karasolar.com/" target="_blank" rel="noopener"><span class="site-chip-verb">Visit&nbsp;</span>Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
@@ -369,7 +384,7 @@
        lighting pass, wipes to the final colour on the same frame, then shows the TouchDesigner side. -->
   <section class="auditiva" id="s-auditiva" data-auditiva data-collapsible aria-labelledby="aud-title">
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open AUDITIVA">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/seq/auditiva/c71.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 50%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/auditiva-wide-960.webp 960w, assets/img/strips/auditiva-wide-1440.webp 1440w, assets/img/strips/auditiva-wide-1920.webp 1920w, assets/img/strips/auditiva-wide-2560.webp 2560w" sizes="100vw"><img src="assets/img/strips/auditiva-1280.webp" srcset="assets/img/strips/auditiva-640.webp 640w, assets/img/strips/auditiva-960.webp 960w, assets/img/strips/auditiva-1280.webp 1280w, assets/img/strips/auditiva-1920.webp 1920w, assets/img/strips/auditiva-2560.webp 2560w" sizes="135vw" alt="" width="2560" height="1440" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">05 AUDITIVA</span> <span class="tag tag-dim">Real-time audiovisual</span></span>
         <span class="stage-head-line">Driftwood overgrows with leaves and flowers, rendered out of Unreal Engine as an EXR sequence.</span>
@@ -414,7 +429,7 @@
       </button>
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close AUDITIVA">✕</button>
-        <span class="stage-index">05 / 06</span>
+        <span class="stage-index">05 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-aud-progress></span></span>
         <button class="chip chip-button film-chip" type="button" data-play="auditiva">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
@@ -429,7 +444,7 @@
         "camera": { "pos": [0, 140, 300], "look": [0, 16, 0] } }
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Overpressure">
-      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/overpressure.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 80%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/overpressure-wide-960.webp 960w, assets/img/strips/overpressure-wide-1440.webp 1440w, assets/img/strips/overpressure-wide-1920.webp 1920w, assets/img/strips/overpressure-wide-2560.webp 2560w, assets/img/strips/overpressure-wide-3200.webp 3200w, assets/img/strips/overpressure-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/overpressure-1280.webp" srcset="assets/img/strips/overpressure-640.webp 640w, assets/img/strips/overpressure-960.webp 960w, assets/img/strips/overpressure-1280.webp 1280w, assets/img/strips/overpressure-1920.webp 1920w, assets/img/strips/overpressure-2560.webp 2560w, assets/img/strips/overpressure-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-cells"></i><i class="fx-vig"></i></span>
       <span class="stage-head-text">
         <span class="mono"><span class="tag">06 Overpressure</span> <span class="tag tag-dim">Smoke study · real time</span></span>
         <span class="stage-head-line">A burst of pressure throws a ring of smoke that tears itself apart in about eight seconds.</span>
@@ -439,7 +454,7 @@
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-label="Rings of smoke: click or tap to set one off, hold for more pressure, drag sideways to turn the view"></canvas>
-        <picture class="stage-poster" aria-hidden="true"><source srcset="assets/img/overpressure.webp" type="image/webp"><img src="assets/img/overpressure.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+        <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/overpressure-1280.webp" srcset="assets/img/strips/overpressure-640.webp 640w, assets/img/strips/overpressure-960.webp 960w, assets/img/strips/overpressure-1280.webp 1280w, assets/img/strips/overpressure-1920.webp 1920w, assets/img/strips/overpressure-2560.webp 2560w, assets/img/strips/overpressure-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
         <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
       </div>
       <p class="stage-status mono" data-stage-status>Loading the simulation</p>
@@ -460,7 +475,7 @@
       <div class="op-gauge mono" data-gauge hidden></div>
       <div class="stage-foot mono">
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Overpressure">✕</button>
-        <span class="stage-index">06 / 06</span>
+        <span class="stage-index">06 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <button class="chip chip-button" type="button" data-op-fire><span class="lbl-long">Set one off</span><span class="lbl-short">Fire</span></button>
         <button class="chip chip-button" type="button" data-op-slow aria-pressed="false">Slow<span class="lbl-long"> motion</span></button>
@@ -470,14 +485,67 @@
   </section>
 
 
-  <!-- Index of work, after Kühl & Han: one row per project, preview on hover, case sheet on click -->
-  <section class="work" id="work" aria-labelledby="work-title">
-    <div class="index-head mono" aria-hidden="true">
-      <span>Project</span><span>Discipline</span><span>Context</span>
+  <!-- 07. WINGMAN: post-production direction for six brands' social campaigns, one video each on Instagram. -->
+  <section class="reels" id="s-wingman" data-collapsible aria-labelledby="wingman-title">
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open WINGMAN">
+      <span class="stage-head-media stage-head-brands" aria-hidden="true"><span class="head-brands"><span><img src="assets/img/brands/quadriccio.webp" alt="" loading="lazy" decoding="async"></span><span><img src="assets/img/brands/belife.webp" alt="" loading="lazy" decoding="async"></span><span><img src="assets/img/brands/vivi.webp" alt="" loading="lazy" decoding="async"></span><span><img src="assets/img/brands/waykana.webp" alt="" loading="lazy" decoding="async"></span><span><img src="assets/img/brands/elcocinero.webp" alt="" loading="lazy" decoding="async"></span><span><img src="assets/img/brands/palmadeoro.webp" alt="" loading="lazy" decoding="async"></span></span><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">07 WINGMAN</span> <span class="tag tag-dim">Post-production direction · Quito</span></span>
+        <span class="stage-head-line">Post-production for six brands’ social campaigns, September to November 2024.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
+    <div class="reels-body">
+      <div class="reels-copy">
+        <p class="mono"><span class="tag">07 WINGMAN</span> <span class="tag tag-dim">Director of Post Production · Quito · 09–11/2024</span></p>
+        <h2 class="reels-title" id="wingman-title">Post-production for six brands’ social campaigns, September to November 2024.</h2>
+        <p class="reels-text">For Quadriccio, Be Life, Vivi, Waykana and Palma de Oro I supervised three post-producers through their entire process and kept every delivery on the brand’s schedule. El Cocinero I post-produced myself, from scratch. One video per brand.</p>
+      </div>
+      <ul class="reel-grid">
+        <li><a class="reel-card" href="https://www.instagram.com/p/DAW1Dp4CXk9/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/quadriccio.webp" alt="Quadriccio" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">Quadriccio</span><span>Sep 2024</span></span>
+          <span class="reel-role">Supervised the post-production</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+        <li><a class="reel-card" href="https://www.instagram.com/p/DBrrNUHik8J/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/belife.webp" alt="Be Life" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">Be Life</span><span>Oct 2024</span></span>
+          <span class="reel-role">Supervised the post-production</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+        <li><a class="reel-card" href="https://www.instagram.com/p/DBSFT9LSJrc/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/vivi.webp" alt="Vivi" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">Vivi</span><span>Oct 2024</span></span>
+          <span class="reel-role">Supervised the post-production</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+        <li><a class="reel-card" href="https://www.instagram.com/p/DAEr5ULPasY/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/waykana.webp" alt="Waykana" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">Waykana</span><span>Sep 2024</span></span>
+          <span class="reel-role">Supervised the post-production</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+        <li><a class="reel-card" href="https://www.instagram.com/p/DBj6eDNMkWx/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/elcocinero.webp" alt="El Cocinero" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">El Cocinero</span><span>Oct 2024</span></span>
+          <span class="reel-role">Post-produced it myself, from scratch</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+        <li><a class="reel-card" href="https://www.instagram.com/p/C_39TTqy6ZH/" target="_blank" rel="noopener">
+          <span class="reel-logo"><img src="assets/img/brands/palmadeoro.webp" alt="Palma de Oro" loading="lazy" decoding="async"></span>
+          <span class="reel-meta mono"><span class="reel-brand">Palma de Oro</span><span>Sep 2024</span></span>
+          <span class="reel-role">Supervised the post-production</span>
+          <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a></li>
+      </ul>
+      <div class="stage-foot mono">
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close WINGMAN">✕</button>
+        <span class="stage-index">07 / 07</span>
+        <span class="stage-track" aria-hidden="true"></span>
+        <span class="reels-note">Six videos · Instagram</span>
+      </div>
     </div>
-    <h2 class="visually-hidden" id="work-title">Selected work</h2>
-    <ul class="index" data-index></ul>
-    <div class="preview" data-preview aria-hidden="true"></div>
   </section>
 
   <!-- AI evaluation: one row per role, an ASCII motion card with the highlights on hover, the full entry on click -->
@@ -565,7 +633,7 @@
 <footer class="foot">
   <p>José María Ortega</p>
   <p>Nürnberg, Germany</p>
-  <p><a href="https://instagram.com/eljosemariaortega" target="_blank" rel="noopener">Instagram</a> · <a href="https://linkedin.com/in/joseworks" target="_blank" rel="noopener">LinkedIn</a></p>
+  <p><a href="https://linkedin.com/in/joseworks" target="_blank" rel="noopener">LinkedIn</a></p>
   <p>© <span data-year>2026</span></p>
 </footer>
 
@@ -608,7 +676,7 @@
 
 <script src="assets/js/ascii.js?v=fad3a8f4" defer></script>
 <script src="assets/js/auditiva.js?v=5399cad7" defer></script>
-<script src="assets/js/site.js?v=1cc78668" defer></script>
-<script type="module" src="assets/js/stage.min.js?v=b0edfc5e"></script>
+<script src="assets/js/site.js?v=fc3b4079" defer></script>
+<script type="module" src="assets/js/stage.min.js?v=602d8a91"></script>
 </body>
 </html>

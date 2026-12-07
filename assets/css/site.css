@@ -17,6 +17,8 @@
   --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --gut: clamp(16px, 2vw, 28px);
+  --rail: 0px;                      /* the project sidebar's column on wide screens */
+  --lead: calc(var(--gut) + var(--rail));   /* where left-aligned project text starts */
   color-scheme: dark;
 }
 
@@ -68,7 +70,8 @@ input, textarea { caret-color: var(--fg); }
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 50;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
-  padding: var(--gut);
+  --bar-pad: var(--gut);
+  padding: var(--bar-pad);
   transition: background-color 240ms ease;
 }
 .bar.is-solid { background: rgb(10 10 10 / 0.92); }
@@ -76,6 +79,26 @@ input, textarea { caret-color: var(--fg); }
 .bar-nav .chip { min-height: 32px; }
 .name-short { display: none; }
 .bar-aside { display: flex; align-items: center; gap: 2px; }
+/* Project sidebar, under the name. Narrow screens: a drop-down from Work. Wide screens: fixed
+   beside the work, in its own column (--rail), shown between the hero's list and the end of the
+   AI section, the project on screen marked. */
+.side {
+  position: absolute; left: var(--bar-pad); top: calc(var(--bar-pad) + 34px);
+  visibility: hidden; opacity: 0; transform: translate3d(0, -6px, 0);
+  transition: opacity 240ms ease, transform 320ms var(--ease), visibility 0s 320ms;
+}
+.side ol { display: grid; justify-items: start; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.side a { display: inline-flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; background: rgb(0 0 0 / 0.8); color: var(--dim); white-space: nowrap; transition: color 160ms ease, background-color 160ms ease; }
+.side a span { color: var(--fg); }
+.side a.is-current { background: var(--fg); color: #000; }
+.side a.is-current span { color: #000; }
+@media (hover: hover) and (pointer: fine) { .side a:not(.is-current):hover { background: #000; color: var(--fg); } }
+.side.is-menu, .side.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms ease, transform 320ms var(--ease), visibility 0s; }
+.side.is-menu a { min-height: 40px; padding: 0 12px; background: #000; }
+@media (min-width: 1100px) {
+  :root { --rail: 236px; }
+  .side { position: fixed; }
+}
 .bar-note { font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: #000; min-height: 32px; display: inline-flex; align-items: center; padding: 0 10px; }
 
 
@@ -134,15 +157,16 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
    film or its frames); one project is open at a time, and closing one frees it. On a phone that
    means one WebGL context at most, instead of five. */
 [data-collapsible]:not(.is-open) { height: auto !important; margin-bottom: 0 !important; }
-[data-collapsible]:not(.is-open) > .stage-pin, [data-collapsible]:not(.is-open) > .aud-pin { display: none; }
+[data-collapsible]:not(.is-open) > .stage-pin, [data-collapsible]:not(.is-open) > .aud-pin, [data-collapsible]:not(.is-open) > .reels-body { display: none; }
 [data-collapsible].is-open > .stage-head { display: none; }
 .stage-head {
   position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
-  width: 100%; height: clamp(220px, 38svh, 420px); padding: var(--gut); margin: 0; border: 0;
+  width: 100%; height: clamp(220px, 38svh, 420px); padding: var(--gut) var(--gut) var(--gut) var(--lead); margin: 0; border: 0;
   background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow: hidden;
 }
 .stage-head-media { position: absolute; inset: 0; }
-.stage-head-media img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transform: scale(1.02); transition: opacity 500ms var(--ease), transform 1200ms var(--ease); }
+.stage-head-media picture { display: contents; }
+.stage-head-media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); opacity: 0.6; transform: scale(1.02); transition: opacity 500ms var(--ease), transform 1200ms var(--ease); }
 .stage-head-media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(10 10 10 / 0.85), rgb(10 10 10 / 0) 65%); }
 .stage-head-media .fx-vig { animation: none; }
 .stage-head-text { position: relative; z-index: 3; max-width: 46ch; }
@@ -155,8 +179,24 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .stage-head:hover .stage-head-open { background: var(--fg); color: #000; }
 }
 [data-collapsible] + [data-collapsible]:not(.is-open) .stage-head { border-top: 1px solid var(--line); }
+/* WINGMAN's strip: the six brands on dark tiles (no stills yet); open, the six videos as cards. */
+.stage-head-brands .head-brands { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.stage-head-brands .head-brands > span { display: grid; place-items: center; min-width: 0; background: var(--raise); }
+.stage-head-brands .head-brands img { width: auto; height: auto; max-width: 46%; max-height: 30%; object-fit: contain; filter: grayscale(1); opacity: 0.55; transform: none; transition: opacity 500ms var(--ease), filter 500ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .stage-head:hover .stage-head-brands .head-brands img { opacity: 0.9; transform: none; } }
+.reels-body { padding: clamp(96px, 14vh, 160px) var(--gut) clamp(32px, 5vh, 48px) var(--lead); border-top: 1px solid var(--line); }
+.reels-copy { max-width: 60ch; margin-bottom: clamp(40px, 6vh, 64px); }
+.reels-title { margin-top: 14px; font-size: clamp(1.375rem, 1rem + 1.3vw, 2.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.reels-text { margin-top: 18px; max-width: 56ch; color: #cfcfcf; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); line-height: 1.5; }
+.reels-body .stage-foot { position: relative; inset: auto; margin-top: clamp(28px, 4vh, 40px); }
+.reels-body .stage-track { flex: 1; height: 1px; background: var(--line); }
+.reels-note { color: var(--dim); white-space: nowrap; }
+@media (min-width: 1500px) { .reels .reel-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .stage-close { min-width: 36px; min-height: 36px; justify-content: center; padding: 0; pointer-events: auto; font-size: 0.875rem; }
+@media (min-width: 720px) { .stage-head-media img { object-position: var(--pos-wide, 50% 50%); } }
 @media (max-width: 719px) {
+  .stage-head-brands .head-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stage-head-brands .head-brands img { max-width: 56%; max-height: 40%; }
   .stage-head { height: clamp(200px, 34svh, 320px); flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; }
 }
 /* Overpressure: the canvas takes the pointer (sideways drags turn the view; vertical ones scroll) */
@@ -187,7 +227,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage.is-ready .stage-status { display: none; }
 
 .stage-pin::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(55svh + var(--crawl, 0px)); pointer-events: none; background: linear-gradient(to top, rgb(10 10 10 / 0.78) var(--crawl, 0px), rgb(10 10 10 / 0)); }
-.stage-copy { position: absolute; z-index: 3; left: var(--gut); right: var(--gut); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
+.stage-copy { position: absolute; z-index: 3; left: var(--lead); right: var(--gut); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
 .chapter {
   position: absolute; left: 0; bottom: 0; max-width: 46ch;
   opacity: 0; transform: translateY(12px); visibility: hidden;
@@ -200,7 +240,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .chapter-line { margin-top: 14px; font-size: clamp(1.375rem, 1rem + 1.3vw, 2.25rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 500; }
 .chapter .btn { margin-top: 22px; }
 
-.stage-foot { position: absolute; z-index: 3; left: var(--gut); right: var(--gut); bottom: calc(var(--gut) + var(--crawl, 0px)); display: flex; align-items: center; gap: 16px; color: var(--dim); }
+.stage-foot { position: absolute; z-index: 3; left: var(--lead); right: var(--gut); bottom: calc(var(--gut) + var(--crawl, 0px)); display: flex; align-items: center; gap: 16px; color: var(--dim); }
 .stage-index { color: var(--fg); white-space: nowrap; }
 .stage-canvas { z-index: 1; }
 
@@ -266,9 +306,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .stage-media { position: relative; height: 78svh; }
   .fx-vig, .fx-ca { display: none; }
   .stage-status { top: 39svh; }
-  .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
+  .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px var(--lead); }
   .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
-  .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px; }
+  .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px var(--lead); }
   .stage-track, .scroll-hint, .stage-hint { display: none; }
 }
 
@@ -276,9 +316,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage.is-fallback { height: auto; }
 .stage.is-fallback .stage-pin { position: relative; height: auto; overflow: visible; }
 .stage.is-fallback .stage-media { position: relative; height: 78svh; }
-.stage.is-fallback .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
+.stage.is-fallback .stage-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px var(--lead); }
 .stage.is-fallback .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
-.stage.is-fallback .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px; }
+.stage.is-fallback .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px var(--lead); }
 .stage.is-fallback .stage-track, .stage.is-fallback .scroll-hint { display: none; }
 
 /* ---------------------------------------------------------------- Showreel hero */
@@ -341,7 +381,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* Captions, foot and the disc's ring sit over both passes during the wipe: difference keeps them
    legible on the black lighting pass and on the grey colour render alike. */
 .auditiva .aud-copy, .auditiva .stage-foot, .disc-ring { mix-blend-mode: difference; }
-.auditiva .stage-foot { left: var(--vig-in); right: var(--vig-in); }
+.auditiva .stage-foot { left: max(var(--vig-in), var(--lead)); right: var(--vig-in); }
 .auditiva .disc { right: var(--vig-in); }
 .aud-window {
   --in: 0; position: absolute; z-index: 1; right: var(--gut); top: clamp(72px, 12vh, 120px); width: min(46vw, 720px);
@@ -351,7 +391,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .aud-window-bar { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #1b1b1b; color: var(--dim); }
 .aud-window-bar span:first-child { color: var(--fg); }
 .aud-window video { width: 100%; aspect-ratio: 1120 / 604; object-fit: cover; background: #111; }
-.aud-copy { position: absolute; z-index: 2; left: var(--vig-in); right: var(--vig-in); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
+.aud-copy { position: absolute; z-index: 2; left: max(var(--vig-in), var(--lead)); right: var(--vig-in); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
 .aud-title { font-size: clamp(3rem, 1rem + 8vw, 10rem); }
 .auditiva .chapter-line { transition: color 400ms ease; }
 /* The round button into the film: the live output in a disc, the label running round it. */
@@ -375,10 +415,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .aud-media { position: relative; height: 78svh; }
   .aud-split { display: none; }
   .aud-window { position: relative; inset: auto; width: auto; margin: 32px var(--gut) 0; opacity: 1; transform: none; }
-  .aud-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px; }
+  .aud-copy { position: relative; inset: auto; display: grid; gap: 32px; padding: 40px var(--gut) 48px var(--lead); }
   .aud-copy .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
   .disc { position: relative; right: auto; bottom: auto; margin: 0 var(--gut) 32px; transform: none; }
-  .auditiva .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px; }
+  .auditiva .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px var(--lead); }
   .auditiva .stage-track { display: none; }
   .auditiva.is-light { background: rgb(212 212 212); }
 }
@@ -399,8 +439,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .theatre-fallback { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 14px; padding: 24px 28px; background: rgb(0 0 0 / 0.8); text-align: center; }
 .theatre-fallback .btn { gap: 10px; }
 
-/* ---------------------------------------------------------------- Work index */
-.work { position: relative; padding: clamp(96px, 14vh, 160px) var(--gut) clamp(80px, 12vh, 140px); border-top: 1px solid var(--line); }
+/* ---------------------------------------------------------------- Rows (AI evaluation) */
+.work { position: relative; padding: clamp(96px, 14vh, 160px) var(--gut) clamp(80px, 12vh, 140px) var(--lead); border-top: 1px solid var(--line); }
 .index-head, .row { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 0 24px; }
 .index-head { color: var(--dim); padding-bottom: 12px; }
 .index-head span:last-child, .row-context { text-align: right; }
@@ -411,25 +451,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   transition: color 180ms ease;
 }
 .row-discipline, .row-context { font-size: 0.62em; letter-spacing: -0.02em; }
-.row-reel { margin-top: 0.4em; }
 .index:hover .row { color: #4a4a4a; }
 .index .row:hover, .index .row:focus-visible { color: var(--fg); }
 .row:focus-visible { outline-offset: 6px; }
-
-.preview {
-  position: fixed; left: 0; top: 0; z-index: 40; width: clamp(260px, 26vw, 420px); aspect-ratio: 16 / 9;
-  pointer-events: none; opacity: 0; background: #000; overflow: hidden;
-  transition: opacity 220ms ease;
-}
-.preview.is-visible { opacity: 1; }
-.preview > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 260ms ease; }
-.preview > .is-on { opacity: 1; }
-.preview > img { object-fit: cover; }
-/* WINGMAN: the six brands on dark tiles, a caption along the bottom */
-.preview-brands { display: grid; grid-template: repeat(2, minmax(0, 1fr)) auto / repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
-.preview-brands > span { display: grid; place-items: center; min-height: 0; background: var(--raise); }
-.preview-brands img { max-width: 64%; max-height: 58%; width: auto; height: auto; object-fit: contain; filter: grayscale(1); }
-.preview-brands p { grid-column: 1 / -1; padding: 7px 10px; background: #000; color: var(--dim); }
 
 /* ---------------------------------------------------------------- AI evaluation */
 .ai-lede { max-width: 34ch; margin-bottom: clamp(40px, 7vh, 72px); font-size: clamp(1.375rem, 1rem + 1.3vw, 2.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
@@ -562,7 +586,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .contact { grid-template-columns: 1fr; }
 }
 @media (max-width: 719px) {
-  .bar { padding: 12px; }
+  .bar { --bar-pad: 12px; }
   .bar-aside { display: none; }
   .bar-nav .chip:not(.chip-strong) { padding: 0 8px; }
   .hero-copy .display { font-size: clamp(2.75rem, 13vw, 4rem); }

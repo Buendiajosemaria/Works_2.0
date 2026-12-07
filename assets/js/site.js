@@ -1,9 +1,9 @@
-// Index of work, hover previews, case sheets, contact form. No dependencies.
+// Project sidebar, case sheets, collapsible projects, showreel, contact form. No dependencies.
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // One list drives the index, the previews and the case sheets.
+  // The films' case sheets (from the theatre's Project details) and the theatre itself.
   const projects = [
     {
       slug: 'aston-martin', title: 'Aston Martin', discipline: 'Fluid simulation', context: 'Personal project',
@@ -19,13 +19,13 @@
     },
     {
       slug: 'xo-archviz', title: 'XO Archviz', discipline: 'Architectural visualization', context: 'Own studio, Quito, 2023–2024',
-      vimeo: '939863488', poster: 'assets/img/xo-archviz.jpg', tag: '03',
+      vimeo: '939863488', poster: 'assets/img/strips/xo-1920.webp', tag: '03',
       text: 'Co-founded boutique archviz studio in Quito, Ecuador (2023–2024). Converted CAD data into a detailed 5-story mixed-use building. 23 interior spaces, 6 exterior angles. 42 final deliverables across 3 client projects.',
       tools: 'CAD → Houdini → UE5 Blueprints → final render.'
     },
     {
       slug: 'kara-solar', title: 'Kara Solar · Wiñajai', discipline: 'Post-production & CG', context: 'Kara Solar (NGO), remote, 2021–22',
-      vimeo: '1252570304', link: 'https://karasolar.com/', poster: 'assets/img/kara-solar.jpg', tag: '04',
+      vimeo: '1252570304', link: 'https://karasolar.com/', poster: 'assets/img/strips/kara-1920.webp', tag: '04',
       hook: 'Wiñajai: one word that means both “welcome” and “I am arriving.”',
       text: 'Kara Solar started with the Achuar of Ecuador, who run their own fleet of solar river boats. Now it’s taking that model to Indigenous partners on three continents. Wiñajai is one of a series of regionalized shorts that introduce new communities to the program in the Achuar’s own voice. I took the live footage through the whole post-production process and created every CG shot.',
       process: [
@@ -41,20 +41,6 @@
       vimeo: '939834458', poster: 'assets/video/auditiva-td.jpg', tag: '05',
       text: 'Driftwood overgrowing with leaves and flowers, rendered out of Unreal Engine as an EXR image sequence. A 100+ node TouchDesigner network plays that sequence live and reacts to 48 kHz audio at 60 fps: the analysis of the sound drives how the frames move, mirror and displace.',
       tools: 'Unreal Engine → EXR sequence → TouchDesigner (audio analysis, 100+ nodes) → real-time output.'
-    },
-    {
-      slug: 'wingman', title: 'WINGMAN', discipline: 'Post-production direction', context: 'Social campaigns · Quito',
-      text: 'Director of Post Production at WINGMAN in Quito, September to November 2024. For Quadriccio, Be Life, Vivi, Waykana and Palma de Oro I supervised three post-producers through their entire process and kept every delivery on the brand’s schedule. El Cocinero I post-produced myself, from scratch. One video per brand below.',
-      tools: 'Six videos on Instagram, one per brand.',
-      // [brand, logo, video, what I did, posted]
-      videos: [
-        ['Quadriccio', 'quadriccio', 'https://www.instagram.com/p/DAW1Dp4CXk9/', 'Supervised the post-production', 'Sep 2024'],
-        ['Be Life', 'belife', 'https://www.instagram.com/p/DBrrNUHik8J/', 'Supervised the post-production', 'Oct 2024'],
-        ['Vivi', 'vivi', 'https://www.instagram.com/p/DBSFT9LSJrc/', 'Supervised the post-production', 'Oct 2024'],
-        ['Waykana', 'waykana', 'https://www.instagram.com/p/DAEr5ULPasY/', 'Supervised the post-production', 'Sep 2024'],
-        ['El Cocinero', 'elcocinero', 'https://www.instagram.com/p/DBj6eDNMkWx/', 'Post-produced it myself, from scratch', 'Oct 2024'],
-        ['Palma de Oro', 'palmadeoro', 'https://www.instagram.com/p/C_39TTqy6ZH/', 'Supervised the post-production', 'Sep 2024']
-      ]
     }
   ];
   const showreel = {
@@ -100,68 +86,6 @@
   ai.forEach(a => { a.group = ai; });
   projects.forEach(p => { p.group = projects; });
   const bySlug = Object.fromEntries([...projects, ...ai, showreel].map(p => [p.slug, p]));
-
-  /* ---------- Index ---------- */
-  const list = document.querySelector('[data-index]');
-  list.innerHTML = projects.map(p => `
-    <li>
-      <a class="row" href="#${p.slug}" data-slug="${p.slug}">
-        <span class="row-title">${p.title}</span>
-        <span class="row-discipline">${p.discipline}</span>
-        <span class="row-context">${p.context}</span>
-      </a>
-    </li>`).join('') + `
-    <li>
-      <a class="row" href="#s-overpressure">
-        <span class="row-title">Overpressure</span>
-        <span class="row-discipline">Smoke simulation</span>
-        <span class="row-context">Real-time study, open it above</span>
-      </a>
-    </li>
-    <li>
-      <a class="row row-reel" href="#showreel" data-slug="showreel">
-        <span class="row-title">Showreel</span>
-        <span class="row-discipline">${showreel.discipline}</span>
-        <span class="row-context">${showreel.context}</span>
-      </a>
-    </li>`;
-
-  /* Hover preview: a small film window that trails the cursor (fine pointers only). */
-  const preview = document.querySelector('[data-preview]');
-  if (finePointer) {
-    let built = false, x = 0, y = 0, tx = 0, ty = 0, raf = 0, active = null;
-    const build = () => {
-      if (built) return; built = true;
-      preview.innerHTML = projects.map(p => p.vimeo
-        ? `<iframe data-for="${p.slug}" src="https://player.vimeo.com/video/${p.vimeo}?background=1&autoplay=1&muted=1&loop=1&dnt=1" tabindex="-1" title="" allow="autoplay"></iframe>`
-        : p.videos ? `<div class="preview-brands" data-for="${p.slug}">${p.videos.map(v => `<span><img src="assets/img/brands/${v[1]}.webp" alt=""></span>`).join('')}<p class="mono">${p.videos.length} videos · Instagram</p></div>`
-        : `<img data-for="${p.slug}" src="${p.poster}" alt="">`).join('');
-    };
-    // Load the preview players only when the index comes near the screen.
-    new IntersectionObserver((entries, obs) => {
-      if (entries.some(e => e.isIntersecting)) { build(); obs.disconnect(); }
-    }, { rootMargin: '600px 0px' }).observe(list);
-
-    const move = () => {
-      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
-      preview.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(move) : 0;
-    };
-    list.addEventListener('pointermove', e => {
-      tx = e.clientX + 24; ty = e.clientY - preview.offsetHeight / 2;
-      if (tx + preview.offsetWidth > innerWidth - 16) tx = e.clientX - preview.offsetWidth - 24;
-      if (!active) { x = tx; y = ty; }
-      if (!raf) raf = requestAnimationFrame(move);
-    });
-    list.addEventListener('pointerover', e => {
-      const row = e.target.closest('.row'); if (!row) return;
-      active = row.dataset.slug;
-      if (!preview.querySelector(`[data-for="${active}"]`)) { preview.classList.remove('is-visible'); return; }
-      preview.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('is-on', el.dataset.for === active));
-      preview.classList.add('is-visible');
-    });
-    list.addEventListener('pointerleave', () => { active = null; preview.classList.remove('is-visible'); });
-  }
 
   /* ---------- AI evaluation ---------- */
   const aiList = document.querySelector('[data-ai]');
@@ -219,13 +143,7 @@
     if (p.bullets) return `<canvas class="ascii-canvas" aria-hidden="true"></canvas>`;
     if (p.youtube) return `<iframe src="https://www.youtube-nocookie.com/embed/${p.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     if (p.vimeo) return `<iframe src="https://player.vimeo.com/video/${p.vimeo}?autoplay=1&dnt=1&color=ededed&title=0&byline=0&portrait=0" title="${p.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-    if (p.link) return `<figure class="case-still"><img src="${p.poster}" alt="The Kara Solar boat in the site's real-time scene"><a class="btn" href="${p.link}" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></figure>`;
-    return `<ul class="reel-grid">${p.videos.map(([brand, logo, url, role, date]) => `<li><a class="reel-card" href="${url}" target="_blank" rel="noopener">
-      <span class="reel-logo"><img src="assets/img/brands/${logo}.webp" alt="${brand}" loading="lazy"></span>
-      <span class="reel-meta mono"><span class="reel-brand">${brand}</span><span>${date}</span></span>
-      <span class="reel-role">${role}</span>
-      <span class="reel-go mono">Watch<span class="reel-go-long">&nbsp;on Instagram</span>&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></span>
-    </a></li>`).join('')}</ul>`;
+    return `<figure class="case-still"><img src="${p.poster}" alt="The Kara Solar boat in the site's real-time scene"><a class="btn" href="${p.link}" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></figure>`;
   };
 
   const openCase = (slug, fromHash) => {
@@ -254,7 +172,6 @@
     $('[data-case-count]').textContent = i >= 0 ? `${i + 1} / ${group.length}` : '';
     $('[data-case-next]').hidden = i < 0;
     $('[data-case-next]').textContent = isAI ? 'Next role' : 'Next project';
-    $('[data-case-media]').classList.toggle('is-grid', !!p.videos);
     $('[data-case-media]').classList.toggle('is-still', !!p.link && !p.vimeo);
     $('[data-case-media]').classList.toggle('is-ascii', isAI);
     if (sheetCard) { sheetCard.hide(); sheetCard = null; }
@@ -396,7 +313,9 @@
     history.replaceState(null, '', a.getAttribute('href'));
     openProject(sec);
   });
+  const moved = { '#wingman': '#s-wingman' };     // projects that used to open a case sheet
   const fromProjectHash = () => {
+    if (moved[location.hash]) history.replaceState(null, '', moved[location.hash]);
     const sec = location.hash.startsWith('#s-') && document.getElementById(location.hash.slice(1));
     if (sec && sec.hasAttribute('data-collapsible')) openProject(sec, { smooth: false });
     return sec;
@@ -406,6 +325,51 @@
   // settled the page above it.
   const arrived = fromProjectHash();
   if (arrived) addEventListener('load', () => { if (arrived.classList.contains('is-open')) scrollToTop(arrived, false); }, { once: true });
+
+  /* ---------- Project sidebar under the name ----------
+     Wide screens: fixed beside the work. It comes in once the hero's own list has scrolled away
+     and goes once the AI section has, and marks the project on screen. Narrow screens: Work in the
+     header drops it down; picking a project (or tapping elsewhere) puts it away. */
+  const sideNav = document.querySelector('[data-side]');
+  const sideToggle = document.querySelector('[data-side-toggle]');
+  if (sideNav) {
+    const docked = () => getComputedStyle(sideNav).position === 'fixed';
+    const heroList = document.querySelector('.hero-next');
+    const aiSec = document.getElementById('ai');
+    const links = [...sideNav.querySelectorAll('a')].map(a => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) })).filter(l => l.el);
+    let ticking = false;
+    const place = () => {
+      ticking = false;
+      if (!docked()) return;
+      const top = sideNav.getBoundingClientRect().top;
+      const shown = (!heroList || heroList.getBoundingClientRect().bottom < top) && aiSec.getBoundingClientRect().bottom > top + sideNav.offsetHeight;
+      sideNav.classList.toggle('is-shown', shown);
+      document.documentElement.classList.toggle('has-side', shown);
+      // The project on screen: the one across the line 40% down the screen.
+      const line = innerHeight * 0.4;
+      const on = links.find(l => { const r = l.el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+      links.forEach(l => l.a.classList.toggle('is-current', l === on));
+    };
+    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    place();
+
+    const setMenu = open => {
+      sideNav.classList.toggle('is-menu', open);
+      sideToggle?.setAttribute('aria-expanded', String(open));
+    };
+    sideToggle?.addEventListener('click', e => {
+      if (docked()) return;                 // wide screens: Work just goes to the work
+      e.preventDefault();
+      setMenu(!sideNav.classList.contains('is-menu'));
+    });
+    sideNav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', e => {
+      if (sideNav.classList.contains('is-menu') && !sideNav.contains(e.target) && e.target !== sideToggle) setMenu(false);
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && sideNav.classList.contains('is-menu')) { setMenu(false); sideToggle?.focus(); } });
+  }
 
   /* ---------- Clients: each one takes you to the work done for it ---------- */
   document.querySelectorAll('.client[data-goto]').forEach(a => a.addEventListener('click', e => {
@@ -512,12 +476,12 @@
       if (!standIn.src) standIn.src = standIn.dataset.src;
       if (heroVisible) standIn.play().then(() => hero.classList.add('is-standin')).catch(() => {});
     };
-    // The reel has its own buttons beside its tag: pause/play and sound. YouTube draws its own
+    // The reel has its own play/pause button beside its tag (no sound toggle: the reel is due a
+    // re-edit). YouTube draws its own
     // button for a few seconds whenever playback starts or changes, so the picture only shows once
     // it has been playing for a while; a pause the viewer asked for keeps the picture.
     const controls = hero.querySelector('[data-reel-controls]');
     const playBtn = hero.querySelector('[data-reel-play]');
-    const soundBtn = hero.querySelector('[data-reel-sound]');
     let reveal = 0, userPaused = false, ytReady = false;
     const show = on => {
       clearTimeout(reveal);
@@ -529,10 +493,6 @@
       playBtn.querySelector('[data-icon]').textContent = playing ? '❚❚' : '▶';
       playBtn.querySelector('[data-label]').textContent = playing ? 'Pause' : 'Play';
     };
-    const setSound = on => {
-      soundBtn.setAttribute('aria-pressed', String(on));
-      soundBtn.querySelector('[data-label]').textContent = on ? 'Sound off' : 'Sound on';
-    };
     playBtn.addEventListener('click', () => {
       if (ytPlaying && ytPlayer) {
         if (ytPlayer.getPlayerState() === 1) { userPaused = true; ytPlayer.pauseVideo(); setPlay(false); }
@@ -541,11 +501,6 @@
         if (standIn.paused) { userPaused = false; standIn.play().catch(() => {}); setPlay(true); }
         else { userPaused = true; standIn.pause(); setPlay(false); }
       }
-    });
-    soundBtn.addEventListener('click', () => {
-      if (!ytPlayer) return;
-      if (ytPlayer.isMuted()) { ytPlayer.unMute(); ytPlayer.setVolume(80); setSound(true); }
-      else { ytPlayer.mute(); setSound(false); }
     });
     if (!reduceMotion && !/[?&]noyt\b/.test(location.search)) {
       window.onYouTubeIframeAPIReady = () => {
@@ -566,7 +521,7 @@
               if (e.data === 1) {
                 if (!hero.classList.contains('is-playing')) show(true);
                 ytPlaying = true; standIn.pause(); hero.classList.remove('is-standin');
-                if (!ytReady) { ytReady = true; controls.hidden = false; soundBtn.hidden = false; setPlay(true); }
+                if (!ytReady) { ytReady = true; controls.hidden = false; setPlay(true); }
               }
               else if (e.data === 0) { e.target.seekTo(0, true); e.target.playVideo(); }
               else if (e.data === 2 && userPaused) clearTimeout(reveal);   // the viewer's pause keeps the picture
@@ -621,7 +576,9 @@
       const cols = Math.min(maxCols, 3 + Math.floor(Math.random() * 9)), rows = 1 + Math.floor(Math.random() * 5);
       const left = Math.random() < 0.5;
       const x = left ? 6 + Math.random() * (side - cols * cw - 10) : W - 6 - cols * cw - Math.random() * (side - cols * cw - 10);
-      const y = -box.top + vh * (0.12 + Math.random() * 0.36);      // upper part: the captions and the name live lower down
+      let y = vh * (0.12 + Math.random() * 0.36);                    // upper part: the captions and the name live lower down
+      if (left && sideNav && sideNav.classList.contains('is-shown')) y = Math.max(y, sideNav.getBoundingClientRect().bottom + 24 + Math.random() * vh * 0.2);
+      y -= box.top;
       const el = document.createElement('pre');
       el.className = 'fx-glyph' + (Math.random() < 0.3 ? ' is-fg' : '');
       el.setAttribute('aria-hidden', 'true');
