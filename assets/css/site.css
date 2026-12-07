@@ -137,7 +137,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   to { -webkit-mask-position: 0 0, 50% 100%, 0 0; mask-position: 0 0, 50% 100%, 0 0; }
 }
 /* cells: the dark gaps between the pixels of a coarse display */
-.fx-cells { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle, transparent 0.9px, rgb(0 0 0 / 0.32) 1.7px) 0 0 / 4px 4px; opacity: 0.42; }
 /* aberration: strips down each side of the window, strongest towards the edge */
 .fx-ca { position: absolute; z-index: 2; top: 0; bottom: 0; left: calc((100% - var(--window)) / 2); width: calc(var(--window) * 0.18); pointer-events: none;
   -webkit-backdrop-filter: url(#fx-ca-l); backdrop-filter: url(#fx-ca-l);
@@ -157,7 +156,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
    film or its frames); one project is open at a time, and closing one frees it. On a phone that
    means one WebGL context at most, instead of five. */
 [data-collapsible]:not(.is-open) { height: auto !important; margin-bottom: 0 !important; }
-[data-collapsible]:not(.is-open) > .stage-pin, [data-collapsible]:not(.is-open) > .aud-pin, [data-collapsible]:not(.is-open) > .reels-body { display: none; }
+[data-collapsible]:not(.is-open) > .aud-pin, [data-collapsible]:not(.is-open) > .reels-body { display: none; }
+/* A strip's stage stays laid out, unseen, so its 3D can load and compile before it opens. */
+[data-collapsible]:not(.is-open) > .stage-pin { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
+[data-collapsible]:not(.is-open) > .stage-pin * { visibility: hidden !important; }
+/* Opening: the stage fades up over the grid instead of cutting in. */
+[data-collapsible].is-entering .stage-media, [data-collapsible].is-entering .aud-media { animation: enter 520ms var(--ease) both; }
+@keyframes enter { from { opacity: 0; } }
 [data-collapsible].is-open > .stage-head { display: none; }
 .stage-head {
   position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
@@ -201,6 +206,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 /* Overpressure: the canvas takes the pointer (sideways drags turn the view; vertical ones scroll) */
 [data-scene="pressure"] .stage-canvas { touch-action: pan-y; cursor: crosshair; }
+[data-scene="pressure"] .stage-pin, [data-scene="pressure"] .stage-canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 [data-scene="pressure"] .stage-copy, [data-scene="pressure"] .stage-copy * { pointer-events: none; }
 .op-gauge { position: fixed; z-index: 60; left: 0; top: 0; padding: 6px 8px; background: #000; color: var(--fg); pointer-events: none; }
 .on-touch { display: none; }

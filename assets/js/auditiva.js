@@ -139,16 +139,19 @@
     for (const v of [winVideo, discVideo]) { v.pause(); v.removeAttribute('src'); v.load(); }
     g.clearRect(0, 0, canvas.width, canvas.height);
   };
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting && awake;
-    if (visible) { readScroll(); if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {}); }
+  // It may load while still a strip (the next one up): it only draws and plays once opened.
+  const opened = () => !root.hasAttribute('data-collapsible') || root.classList.contains('is-open');
+  let inView = false;
+  const update = () => {
+    visible = inView && awake && opened();
+    if (visible) { resize(); readScroll(); if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {}); }
     else { winVideo.pause(); discVideo.pause(); }
-  }).observe(root);
-  root.addEventListener('stage:open', () => {
-    awake = true; visible = true; load(); resize(); readScroll();
-    if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {});
-  });
-  root.addEventListener('stage:close', () => { awake = false; visible = false; release(); });
+  };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; update(); }).observe(root);
+  root.addEventListener('stage:open', () => { awake = true; load(); update(); });
+  root.addEventListener('stage:close', () => { awake = false; update(); release(); });
+  root.addEventListener('stage:shown', update);
+  root.addEventListener('stage:hidden', update);
   if (!reduceMotion) addEventListener('scroll', readScroll, { passive: true });
   new ResizeObserver(resize).observe(canvas);
   window.__auditiva = { set: p => { target = progress = p; draw(); }, state };
