@@ -50,11 +50,15 @@ export function runStage(root, sceneFactory) {
   if (preview) { world.previewMesh = preview.mesh; world.preview = preview; }
   if (testMode) (window.__stages = window.__stages || {})[root.id] = { world, camera, ctx, preview };
 
+  // A project can start (load, compile) while it is still a strip, so it's ready the moment it
+  // opens (site.js): until then it draws nothing and its film stays paused.
+  const shown = () => !root.hasAttribute('data-collapsible') || root.classList.contains('is-open');
   const timer = new Timer();
   let ready = false;
   world.load().then(() => {
     if (disposed) return;
     ready = true;
+    if (!shown()) { try { renderer.compile(world.scene, camera); } catch (err) { /* compiled on first draw instead */ } }
     root.classList.add('is-ready');
     if (status) status.textContent = '';
     requestRender();
@@ -115,15 +119,18 @@ export function runStage(root, sceneFactory) {
   let visible = false, raf = 0;
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (preview) preview.setActive(visible);
+    if (preview) preview.setActive(visible && shown());
     if (visible) requestRender();
   });
   io.observe(root);
   cleanups.push(() => io.disconnect());
   on(document, 'visibilitychange', () => { if (!document.hidden) requestRender(); });
   function requestRender() {
-    if (!raf && visible && !document.hidden && !disposed) raf = requestAnimationFrame(frame);
+    if (!raf && visible && shown() && !document.hidden && !disposed) raf = requestAnimationFrame(frame);
   }
+  // Opened or folded back (site.js): lay out again for the new size, then draw or stop.
+  on(root, 'stage:shown', () => { if (preview) preview.setActive(visible); readScroll(); resize(); converge = 16; requestRender(); });
+  on(root, 'stage:hidden', () => { if (preview) preview.setActive(false); });
 
   const pos = new Vector3(), look = new Vector3();
   // The framing for this screen shape (narrow screens pull back and centre the subject).

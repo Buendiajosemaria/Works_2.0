@@ -222,7 +222,7 @@ export function overpressure(ctx) {
 
   // Rings: each one a draw of the same cache with its own clock, place, size and turn.
   const MAX_RUNS = small ? 3 : 4;
-  const CAP = small ? 50000 : 1e9;
+  const CAP = small ? 32000 : 1e9;
   let runSeq = 0;
   const makeRun = () => {
     const geo = new InstancedBufferGeometry();
@@ -330,6 +330,8 @@ export function overpressure(ctx) {
     pointer.down = false; pointer.mode = null;
   };
   const onCancel = () => { pointer.down = false; pointer.mode = null; };
+  // Holding a finger down to charge must not bring up the browser's selection or menu.
+  const onMenu = e => e.preventDefault();
   const onOver = () => { pointer.over = true; }, onLeave = () => { pointer.over = false; };
   // the foot's buttons
   const slow = root.querySelector('[data-op-slow]'), clear = root.querySelector('[data-op-clear]');
@@ -339,6 +341,7 @@ export function overpressure(ctx) {
   const onFire = () => { interacted = true; const a = Math.random() * Math.PI * 2, d = 70 * Math.random(); fire(new Vector3(Math.cos(a) * d, 0, Math.sin(a) * d), 0.55 + 0.4 * Math.random()); };
   const hooks = [[canvas, 'pointerdown', onDown], [window, 'pointermove', onMove], [window, 'pointerup', onUp],
     [window, 'pointercancel', onCancel], [canvas, 'pointerenter', onOver], [canvas, 'pointerleave', onLeave],
+    [canvas, 'contextmenu', onMenu], [canvas, 'selectstart', onMenu],
     [slow, 'click', onSlow], [clear, 'click', onClear], [fireBtn, 'click', onFire]].filter(h => h[0]);
   if (!reduceMotion) hooks.forEach(([t, ev, f]) => t.addEventListener(ev, f));
 

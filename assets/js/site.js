@@ -275,72 +275,98 @@
 
 
   /* ---------- Projects open and close themselves as you scroll ----------
-     Each project is a strip (its still, its first line) until you scroll down to it: when the
-     strip's top passes the middle of the screen it opens in place (the crawl lays it out, the
-     page below moves down, nothing above moves). Running is separate from open: a project runs
-     ('stage:open': stage.js boots its 3D, auditiva.js loads its frames) only while it is on or near
-     the screen, and stops and frees what it holds ('stage:close') once it is half a screen away, so
-     phones hold one at a time (wider screens two, for the hand-over between projects). A project
-     you have scrolled back above stays open, asleep; one that ends up below the screen folds back
-     into its strip, out of sight. The strip's Open and the ✕ in the foot still work; a project
-     closed with ✕ stays closed until it has left the screen. Links (#s-…: hero, sidebar,
-     clients, address bar) open the project and go to it; the strips they pass stay shut. */
+     Each project is a strip (its still, its first line) until you scroll down to it: as the
+     strip comes up into the lower part of the screen it opens in place, fading in (the crawl lays
+     it out, the page below moves down, nothing above moves); scrolling back up, once its top has
+     dropped back to the bottom of the screen, it folds back into its strip. Running is separate from open: a project runs
+     ('stage:open': stage.js boots its 3D, auditiva.js loads its frames) while it is on or near the
+     screen, including the strip coming up next, which loads unseen so it's ready the moment it
+     opens; beyond that it stops and frees what it holds ('stage:close'). Phones hold two at once
+     (the one on screen and the next), wider screens three. New ones start once the scroll pauses,
+     so loading never stutters the scroll, except the one you're looking at. A project you jumped
+     over opens unseen, keeping the screen where it is. The strip's Open and the ✕ in the foot still
+     work; one closed with ✕ stays closed until it has left the screen. Links (#s-…: hero, sidebar,
+     clients, address bar) open the project and go to it; the strips they pass stay shut until the
+     scroll settles. */
   const sections = [...document.querySelectorAll('[data-collapsible]')];
   const scrollToTop = (el, smooth) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
-  const awake = new Set(), held = new Set();
+  const awake = new Set(), held = new Set(), primed = new Set();
   const isOpen = sec => sec.classList.contains('is-open');
   const wake = sec => { if (!awake.has(sec)) { awake.add(sec); sec.dispatchEvent(new CustomEvent('stage:open')); } };
   const sleep = sec => { if (awake.delete(sec)) sec.dispatchEvent(new CustomEvent('stage:close')); };
   const setOpen = (sec, on) => {
     if (isOpen(sec) === on) return;
-    if (!on) sleep(sec);
     sec.classList.toggle('is-open', on);
+    if (on && !reduceMotion) { sec.classList.remove('is-entering'); void sec.offsetWidth; sec.classList.add('is-entering'); }
     sec.querySelector('[data-stage-open]').setAttribute('aria-expanded', String(on));
     crawlLayout();
+    sec.dispatchEvent(new CustomEvent(on ? 'stage:shown' : 'stage:hidden'));
   };
-  const maxAwake = () => matchMedia('(max-width: 1023px), (pointer: coarse)').matches ? 1 : 2;
-  let jumping = false, ticking = false;
-  const tick = () => {
+  // Opening something that reaches above the screen: hold the view still while it grows.
+  const expand = (sec, r) => {
+    const next = sec.nextElementSibling, before = next ? next.getBoundingClientRect().top : 0;
+    setOpen(sec, true);
+    if (r.top < 0 && next) { const d = next.getBoundingClientRect().top - before; if (d) scrollBy(0, d); }
+  };
+  // Its stills load ahead, so a strip never opens onto black.
+  const prime = sec => { if (!primed.has(sec)) { primed.add(sec); sec.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; }); } };
+  const maxAwake = () => matchMedia('(max-width: 1023px), (pointer: coarse)').matches ? 2 : 3;
+  let jumping = false, ticking = false, lastScroll = 0, idleTimer = 0;
+  const tick = (idle = false) => {
     ticking = false;
     const H = innerHeight;
     for (const sec of sections) {
       const r = sec.getBoundingClientRect();
       if (held.has(sec) && (r.top > H || r.bottom < 0)) held.delete(sec);
-      if (!isOpen(sec)) {
-        if (!jumping && !held.has(sec) && r.top >= 0 && r.top < H * 0.5) setOpen(sec, true);
-      } else if (r.top > H * 1.5) setOpen(sec, false);          // below the screen: back to its strip
+      if (r.top < H * 2.5 && r.bottom > -H) prime(sec);
+      if (jumping) continue;
+      if (!isOpen(sec)) { if (!held.has(sec) && r.top < H * 0.85) expand(sec, r); }
+      else if (r.top > H * 0.9) setOpen(sec, false);
     }
-    // Run the open projects nearest the screen (most of them on screen first), sleep the rest.
-    const near = sections.filter(sec => {
-      if (!isOpen(sec)) return false;
+    // Which to run: open ones by how much of them is on screen, then the strips coming up next.
+    const ranked = sections.map(sec => {
       const r = sec.getBoundingClientRect();
-      return r.bottom > -H * 0.5 && r.top < H * 1.5;
-    }).map(sec => {
-      const r = sec.getBoundingClientRect();
-      return { sec, seen: Math.min(H, r.bottom) - Math.max(0, r.top) };
-    }).sort((x, y) => y.seen - x.seen);
-    const keep = new Set(near.slice(0, maxAwake()).map(n => n.sec));
-    [...awake].forEach(sec => { if (!keep.has(sec)) sleep(sec); });
-    keep.forEach(wake);
+      if (isOpen(sec)) return r.bottom > -H * 0.5 && r.top < H * 1.5 ? { sec, score: H + Math.min(H, r.bottom) - Math.max(0, r.top), urgent: Math.min(H, r.bottom) - Math.max(0, r.top) > H * 0.25 } : null;
+      return r.top >= 0 && r.top < H * 1.3 ? { sec, score: H - r.top, urgent: false } : null;
+    }).filter(Boolean).sort((x, y) => y.score - x.score);
+    const max = maxAwake();
+    const keep = ranked.slice(0, max);
+    const keepSet = new Set(keep.map(k => k.sec));
+    if (idle) {
+      [...awake].forEach(sec => { if (!keepSet.has(sec)) sleep(sec); });
+      keep.forEach(k => wake(k.sec));
+    } else {
+      // Mid-scroll, only what's on screen starts (making room if it must); the rest waits for a pause.
+      keep.filter(k => k.urgent && !awake.has(k.sec)).forEach(k => {
+        const spare = [...awake].filter(sec => !keepSet.has(sec));
+        while (awake.size >= max && spare.length) sleep(spare.pop());
+        wake(k.sec);
+      });
+    }
   };
-  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => tick(false)); } };
+  const idleCheck = () => {
+    const quiet = performance.now() - lastScroll;
+    if (quiet >= 160) { idleTimer = 0; if (!jumping) tick(true); } else idleTimer = setTimeout(idleCheck, 170 - quiet);
+  };
+  const onScroll = () => { lastScroll = performance.now(); queue(); if (!idleTimer) idleTimer = setTimeout(idleCheck, 170); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   // A jump to a project: the strips it passes stay shut until the scroll has settled.
   const settle = () => {
     let last = -1, still = 0;
     const check = () => {
       if (Math.abs(scrollY - last) < 1) still++; else still = 0;
       last = scrollY;
-      if (still >= 6) { jumping = false; queue(); } else requestAnimationFrame(check);
+      if (still >= 6) { jumping = false; tick(true); } else requestAnimationFrame(check);
     };
     requestAnimationFrame(check);
   };
   const openProject = (sec, { smooth = true } = {}) => {
     held.delete(sec);
     jumping = true;
-    [...awake].forEach(s => { if (s !== sec) sleep(s); });
     setOpen(sec, true);
+    [...awake].forEach(s => { if (s !== sec) sleep(s); });
     wake(sec);
     scrollToTop(sec, smooth);
     settle();
@@ -375,7 +401,7 @@
   // settled the page above it.
   const arrived = fromProjectHash();
   if (arrived) addEventListener('load', () => { if (arrived.classList.contains('is-open')) scrollToTop(arrived, false); }, { once: true });
-  queue();
+  queue(); idleTimer = setTimeout(idleCheck, 400);
 
   /* ---------- Project sidebar under the name ----------
      Wide screens: fixed beside the work. It comes in once the hero's own list has scrolled away
