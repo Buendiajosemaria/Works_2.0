@@ -23,9 +23,10 @@
   const frames = { l: new Array(N), c: new Array(N) };
 
   // Load coarse to fine: every 8th frame first, so the scrub works early and sharpens as it loads.
-  let started = false;
+  let started = false, gen = 0;
   const load = () => {
     if (started) return; started = true;
+    const mine = ++gen;
     const order = [];
     for (const stepSize of [8, 4, 2, 1]) for (let i = 0; i < N; i += stepSize) if (!order.includes(i)) order.push(i);
     if (reduceMotion) order.splice(0, order.length, N - 1);
@@ -37,8 +38,8 @@
           inflight++;
           const img = new Image();
           img.decoding = 'async';
-          img.onload = () => { frames[pass][i] = img; inflight--; draw(); next(); };
-          img.onerror = () => { inflight--; next(); };
+          img.onload = () => { if (mine !== gen) return; frames[pass][i] = img; inflight--; draw(); next(); };
+          img.onerror = () => { if (mine !== gen) return; inflight--; next(); };
           img.src = `${DIR}${pass}${String(i).padStart(2, '0')}.webp`;
         }
       }
@@ -128,19 +129,26 @@
     if (!raf && visible) raf = requestAnimationFrame(frame);
   };
 
-  // Collapsed until opened (site.js): nothing loads or plays before 'stage:open'.
-  const isOpen = () => !root.hasAttribute('data-collapsible') || root.classList.contains('is-open');
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && isOpen()) load(); }, { rootMargin: '150% 0px' }).observe(root);
+  // Runs only between 'stage:open' and 'stage:close' (site.js sends them as it comes near and goes
+  // away): nothing loads or plays before, and closing lets go of the frames and the videos.
+  let awake = !root.hasAttribute('data-collapsible');
+  if (awake) load();
+  const release = () => {
+    gen++; started = false;
+    frames.l.fill(undefined); frames.c.fill(undefined);
+    for (const v of [winVideo, discVideo]) { v.pause(); v.removeAttribute('src'); v.load(); }
+    g.clearRect(0, 0, canvas.width, canvas.height);
+  };
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting && isOpen();
+    visible = e.isIntersecting && awake;
     if (visible) { readScroll(); if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {}); }
     else { winVideo.pause(); discVideo.pause(); }
   }).observe(root);
   root.addEventListener('stage:open', () => {
-    visible = true; load(); resize(); readScroll();
+    awake = true; visible = true; load(); resize(); readScroll();
     if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {});
   });
-  root.addEventListener('stage:close', () => { visible = false; winVideo.pause(); discVideo.pause(); });
+  root.addEventListener('stage:close', () => { awake = false; visible = false; release(); });
   if (!reduceMotion) addEventListener('scroll', readScroll, { passive: true });
   new ResizeObserver(resize).observe(canvas);
   window.__auditiva = { set: p => { target = progress = p; draw(); }, state };

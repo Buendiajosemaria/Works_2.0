@@ -219,9 +219,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
 .stage.is-ready .stage-canvas { opacity: 1; }
-.stage-poster { position: absolute; inset: 0; display: none; }
+/* The still stands in until the 3D is ready (opening, or waking after it slept), then fades out. */
+.stage-poster { position: absolute; inset: 0; display: block; transition: opacity 900ms ease, visibility 0s; }
 .stage-poster img { width: 100%; height: 100%; object-fit: cover; }
-.stage.is-fallback .stage-poster { display: block; }
+.stage.is-ready .stage-poster { opacity: 0; visibility: hidden; transition: opacity 900ms ease, visibility 0s 900ms; }
+.stage.is-fallback .stage-poster { display: block; opacity: 1; visibility: visible; }
 .stage.is-fallback .stage-canvas, .stage.is-fallback .stage-status { display: none; }
 .stage-status { position: absolute; left: 50%; top: 50svh; transform: translate(-50%, -50%); color: var(--dim); }
 .stage.is-ready .stage-status { display: none; }
@@ -472,9 +474,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* ---------------------------------------------------------------- Clients */
 .clients { padding: clamp(72px, 10vh, 120px) var(--gut); border-top: 1px solid var(--line); }
 .section-label { color: var(--dim); margin-bottom: clamp(32px, 5vh, 56px); }
-.client-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 24px; align-items: end; }
-.client-list li { display: grid; align-content: end; }
-.client { display: grid; gap: 16px; align-content: end; color: inherit; text-decoration: none; }
+.clients .section-label { text-align: center; }
+.client-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 24px; align-items: end; max-width: 1680px; margin-inline: auto; }
+.client-list li { display: grid; align-content: end; justify-items: center; }
+.client { display: grid; gap: 16px; align-content: end; justify-items: center; max-width: 30ch; color: inherit; text-align: center; text-decoration: none; text-wrap: balance; }
 .client img { transition: filter 200ms ease, transform 300ms var(--ease); }
 @media (hover: hover) and (pointer: fine) {
   .client:hover img { filter: brightness(0) invert(1); transform: translateY(-3px); }
@@ -483,7 +486,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* A row reached from the clients list lights up for a moment. */
 .row.is-flash { animation: flash 1.8s var(--ease); }
 @keyframes flash { 0%, 35% { background: rgb(86 180 233 / 0.22); } 100% { background: transparent; } }
-.client-list img { height: 30px; width: auto; max-width: 140px; object-fit: contain; object-position: left bottom; filter: brightness(0) invert(0.93); }
+.client-list img { height: 30px; width: auto; max-width: 140px; object-fit: contain; object-position: center bottom; filter: brightness(0) invert(0.93); }
 .client-list .mono { color: var(--dim); text-transform: none; letter-spacing: 0.02em; }
 
 /* ---------------------------------------------------------------- Info */
