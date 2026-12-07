@@ -50,7 +50,7 @@ export function kara(ctx) {
   };
 
   // Pointer, in the canvas's clip space. A finger counts while it scrolls (touchmove is passive).
-  const canvas = root.querySelector('canvas');
+  const canvas = root.querySelector('canvas');   // this opening's canvas (a fresh one each time)
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, s: 0, last: -1e9 };
   const pulse = { x: 0, y: 0, t: -1e9 };
   let now = 0;
@@ -65,17 +65,19 @@ export function kara(ctx) {
   };
   const tap = (cx, cy) => { const [x, y] = toClip(cx, cy); pulse.x = x; pulse.y = y; pulse.t = now; point(cx, cy); };
   let mix = 0;
-  if (!reduceMotion) {
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') point(e.clientX, e.clientY); }, { passive: true });
-    addEventListener('touchmove', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
-    addEventListener('touchstart', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
-    addEventListener('pointerdown', e => { if (mix > 0.5 && e.target.closest('.stage-pin') === canvas.closest('.stage-pin') && !e.target.closest('a, button')) tap(e.clientX, e.clientY); }, { passive: true });
-  }
+  const listeners = [
+    ['pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') point(e.clientX, e.clientY); }],
+    ['touchmove', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }],
+    ['touchstart', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }],
+    ['pointerdown', e => { if (mix > 0.5 && e.target.closest('.stage-pin') === root.querySelector('.stage-pin') && !e.target.closest('a, button')) tap(e.clientX, e.clientY); }]
+  ];
+  if (!reduceMotion) listeners.forEach(([t, f]) => addEventListener(t, f, { passive: true }));
 
   let bright = true;
   const api = {
     scene: water.scene, animated: true, turn: 0,
     load: () => water.load().then(() => { cloud.load().catch(err => console.error(err)); }),
+    dispose() { listeners.forEach(([t, f]) => removeEventListener(t, f, { passive: true })); },
     onProgress: cb => water.onProgress(cb),
     resize(w, h) {
       water.resize(w, h);

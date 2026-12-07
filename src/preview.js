@@ -48,11 +48,12 @@ export class FilmPreview {
       this.iframe = this.frame.querySelector('iframe');
       // Open the hole only once the player says it is ready, so a blocked or failed player never
       // shows as a blank panel.
-      addEventListener('message', e => {
+      this.onMessage = e => {
         if (e.origin !== 'https://player.vimeo.com' || e.source !== this.iframe.contentWindow) return;
         let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
         if (d && (d.event === 'ready' || d.event === 'play' || d.event === 'playProgress')) { this.loaded = true; ctx.requestRender(); }
-      });
+      };
+      addEventListener('message', this.onMessage);
       this.iframe.addEventListener('load', () => {
         this.iframe.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: 'play' }), 'https://player.vimeo.com');
       });
@@ -141,6 +142,15 @@ export class FilmPreview {
       const iw = aspect > fa ? bw : bh * fa, ih = aspect > fa ? bw / fa : bh;
       Object.assign(this.iframe.style, { width: iw + 'px', height: ih + 'px', left: (bw - iw) / 2 + 'px', top: (bh - ih) / 2 + 'px' });
     }
+  }
+
+  // Closing the stage: the player, the overlay and the video go; the context loss frees the GPU side.
+  dispose() {
+    if (this.onMessage) removeEventListener('message', this.onMessage);
+    this.frame?.remove();
+    this.layer?.remove();
+    if (this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); }
+    this.material.dispose();
   }
 
   rectFor(w, h) { const cfg = this.cfg; return (w / h < 0.8 && cfg.rectNarrow) || cfg.rect || [0, 0.06, 1, 0.5]; }
