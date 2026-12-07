@@ -127,6 +127,9 @@ export class FilmPreview {
   // size): `depth` beyond the look point, filling `rect` of the screen.
   resize(w, h, pos, look) {
     this.w = w; this.h = h;
+    // Keep the chip clear of the project sidebar under the name (wide screens only).
+    const side = document.querySelector('[data-side]');
+    this.minX = side && getComputedStyle(side).position === 'fixed' ? Math.max(16, side.getBoundingClientRect().right + 16) : 16;
     const aspect = placeBackdrop(this.mesh, this.ctx.camera, pos, look, this.cfg.depth ?? 6, this.rectFor(w, h));
     this.uniforms.uAspect.value = aspect;
     // Crop the film to cover the backdrop.
@@ -190,7 +193,7 @@ export class FilmPreview {
     if (show) {
       // The chip sits inside the backdrop's lower-left corner, kept on screen.
       const bl = px[3];
-      const cx = MathUtils.clamp(bl[0] + 24, 16, W - this.cta.offsetWidth - 16);
+      const cx = MathUtils.clamp(Math.max(bl[0] + 24, this.minX || 16), 16, W - this.cta.offsetWidth - 16);
       const cy = MathUtils.clamp(bl[1] - 24 - this.cta.offsetHeight, 72, H - this.cta.offsetHeight - 96);
       this.cta.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
     }

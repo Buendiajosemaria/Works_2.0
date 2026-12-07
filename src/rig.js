@@ -29,7 +29,8 @@ export function runStage(root, sceneFactory) {
   const cleanups = [];
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   let disposed = false;
-  const dpr = Math.min(devicePixelRatio, small ? 1.5 : sceneFactory.maxDpr || 1.75);
+  // Test mode renders at the screen's full pixel ratio (poster captures at 2×).
+  const dpr = testMode ? devicePixelRatio : Math.min(devicePixelRatio, small ? 1.5 : sceneFactory.maxDpr || 1.75);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
 
