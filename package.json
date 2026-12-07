@@ -1,10 +1,11 @@
 {
   "name": "joseortega-work",
   "private": true,
-  "description": "Portfolio of Jos\u00e9 Mar\u00eda Ortega. Static site; only the 3D stage is bundled.",
+  "description": "Portfolio of José María Ortega. Static site; only the 3D stage is bundled.",
   "scripts": {
-    "build": "esbuild src/stage.js --bundle --minify --format=esm --target=es2020 --alias:three/addons=three/examples/jsm --outfile=assets/js/stage.min.js",
-    "model": "node scripts/clean-model.mjs assets/models/source.glb assets/models/clean.glb && gltf-transform optimize assets/models/clean.glb assets/models/hero.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify-ratio 0.35 --simplify-error 0.001"
+    "build": "esbuild src/stage.js --bundle --minify --format=esm --target=es2020 --alias:three/addons=three/examples/jsm --outfile=assets/js/stage.min.js && node scripts/stamp.mjs",
+    "model": "node scripts/clean-model.mjs assets/models/source.glb assets/models/clean.glb && gltf-transform optimize assets/models/clean.glb assets/models/hero.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify-ratio 0.35 --simplify-error 0.001",
+    "stamp": "node scripts/stamp.mjs"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
