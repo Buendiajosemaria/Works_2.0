@@ -80,20 +80,21 @@
       </button>
     </div>
     <nav class="hero-next" aria-label="On this page">
-      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Scroll into the work: four projects in real-time 3D, one in motion, and AI evaluation in ASCII</p>
+      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Open the work: five projects in real-time 3D, one in motion, and AI evaluation in ASCII</p>
       <ol class="mono">
         <li><a href="#s-aston"><span>01</span>Aston Martin</a></li>
         <li><a href="#s-andrea"><span>02</span>Andrea Lounge Chair</a></li>
         <li><a href="#s-xo"><span>03</span>XO Archviz</a></li>
         <li><a href="#s-kara"><span>04</span>Kara Solar</a></li>
         <li><a href="#s-auditiva"><span>05</span>AUDITIVA</a></li>
-        <li><a href="#ai"><span>06</span>AI evaluation</a></li>
+        <li><a href="#s-overpressure"><span>06</span>Overpressure</a></li>
+        <li><a href="#ai"><span>07</span>AI evaluation</a></li>
       </ol>
     </nav>
   </section>
 
   <!-- 01. The car in burnout smoke; the film plays in the dark above it. Scrolling moves the camera through four shots. -->
-  <section class="stage" id="s-aston" data-stage data-scene="smoke" aria-label="Aston Martin, real-time 3D">
+  <section class="stage" id="s-aston" data-stage data-collapsible data-scene="smoke" aria-label="Aston Martin, real-time 3D">
     <script type="application/json">
       {
         "model": "assets/models/hero.glb",
@@ -110,6 +111,14 @@
         }
       }
     </script>
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Aston Martin">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/stage-poster.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">01 Aston Martin</span> <span class="tag tag-dim">Personal project</span></span>
+        <span class="stage-head-line">A 30-second motorsport homage exploring aerodynamics through fluid simulation.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
@@ -141,16 +150,17 @@
       </div>
 
       <div class="stage-foot mono">
-        <span class="stage-index">01 / 05</span>
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Aston Martin">✕</button>
+        <span class="stage-index">01 / 06</span>
         <span class="scroll-hint" aria-hidden="true">Scroll</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="aston-martin">Watch the film <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button film-chip" type="button" data-play="aston-martin">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
 
   <!-- 02. The chair in a dark terracotta studio, its film on a screen behind it. -->
-  <section class="stage" id="s-andrea" data-stage data-scene="studio" aria-label="Andrea Lounge Chair, real-time 3D">
+  <section class="stage" id="s-andrea" data-stage data-collapsible data-scene="studio" aria-label="Andrea Lounge Chair, real-time 3D">
     <script type="application/json">
       {
         "model": "assets/models/chair.glb",
@@ -167,6 +177,14 @@
         }
       }
     </script>
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Andrea Lounge Chair">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/andrea-chair.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">02 Andrea Lounge Chair</span> <span class="tag tag-dim">Product visualization</span></span>
+        <span class="stage-head-line">A recreation of the Andrea Lounge Chair by Claesson Koivisto Rune, turned around in two weeks.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
@@ -193,15 +211,16 @@
         </div>
       </div>
       <div class="stage-foot mono">
-        <span class="stage-index">02 / 05</span>
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Andrea Lounge Chair">✕</button>
+        <span class="stage-index">02 / 06</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="andrea-lounge-chair">Watch the film <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button film-chip" type="button" data-play="andrea-lounge-chair">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
 
   <!-- 03. XO Archviz: the still life from the studio's short films, its film on the backdrop. -->
-  <section class="stage" id="s-xo" data-stage data-scene="still" aria-label="XO Archviz, real-time 3D">
+  <section class="stage" id="s-xo" data-stage data-collapsible data-scene="still" aria-label="XO Archviz, real-time 3D">
     <script type="application/json">
       {
         "model": "assets/models/xo.glb",
@@ -218,6 +237,14 @@
         }
       }
     </script>
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open XO Archviz">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/xo-archviz.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">03 XO Archviz</span> <span class="tag tag-dim">Own studio · Quito · 2023–2024</span></span>
+        <span class="stage-head-line">The boutique architectural visualization studio I co-founded in Quito, Ecuador.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
@@ -244,9 +271,10 @@
         </div>
       </div>
       <div class="stage-foot mono">
-        <span class="stage-index">03 / 05</span>
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close XO Archviz">✕</button>
+        <span class="stage-index">03 / 06</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="xo-archviz">Watch the film <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button film-chip" type="button" data-play="xo-archviz">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
@@ -254,7 +282,7 @@
   <!-- 04. Kara Solar · Wiñajai: the solar boat in its lagoon, then, further down, the day goes dark
        and the village of Sharamentsa comes up out of it from the drone survey (src/scenes/kara.js).
        The film plays on the backdrop behind both. -->
-  <section class="stage stage-long stage-bright" id="s-kara" data-stage data-scene="kara" aria-label="Kara Solar: the solar boat, then the village of Sharamentsa from drone LiDAR, real-time 3D">
+  <section class="stage stage-long stage-bright" id="s-kara" data-stage data-collapsible data-scene="kara" aria-label="Kara Solar: the solar boat, then the village of Sharamentsa from drone LiDAR, real-time 3D">
     <script type="application/json">
       {
         "model": "assets/models/boat.glb",
@@ -285,6 +313,14 @@
         }
       }
     </script>
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Kara Solar">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/kara-solar.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">2021–22 · NGO · remote · 2:05</span></span>
+        <span class="stage-head-line">One word that means both “welcome” and “I am arriving.”</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
     <div class="stage-pin">
       <div class="stage-media">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
@@ -320,17 +356,26 @@
       </div>
       <p class="stage-hint mono" aria-hidden="true"></p>
       <div class="stage-foot mono">
-        <span class="stage-index">04 / 05</span>
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Kara Solar">✕</button>
+        <span class="stage-index">04 / 06</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <a class="chip chip-button site-chip" href="https://karasolar.com/" target="_blank" rel="noopener"><span class="site-chip-verb">Visit&nbsp;</span>Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch the film <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
 
   <!-- 05. AUDITIVA: the model is lost, so the renders carry it. Scrolling grows the driftwood in the
        lighting pass, wipes to the final colour on the same frame, then shows the TouchDesigner side. -->
-  <section class="auditiva" id="s-auditiva" data-auditiva aria-labelledby="aud-title">
+  <section class="auditiva" id="s-auditiva" data-auditiva data-collapsible aria-labelledby="aud-title">
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open AUDITIVA">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/seq/auditiva/c71.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">05 AUDITIVA</span> <span class="tag tag-dim">Real-time audiovisual</span></span>
+        <span class="stage-head-line">Driftwood overgrows with leaves and flowers, rendered out of Unreal Engine as an EXR sequence.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
     <div class="aud-pin">
       <div class="aud-media">
         <canvas class="aud-canvas" aria-hidden="true"></canvas>
@@ -368,12 +413,62 @@
         <span class="disc-play" aria-hidden="true">▶</span>
       </button>
       <div class="stage-foot mono">
-        <span class="stage-index">05 / 05</span>
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close AUDITIVA">✕</button>
+        <span class="stage-index">05 / 06</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-aud-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="auditiva">Watch the film <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button film-chip" type="button" data-play="auditiva">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
+
+  <!-- 06. Overpressure: a smoke study. A burst of pressure throws a ring of smoke; the visitor sets
+       them off (src/scenes/overpressure.js), built from José's own simulation. -->
+  <section class="stage stage-short" id="s-overpressure" data-stage data-collapsible data-scene="pressure" aria-label="Overpressure: a real-time smoke study you can set off">
+    <script type="application/json">
+      { "model": "assets/models/overpressure.bin.gz", "background": "#0a0a0a", "lens": [34, 40, 46], "turn": 20, "sway": 0,
+        "camera": { "pos": [0, 140, 300], "look": [0, 16, 0] } }
+    </script>
+    <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Overpressure">
+      <span class="stage-head-media" aria-hidden="true"><img src="assets/img/overpressure.jpg" alt="" width="1600" height="1000" loading="lazy" decoding="async"><i class="fx-cells"></i><i class="fx-vig"></i></span>
+      <span class="stage-head-text">
+        <span class="mono"><span class="tag">06 Overpressure</span> <span class="tag tag-dim">Smoke study · real time</span></span>
+        <span class="stage-head-line">A burst of pressure throws a ring of smoke that tears itself apart in about eight seconds.</span>
+      </span>
+      <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
+    </button>
+    <div class="stage-pin">
+      <div class="stage-media">
+        <canvas class="stage-canvas" aria-label="Rings of smoke: click or tap to set one off, hold for more pressure, drag sideways to turn the view"></canvas>
+        <picture class="stage-poster" aria-hidden="true"><source srcset="assets/img/overpressure.webp" type="image/webp"><img src="assets/img/overpressure.jpg" alt="" width="1600" height="1000" loading="lazy"></picture>
+        <i class="fx-cells" aria-hidden="true"></i><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
+      </div>
+      <p class="stage-status mono" data-stage-status>Loading the simulation</p>
+      <div class="stage-copy">
+        <div class="chapter is-active" data-chapter>
+          <p class="mono"><span class="tag">06 Overpressure</span> <span class="tag tag-dim">Smoke study · real time</span></p>
+          <p class="chapter-line">A burst of pressure throws a ring of smoke that tears itself apart in about eight seconds.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">Set one off</span> <span class="tag tag-dim"><span class="on-mouse">Click</span><span class="on-touch">Tap</span> · hold for more</span></p>
+          <p class="chapter-line"><span class="on-mouse">Click</span><span class="on-touch">Tap</span> anywhere to fire a ring there. Hold for more pressure: a bigger, faster ring, and a harder wave through the others.</p>
+        </div>
+        <div class="chapter" data-chapter>
+          <p class="mono"><span class="tag">94,000 particles</span> <span class="tag tag-dim">3.5 MB · GPU</span></p>
+          <p class="chapter-line">The motion is the simulation’s own particle cache, packed for the web and played back on the GPU as streaks of light.</p>
+        </div>
+      </div>
+      <div class="op-gauge mono" data-gauge hidden></div>
+      <div class="stage-foot mono">
+        <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Overpressure">✕</button>
+        <span class="stage-index">06 / 06</span>
+        <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
+        <button class="chip chip-button" type="button" data-op-fire><span class="lbl-long">Set one off</span><span class="lbl-short">Fire</span></button>
+        <button class="chip chip-button" type="button" data-op-slow aria-pressed="false">Slow<span class="lbl-long"> motion</span></button>
+        <button class="chip chip-button" type="button" data-op-clear>Clear</button>
+      </div>
+    </div>
+  </section>
+
 
   <!-- Index of work, after Kühl & Han: one row per project, preview on hover, case sheet on click -->
   <section class="work" id="work" aria-labelledby="work-title">

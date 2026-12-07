@@ -23,8 +23,12 @@ export function runStage(root, sceneFactory) {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 needed');
   } catch (err) {
     root.classList.add('is-fallback');
-    return;
+    return { dispose() {} };
   }
+  // Everything this run hooks into the page, so closing the stage can undo it.
+  const cleanups = [];
+  const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
+  let disposed = false;
   const dpr = Math.min(devicePixelRatio, small ? 1.5 : sceneFactory.maxDpr || 1.75);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
@@ -48,11 +52,13 @@ export function runStage(root, sceneFactory) {
   const timer = new Timer();
   let ready = false;
   world.load().then(() => {
+    if (disposed) return;
     ready = true;
     root.classList.add('is-ready');
     if (status) status.textContent = '';
     requestRender();
   }, err => {
+    if (disposed) return;
     console.error(err);
     root.classList.add('is-fallback');
   });
@@ -68,8 +74,8 @@ export function runStage(root, sceneFactory) {
     requestRender();
   };
   if (!reduceMotion) {
-    addEventListener('scroll', readScroll, { passive: true });
-    addEventListener('pointermove', e => {
+    on(window, 'scroll', readScroll, { passive: true });
+    on(window, 'pointermove', e => {
       pointerX = e.clientX / innerWidth - 0.5;
       pointerY = e.clientY / innerHeight - 0.5;
       if (visible) requestRender();
@@ -100,18 +106,22 @@ export function runStage(root, sceneFactory) {
     converge = 16;
     requestRender();
   };
-  new ResizeObserver(resize).observe(canvas);
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  cleanups.push(() => ro.disconnect());
 
   // Animate only while the stage is on screen and the tab is visible.
   let visible = false, raf = 0;
-  new IntersectionObserver(([e]) => {
+  const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (preview) preview.setActive(visible);
     if (visible) requestRender();
-  }).observe(root);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestRender(); });
+  });
+  io.observe(root);
+  cleanups.push(() => io.disconnect());
+  on(document, 'visibilitychange', () => { if (!document.hidden) requestRender(); });
   function requestRender() {
-    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && visible && !document.hidden && !disposed) raf = requestAnimationFrame(frame);
   }
 
   const pos = new Vector3(), look = new Vector3();
@@ -159,4 +169,24 @@ export function runStage(root, sceneFactory) {
 
   readScroll();
   resize();
+
+  // Closing the stage (site.js collapses it): stop, unhook, and give the GPU memory back. A lost
+  // context can't be revived, so the next opening gets a fresh canvas.
+  return {
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(raf); raf = 0;
+      cleanups.forEach(f => f());
+      world.dispose?.();
+      preview?.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      root.classList.remove('is-ready', 'is-last');
+      chapters.forEach((el, n) => el.classList.toggle('is-active', n === 0));
+      if (progressBar) progressBar.style.transform = '';
+      if (status) status.textContent = 'Loading model';
+      canvas.replaceWith(canvas.cloneNode(false));
+      if (testMode && window.__stages) delete window.__stages[root.id];
+    }
+  };
 }

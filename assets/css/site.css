@@ -107,7 +107,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-composite: source-over, xor; mask-composite: add, exclude;
 }
-@media (prefers-reduced-motion: no-preference) { .fx-vig { animation: tide 26s ease-in-out infinite alternate; } }
+@media (prefers-reduced-motion: no-preference) and (min-width: 720px) { .fx-vig { animation: tide 26s ease-in-out infinite alternate; } }
+@media (max-width: 719px) { .fx-ca { display: none; } }   /* phones: the costliest effect goes */
 @keyframes tide {
   from { -webkit-mask-position: 0 0, 50% 0%, 0 0; mask-position: 0 0, 50% 0%, 0 0; }
   to { -webkit-mask-position: 0 0, 50% 100%, 0 0; mask-position: 0 0, 50% 100%, 0 0; }
@@ -125,6 +126,51 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .fx-glyph { position: absolute; z-index: 2; margin: 0; pointer-events: none; white-space: pre; font: 500 11px/1.15 var(--mono); letter-spacing: 0; color: var(--dim); }
 .fx-glyph.is-fg { color: var(--fg); }
 @media (max-width: 719px) { .fx-glyph { font-size: 9px; } }
+
+
+/* ---------------------------------------------------------------- Collapsible projects
+   Each project is a strip until it's opened: its still under the display layer, its first line,
+   "Open". Opening it turns the strip into the full pinned stage (and only then boots its 3D, its
+   film or its frames); one project is open at a time, and closing one frees it. On a phone that
+   means one WebGL context at most, instead of five. */
+[data-collapsible]:not(.is-open) { height: auto !important; margin-bottom: 0 !important; }
+[data-collapsible]:not(.is-open) > .stage-pin, [data-collapsible]:not(.is-open) > .aud-pin { display: none; }
+[data-collapsible].is-open > .stage-head { display: none; }
+.stage-head {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+  width: 100%; height: clamp(220px, 38svh, 420px); padding: var(--gut); margin: 0; border: 0;
+  background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow: hidden;
+}
+.stage-head-media { position: absolute; inset: 0; }
+.stage-head-media img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transform: scale(1.02); transition: opacity 500ms var(--ease), transform 1200ms var(--ease); }
+.stage-head-media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(10 10 10 / 0.85), rgb(10 10 10 / 0) 65%); }
+.stage-head-media .fx-vig { animation: none; }
+.stage-head-text { position: relative; z-index: 3; max-width: 46ch; }
+.stage-head-line { display: block; margin-top: 12px; font-size: clamp(1.25rem, 0.85rem + 1.35vw, 2.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.stage-head-open { position: relative; z-index: 3; flex: none; gap: 8px; min-height: 36px; }
+.stage-head-open span { font-size: 0.75rem; }
+.stage-head:focus-visible { outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .stage-head:hover .stage-head-media img { opacity: 0.85; transform: scale(1.05); }
+  .stage-head:hover .stage-head-open { background: var(--fg); color: #000; }
+}
+[data-collapsible] + [data-collapsible]:not(.is-open) .stage-head { border-top: 1px solid var(--line); }
+.stage-close { min-width: 36px; min-height: 36px; justify-content: center; padding: 0; pointer-events: auto; font-size: 0.875rem; }
+@media (max-width: 719px) {
+  .stage-head { height: clamp(200px, 34svh, 320px); flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; }
+}
+/* Overpressure: the canvas takes the pointer (sideways drags turn the view; vertical ones scroll) */
+[data-scene="pressure"] .stage-canvas { touch-action: pan-y; cursor: crosshair; }
+[data-scene="pressure"] .stage-copy, [data-scene="pressure"] .stage-copy * { pointer-events: none; }
+.op-gauge { position: fixed; z-index: 60; left: 0; top: 0; padding: 6px 8px; background: #000; color: var(--fg); pointer-events: none; }
+.on-touch { display: none; }
+.lbl-short { display: none; }
+@media (max-width: 719px) {
+  .lbl-long { display: none; } .lbl-short { display: inline; }
+  .stage-foot { gap: 8px; }
+  [data-collapsible] .stage-foot .stage-index { display: none; }
+}
+@media (hover: none) { .on-touch { display: inline; } .on-mouse { display: none; } }
 
 /* ---------------------------------------------------------------- Stage */
 .stage { position: relative; height: 300vh; }

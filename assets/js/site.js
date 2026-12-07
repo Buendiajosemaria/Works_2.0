@@ -112,6 +112,13 @@
       </a>
     </li>`).join('') + `
     <li>
+      <a class="row" href="#s-overpressure">
+        <span class="row-title">Overpressure</span>
+        <span class="row-discipline">Smoke simulation</span>
+        <span class="row-context">Real-time study, open it above</span>
+      </a>
+    </li>
+    <li>
       <a class="row row-reel" href="#showreel" data-slug="showreel">
         <span class="row-title">Showreel</span>
         <span class="row-discipline">${showreel.discipline}</span>
@@ -278,6 +285,7 @@
     openCase(group[(i + 1) % group.length].slug);
   });
 
+  let crawlLayout = () => {};
   /* ---------- Crawl: the pinned sections slow to a crawl but never stop ----------
      Each 3D stage and AUDITIVA used to pin dead still while you scrolled through it. Now its pin
      keeps moving up: at normal speed as it arrives, easing down to 4% of the scroll over about a
@@ -304,9 +312,9 @@
       const vh = innerHeight;
       let rules = '';
       for (const it of items) {
-        if (it.sec.classList.contains('is-fallback')) {
+        if (it.sec.classList.contains('is-fallback') || (it.sec.hasAttribute('data-collapsible') && !it.sec.classList.contains('is-open'))) {
           Object.assign(it.pin.style, { height: '', transform: '', animation: '' });
-          it.sec.style.marginBottom = ''; it.sec.style.removeProperty('--crawl'); it.T = 0;
+          it.sec.style.marginBottom = ''; it.sec.style.removeProperty('--crawl'); delete it.sec.dataset.crawl; it.T = 0;
           continue;
         }
         const span = it.sec.offsetHeight - vh;
@@ -340,12 +348,64 @@
     if (!css) addEventListener('scroll', update, { passive: true });
     addEventListener('resize', layout);
     // A stage that falls back (no WebGL) loses its pin, so lay out again when that happens.
-    const fallbacks = () => items.map(it => it.sec.classList.contains('is-fallback')).join();
+    const fallbacks = () => items.map(it => `${it.sec.classList.contains('is-fallback')}${it.sec.classList.contains('is-open')}`).join();
     let seen = fallbacks();
     const mo = new MutationObserver(() => { const now = fallbacks(); if (now !== seen) { seen = now; layout(); } });
     items.forEach(it => mo.observe(it.sec, { attributes: true, attributeFilter: ['class'] }));
     layout();
+    crawlLayout = () => { seen = fallbacks(); layout(); };
   })();
+
+
+  /* ---------- Collapsible projects: a strip until opened, one open at a time ----------
+     Opening lays the section out (the crawl), then tells it to start ('stage:open': stage.js boots
+     its 3D, auditiva.js loads its frames); closing tells it to stop and free what it holds. Links
+     to a project (#s-…, from the hero, the clients, the address bar) open it. */
+  const sections = [...document.querySelectorAll('[data-collapsible]')];
+  const scrollToTop = (el, smooth) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+  const closeProject = sec => {
+    if (!sec.classList.contains('is-open')) return;
+    sec.dispatchEvent(new CustomEvent('stage:close'));
+    sec.classList.remove('is-open');
+    sec.querySelector('[data-stage-open]').setAttribute('aria-expanded', 'false');
+    crawlLayout();
+  };
+  const openProject = (sec, { smooth = true } = {}) => {
+    if (sec.classList.contains('is-open')) { scrollToTop(sec, smooth); return; }
+    sections.forEach(closeProject);
+    sec.classList.add('is-open');
+    sec.querySelector('[data-stage-open]').setAttribute('aria-expanded', 'true');
+    crawlLayout();
+    sec.dispatchEvent(new CustomEvent('stage:open'));
+    scrollToTop(sec, smooth);
+  };
+  sections.forEach(sec => {
+    sec.querySelector('[data-stage-open]').addEventListener('click', () => openProject(sec));
+    sec.querySelector('[data-stage-close]')?.addEventListener('click', () => {
+      closeProject(sec);
+      const head = sec.querySelector('[data-stage-open]');
+      scrollToTop(sec, false);
+      head.focus({ preventScroll: true });
+    });
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#s-"]');
+    const sec = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!sec || !sec.hasAttribute('data-collapsible')) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.getAttribute('href'));
+    openProject(sec);
+  });
+  const fromProjectHash = () => {
+    const sec = location.hash.startsWith('#s-') && document.getElementById(location.hash.slice(1));
+    if (sec && sec.hasAttribute('data-collapsible')) openProject(sec, { smooth: false });
+    return sec;
+  };
+  addEventListener('hashchange', fromProjectHash);
+  // Arriving on a project link: open it now, and line it up again once fonts and images have
+  // settled the page above it.
+  const arrived = fromProjectHash();
+  if (arrived) addEventListener('load', () => { if (arrived.classList.contains('is-open')) scrollToTop(arrived, false); }, { once: true });
 
   /* ---------- Clients: each one takes you to the work done for it ---------- */
   document.querySelectorAll('.client[data-goto]').forEach(a => a.addEventListener('click', e => {
@@ -549,7 +609,7 @@
       setTimeout(spawn, 900 + Math.random() * 2600);
       if (document.hidden) return;
       let host = null, best = 0.4;
-      seen.forEach((r, h) => { if (r > best) { best = r; host = h; } });
+      seen.forEach((r, h) => { if (r > best && !h.closest('[data-collapsible]:not(.is-open)') && !h.closest('.stage-head')) { best = r; host = h; } });
       if (!host) return;
       const box = host.getBoundingClientRect();
       const W = box.width, vh = innerHeight;

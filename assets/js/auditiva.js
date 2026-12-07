@@ -128,12 +128,19 @@
     if (!raf && visible) raf = requestAnimationFrame(frame);
   };
 
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(root);
+  // Collapsed until opened (site.js): nothing loads or plays before 'stage:open'.
+  const isOpen = () => !root.hasAttribute('data-collapsible') || root.classList.contains('is-open');
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && isOpen()) load(); }, { rootMargin: '150% 0px' }).observe(root);
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+    visible = e.isIntersecting && isOpen();
     if (visible) { readScroll(); if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {}); }
     else { winVideo.pause(); discVideo.pause(); }
   }).observe(root);
+  root.addEventListener('stage:open', () => {
+    visible = true; load(); resize(); readScroll();
+    if (discVideo.src && !reduceMotion) discVideo.play().catch(() => {});
+  });
+  root.addEventListener('stage:close', () => { visible = false; winVideo.pause(); discVideo.pause(); });
   if (!reduceMotion) addEventListener('scroll', readScroll, { passive: true });
   new ResizeObserver(resize).observe(canvas);
   window.__auditiva = { set: p => { target = progress = p; draw(); }, state };
