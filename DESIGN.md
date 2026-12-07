@@ -46,7 +46,7 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 
 ## The 3D stages
 
-- Source: `src/stage.js` (boots each stage when it comes within about a screen of the viewport), `src/rig.js` (renderer, scroll, camera path, chapters, visibility), `src/preview.js` (the film preview), `src/scenes/{aston,chair,xo,kara,lagoon,cloud}.js`. Build with `npm install`, then `npm run build` (writes `assets/js/stage.min.js`).
+- Source: `src/stage.js` (boots a stage when its project is opened, frees it when closed), `src/rig.js` (renderer, scroll, camera path, chapters, visibility), `src/preview.js` (the film preview), `src/scenes/{aston,chair,xo,kara,lagoon,cloud,overpressure}.js`. Build with `npm install`, then `npm run build`: it writes `assets/js/stage.min.js`, then `scripts/stamp.mjs` stamps every CSS/JS reference in `index.html` with a short content hash (`?v=…`). GitHub Pages caches files for ten minutes, so without the stamp a fresh page can arrive with the previous release's styles and scripts and fall apart. Run `npm run stamp` alone after editing `site.css`, `site.js`, `auditiva.js` or `ascii.js`; commit `index.html` with them.
 - Shared JSON keys: `model`, `camera` (`pos`, `look`: the one framing), `turn` (degrees the model turns across the whole scroll, default 7), `lens` (fov wide / medium / narrow screens), `sway` (pointer parallax), `exposure`, `preview`. Narrow screens use a wider lens, pull the camera back and centre the subject.
 
 ### Film preview (`src/preview.js`)
