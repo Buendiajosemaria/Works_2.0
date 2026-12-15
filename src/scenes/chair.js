@@ -1,5 +1,5 @@
 // Andrea Lounge Chair: a dark terracotta studio after the film's backdrop, one warm key, a cool rim.
-// The film plays on a screen behind the chair (a Vimeo player seen through the canvas, see preview.js).
+// Shown in the small model window beside the film (the film itself is a page element, site.js).
 import {
   Group, Scene, Color, Fog, Vector3, Box3, Mesh, PlaneGeometry, CircleGeometry, SphereGeometry, MeshBasicMaterial,
   MeshStandardMaterial, SpotLight, HemisphereLight, PMREMGenerator, CanvasTexture, ACESFilmicToneMapping,

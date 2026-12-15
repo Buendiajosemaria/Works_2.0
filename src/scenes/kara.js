@@ -9,7 +9,6 @@
 import { Scene, Mesh, PlaneGeometry, PerspectiveCamera, ShaderMaterial, Vector3, MathUtils } from 'three';
 import { lagoon } from './lagoon.js';
 import { cloudLayer } from './cloud.js';
-import { placeBackdrop } from '../preview.js';
 
 export function kara(ctx) {
   const { renderer, camera, config, root, view, reduceMotion } = ctx;
@@ -39,16 +38,6 @@ export function kara(ctx) {
   const veilScene = new Scene();
   veilScene.add(veil);
 
-  // The film's backdrop again, for the village's camera: the same part of the screen, at the
-  // village's depth, so the points in front of it hide it as before.
-  let hole = null;
-  const placeHole = (w, h) => {
-    const p = api.preview;
-    if (!p) return;
-    if (!hole) { hole = new Mesh(new PlaneGeometry(1, 1), p.material); hole.renderOrder = 10; hole.frustumCulled = false; cloud.scene.add(hole); }
-    placeBackdrop(hole, cam, pos, look, cc.depth ?? 30, p.rectFor(w, h));
-  };
-
   // Pointer, in the canvas's clip space. A finger counts while it scrolls (touchmove is passive).
   const canvas = root.querySelector('canvas');   // this opening's canvas (a fresh one each time)
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, s: 0, last: -1e9 };
@@ -69,7 +58,7 @@ export function kara(ctx) {
     ['pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') point(e.clientX, e.clientY); }],
     ['touchmove', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }],
     ['touchstart', e => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }],
-    ['pointerdown', e => { if (mix > 0.5 && e.target.closest('.stage-pin') === root.querySelector('.stage-pin') && !e.target.closest('a, button')) tap(e.clientX, e.clientY); }]
+    ['pointerdown', e => { if (mix > 0.5 && e.target === canvas) tap(e.clientX, e.clientY); }]
   ];
   if (!reduceMotion) listeners.forEach(([t, f]) => addEventListener(t, f, { passive: true }));
 
@@ -88,14 +77,12 @@ export function kara(ctx) {
       else cam.clearViewOffset();
       cam.updateProjectionMatrix();
       frame();
-      placeHole(w, h);
       cloud.material.uniforms.uAspect.value = w / h;
     },
     render(cam0, clock, dt, progress) {
       now += dt;
       const m = mix = reduceMotion ? 0 : MathUtils.smoothstep(progress, a0, a1);
       if (bright !== m < 0.5) { bright = m < 0.5; root.classList.toggle('stage-bright', bright); }
-      water.previewMesh = api.previewMesh;
       water.turn = api.turn;
 
       // The lagoon, until the village has fully taken over.
@@ -103,7 +90,6 @@ export function kara(ctx) {
       if (m <= 0) return;
 
       // The village's camera, swaying with the pointer like the stage's.
-      if (!hole) placeHole(canvas.clientWidth, canvas.clientHeight);
       const sway = cc.sway ?? 1;
       cam.position.set(pos.x + view.px * 0.5 * sway, pos.y - view.py * 0.25 * sway, pos.z);
       cam.lookAt(look);

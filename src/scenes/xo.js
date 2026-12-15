@@ -2,7 +2,7 @@
 // table (the curved one lavender, the other white marble), the small chrome jack floating in front
 // of them, toward the camera. Archviz light: a warm low sun through a window
 // (the spot projects the window's panes), a cool sky fill, a dark micro-concrete floor.
-// The film plays on the backdrop behind (a Vimeo player seen through the canvas, see preview.js).
+// Shown in the small model window beside the film (the film itself is a page element, site.js).
 import {
   Group, Scene, Color, Fog, Vector3, Box3, Mesh, PlaneGeometry, CircleGeometry, SphereGeometry, MeshBasicMaterial,
   MeshStandardMaterial, MeshPhysicalMaterial, SpotLight, HemisphereLight, PMREMGenerator, CanvasTexture,

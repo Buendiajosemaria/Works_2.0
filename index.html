@@ -15,11 +15,11 @@
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/stage.min.js?v=7ef02aef">
+  <link rel="modulepreload" href="assets/js/stage.min.js?v=1d076a8f">
   <link rel="preload" href="assets/video/reel-fallback.jpg" as="image" fetchpriority="high">
   <link rel="preconnect" href="https://www.youtube-nocookie.com">
   <link rel="preconnect" href="https://player.vimeo.com">
-  <link rel="stylesheet" href="assets/css/site.css?v=f3889274">
+  <link rel="stylesheet" href="assets/css/site.css?v=c4aa69e8">
 </head>
 <body>
 <!-- The display layer's chromatic aberration: red and blue pulled apart, outward on each side
@@ -95,7 +95,7 @@
       </button>
     </div>
     <nav class="hero-next" aria-label="On this page">
-      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Open the work: five projects in real-time 3D, two in motion, and AI evaluation in ASCII</p>
+      <p class="hero-next-cue mono"><span class="hero-next-line" aria-hidden="true"></span>Open the work: seven projects, their films and renders, and AI evaluation in ASCII</p>
       <ol class="mono">
         <li><a href="#s-aston"><span>01</span>Aston Martin</a></li>
         <li><a href="#s-andrea"><span>02</span>Andrea Lounge Chair</a></li>
@@ -114,20 +114,7 @@
   <!-- 01. The car in burnout smoke; the film plays in the dark above it. Scrolling moves the camera through four shots. -->
   <section class="stage" id="s-aston" data-stage data-collapsible data-scene="smoke" aria-label="Aston Martin, real-time 3D">
     <script type="application/json">
-      {
-        "model": "assets/models/hero.glb",
-        "modelRotationY": -90,
-        "background": "#0a0a0a",
-        "exposure": 1.0,
-        "camera": { "pos": [5.0, 0.95, 7.0], "look": [-1.6, 0.4, 0.2] },
-        "turn": 7,
-        "preview": {
-          "film": "aston-martin", "label": "Watch the film", "duration": "0:30",
-          "video": "assets/video/aston-preview.mp4", "poster": "assets/video/aston-preview.jpg",
-          "aspect": 1.7778, "gain": 0.85, "feather": 0.06, "depth": 6,
-          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
-        }
-      }
+      {"model": "assets/models/hero.glb", "modelRotationY": -90, "background": "#0a0a0a", "exposure": 1.0, "camera": {"pos": [5.0, 0.95, 7.0], "look": [-1.6, 0.4, 0.2]}, "turn": 7, "box": {"camera": {"pos": [3.9, 0.9, 5.1], "look": [-0.45, 0.42, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Aston Martin">
       <span class="stage-head-media" aria-hidden="true" style="--pos: 70% 50%; --pos-wide: 50% 50%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/aston-film-wide-960.webp 960w, assets/img/strips/aston-film-wide-1440.webp 1440w, assets/img/strips/aston-film-wide-1920.webp 1920w, assets/img/strips/aston-film-wide-2560.webp 2560w, assets/img/strips/aston-film-wide-3200.webp 3200w, assets/img/strips/aston-film-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/aston-film-1280.webp" srcset="assets/img/strips/aston-film-640.webp 640w, assets/img/strips/aston-film-960.webp 960w, assets/img/strips/aston-film-1280.webp 1280w, assets/img/strips/aston-film-1920.webp 1920w, assets/img/strips/aston-film-2560.webp 2560w, assets/img/strips/aston-film-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -138,12 +125,21 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="stage-pin">
-      <div class="stage-media">
+      <div class="stage-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film" data-film="aston-martin" data-video="assets/video/aston-film.mp4" style="--film-a: 1.7778">
+        <span class="film-poster" aria-hidden="true"><img src="assets/img/renders/aston-martin-5-1600.webp" srcset="assets/img/renders/aston-martin-5-960.webp 960w, assets/img/renders/aston-martin-5-1600.webp 1600w, assets/img/renders/aston-martin-5-2400.webp 2400w, assets/img/renders/aston-martin-5-3200.webp 3200w" sizes="(max-width: 719px) 100vw, 60vw" alt="" width="3200" height="1800" loading="lazy" decoding="async"></span>
+        <button class="film-hit" type="button" data-details="aston-martin"><span class="visually-hidden">Aston Martin: open the project page</span></button>
+        <figcaption class="film-bar mono">
+          <button class="chip chip-button film-watch" type="button" data-play="aston-martin"><span class="film-watch-icon" aria-hidden="true">▶</span><span>Watch<span class="lbl-long">&nbsp;the film</span></span><span class="film-time">0:30</span></button>
+          <span class="film-more" aria-hidden="true">Project page <span>↓</span></span>
+        </figcaption>
+      </figure>
+      <div class="stage-model">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
         <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/aston-1280.webp" srcset="assets/img/strips/aston-640.webp 640w, assets/img/strips/aston-960.webp 960w, assets/img/strips/aston-1280.webp 1280w, assets/img/strips/aston-1920.webp 1920w, assets/img/strips/aston-2560.webp 2560w, assets/img/strips/aston-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
+        <p class="stage-model-tag mono" aria-hidden="true"><span>Real-time 3D</span></p>
+        <p class="stage-status mono" data-stage-status>Loading model</p>
       </div>
-      <p class="stage-status mono" data-stage-status>Loading model</p>
 
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
@@ -169,28 +165,35 @@
         <span class="stage-index">01 / 07</span>
         <span class="scroll-hint" aria-hidden="true">Scroll</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="aston-martin">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button details-chip" type="button" data-details="aston-martin"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
       </div>
     </div>
+  </section>
+  <!-- 01. Aston Martin: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-aston-martin" data-project="aston-martin" data-for="s-aston" aria-label="Aston Martin, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">01 Aston Martin</span> <span class="tag tag-dim">Personal project</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">Making the air around a race car visible.</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>Personal project</li><li>Rigging to post-production</li><li>Blender</li><li>Embergen</li><li>Cycles</li><li>30 s</li></ul>
+    <div class="project-body">
+      <p class="project-brief">A 30-second homage to motorsport, built to explore aerodynamics through fluid simulation. I took it from rigging all the way to post-production.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 Rig</span><p>A 644k-polygon vehicle model, fully rigged and animated in Blender.</p></li><li><span class="mono">02 Simulate</span><p>The burnout smoke and the air around the car, simulated in Embergen.</p></li><li><span class="mono">03 Look</span><p>Texturing and lighting in Blender.</p></li><li><span class="mono">04 Render</span><p>Rendered at 3840 × 2160 in Blender Cycles, then finished in post-production.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-wide"><img src="assets/img/renders/aston-martin-1-1600.webp" srcset="assets/img/renders/aston-martin-1-960.webp 960w, assets/img/renders/aston-martin-1-1600.webp 1600w, assets/img/renders/aston-martin-1-2400.webp 2400w, assets/img/renders/aston-martin-1-3200.webp 3200w" sizes="(max-width: 1099px) calc(100vw - 32px), calc(100vw - 300px)" alt="The car through the settling smoke, a frame from the final film" width="3200" height="1800" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/aston-martin-2-1600.webp" srcset="assets/img/renders/aston-martin-2-960.webp 960w, assets/img/renders/aston-martin-2-1600.webp 1600w, assets/img/renders/aston-martin-2-2400.webp 2400w, assets/img/renders/aston-martin-2-3200.webp 3200w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="Smoke rolling off the car" width="3200" height="1800" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/aston-martin-3-1600.webp" srcset="assets/img/renders/aston-martin-3-960.webp 960w, assets/img/renders/aston-martin-3-1600.webp 1600w, assets/img/renders/aston-martin-3-2400.webp 2400w, assets/img/renders/aston-martin-3-3200.webp 3200w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="Sparks and smoke at the start of the burnout" width="3200" height="1800" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/aston-martin-4-1600.webp" srcset="assets/img/renders/aston-martin-4-960.webp 960w, assets/img/renders/aston-martin-4-1600.webp 1600w, assets/img/renders/aston-martin-4-2400.webp 2400w, assets/img/renders/aston-martin-4-3200.webp 3200w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The car emerging from the smoke" width="3200" height="1800" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/aston-martin-5-1600.webp" srcset="assets/img/renders/aston-martin-5-960.webp 960w, assets/img/renders/aston-martin-5-1600.webp 1600w, assets/img/renders/aston-martin-5-2400.webp 2400w, assets/img/renders/aston-martin-5-3200.webp 3200w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="A curl of smoke" width="3200" height="1800" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Frames from the final film, rendered at 3840 × 2160 in Blender Cycles.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">30 s</span><span class="mono">film</span></li><li><span class="project-num">644k</span><span class="mono">polygons</span></li><li><span class="project-num">3840 × 2160</span><span class="mono">Cycles render</span></li></ul>
+    
+    <div class="project-actions"><button class="btn" type="button" data-play="aston-martin"><span aria-hidden="true">▶</span> Watch the film <span class="film-time">0:30</span></button><a class="btn btn-ghost project-next" href="#s-andrea">Next: Andrea Lounge Chair <span aria-hidden="true">→</span></a></div>
   </section>
 
   <!-- 02. The chair in a dark terracotta studio, its film on a screen behind it. -->
   <section class="stage" id="s-andrea" data-stage data-collapsible data-scene="studio" aria-label="Andrea Lounge Chair, real-time 3D">
     <script type="application/json">
-      {
-        "model": "assets/models/chair.glb",
-        "background": "#0a0908",
-        "exposure": 1.0,
-        "lens": [30, 36, 46],
-        "sway": 0.25,
-        "camera": { "pos": [1.35, 0.95, 2.8], "look": [-0.25, 0.6, -0.2] },
-        "turn": 7,
-        "preview": {
-          "film": "andrea-lounge-chair", "label": "Watch the film",
-          "vimeo": "943452326", "aspect": 1.7778, "feather": 0.06, "depth": 3,
-          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
-        }
-      }
+      {"model": "assets/models/chair.glb", "background": "#0a0908", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.35, 0.95, 2.8], "look": [-0.25, 0.6, -0.2]}, "turn": 7, "box": {"camera": {"pos": [1.25, 0.85, 2.35], "look": [0.0, 0.42, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Andrea Lounge Chair">
       <span class="stage-head-media" aria-hidden="true" style="--pos: 35% 50%; --pos-wide: 50% 50%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/andrea-film-wide-960.webp 960w, assets/img/strips/andrea-film-wide-1440.webp 1440w, assets/img/strips/andrea-film-wide-1900.webp 1900w" sizes="100vw"><img src="assets/img/strips/andrea-film-1280.webp" srcset="assets/img/strips/andrea-film-640.webp 640w, assets/img/strips/andrea-film-960.webp 960w, assets/img/strips/andrea-film-1280.webp 1280w, assets/img/strips/andrea-film-1900.webp 1900w" sizes="135vw" alt="" width="1900" height="992" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -201,12 +204,21 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="stage-pin">
-      <div class="stage-media">
+      <div class="stage-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film" data-film="andrea-lounge-chair" data-vimeo="943452326" style="--film-a: 1.7778">
+        <span class="film-poster" aria-hidden="true"><img src="assets/img/renders/andrea-lounge-chair-1-1600.webp" srcset="assets/img/renders/andrea-lounge-chair-1-960.webp 960w, assets/img/renders/andrea-lounge-chair-1-1600.webp 1600w, assets/img/renders/andrea-lounge-chair-1-1900.webp 1900w" sizes="(max-width: 719px) 100vw, 60vw" alt="" width="1900" height="992" loading="lazy" decoding="async"></span>
+        <button class="film-hit" type="button" data-details="andrea-lounge-chair"><span class="visually-hidden">Andrea Lounge Chair: open the project page</span></button>
+        <figcaption class="film-bar mono">
+          <button class="chip chip-button film-watch" type="button" data-play="andrea-lounge-chair"><span class="film-watch-icon" aria-hidden="true">▶</span><span>Watch<span class="lbl-long">&nbsp;the film</span></span></button>
+          <span class="film-more" aria-hidden="true">Project page <span>↓</span></span>
+        </figcaption>
+      </figure>
+      <div class="stage-model">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
         <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/andrea-1280.webp" srcset="assets/img/strips/andrea-640.webp 640w, assets/img/strips/andrea-960.webp 960w, assets/img/strips/andrea-1280.webp 1280w, assets/img/strips/andrea-1920.webp 1920w, assets/img/strips/andrea-2560.webp 2560w, assets/img/strips/andrea-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
+        <p class="stage-model-tag mono" aria-hidden="true"><span>Real-time 3D</span></p>
+        <p class="stage-status mono" data-stage-status>Loading model</p>
       </div>
-      <p class="stage-status mono" data-stage-status>Loading model</p>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
           <p class="mono"><span class="tag">02 Andrea Lounge Chair</span> <span class="tag tag-dim">Product visualization</span></p>
@@ -229,28 +241,35 @@
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close Andrea Lounge Chair">✕</button>
         <span class="stage-index">02 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="andrea-lounge-chair">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button details-chip" type="button" data-details="andrea-lounge-chair"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
       </div>
     </div>
+  </section>
+  <!-- 02. Andrea Lounge Chair: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-andrea-lounge-chair" data-project="andrea-lounge-chair" data-for="s-andrea" aria-label="Andrea Lounge Chair, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">02 Andrea Lounge Chair</span> <span class="tag tag-dim">Product visualization</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">Upholstery built strand by strand.</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>Product visualization</li><li>2024</li><li>Two-week turnaround</li><li>Blender</li><li>Cycles</li></ul>
+    <div class="project-body">
+      <p class="project-brief">A recreation of the Andrea Lounge Chair by Claesson Koivisto Rune, turned around in two weeks: four sequences across six camera angles, the fabric built from tens of thousands of strands.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 Fabric</span><p>A hair system of 50K+ strands builds the upholstery’s texture.</p></li><li><span class="mono">02 Shoot</span><p>Four sequences across six camera angles.</p></li><li><span class="mono">03 Render</span><p>3840 × 2160 in Blender Cycles.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-wide"><img src="assets/img/renders/andrea-lounge-chair-1-1600.webp" srcset="assets/img/renders/andrea-lounge-chair-1-960.webp 960w, assets/img/renders/andrea-lounge-chair-1-1600.webp 1600w, assets/img/renders/andrea-lounge-chair-1-1900.webp 1900w" sizes="(max-width: 1099px) calc(100vw - 32px), calc(100vw - 300px)" alt="The chair’s back and armrests in close-up, a frame from the film" width="1900" height="992" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/andrea-lounge-chair-2-842.webp" srcset="assets/img/renders/andrea-lounge-chair-2-842.webp 842w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The armrest and seat, side on" width="842" height="992" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/andrea-lounge-chair-3-842.webp" srcset="assets/img/renders/andrea-lounge-chair-3-842.webp 842w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The chair in soft focus as the film opens" width="842" height="992" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Frames from the film, rendered at 3840 × 2160 in Blender Cycles.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">50K+</span><span class="mono">fabric strands</span></li><li><span class="project-num">4</span><span class="mono">sequences</span></li><li><span class="project-num">6</span><span class="mono">camera angles</span></li><li><span class="project-num">2</span><span class="mono">weeks</span></li></ul>
+    <p class="project-credit mono">Chair designed by Claesson Koivisto Rune.</p>
+    <div class="project-actions"><button class="btn" type="button" data-play="andrea-lounge-chair"><span aria-hidden="true">▶</span> Watch the film</button><a class="btn btn-ghost project-next" href="#s-xo">Next: XO Archviz <span aria-hidden="true">→</span></a></div>
   </section>
 
   <!-- 03. XO Archviz: the still life from the studio's short films, its film on the backdrop. -->
   <section class="stage" id="s-xo" data-stage data-collapsible data-scene="still" aria-label="XO Archviz, real-time 3D">
     <script type="application/json">
-      {
-        "model": "assets/models/xo.glb",
-        "background": "#0b0a09",
-        "exposure": 1.0,
-        "lens": [30, 36, 46],
-        "sway": 0.25,
-        "camera": { "pos": [1.2, 0.95, 2.6], "look": [-0.12, 0.6, 0.0] },
-        "turn": 7,
-        "preview": {
-          "film": "xo-archviz", "label": "Watch the film",
-          "vimeo": "939863488", "aspect": 1.7778, "feather": 0.06, "depth": 2.5,
-          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
-        }
-      }
+      {"model": "assets/models/xo.glb", "background": "#0b0a09", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.2, 0.95, 2.6], "look": [-0.12, 0.6, 0.0]}, "turn": 7, "box": {"camera": {"pos": [1.1, 0.82, 1.95], "look": [0.07, 0.58, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open XO Archviz">
       <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 95%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/xo-wide-960.webp 960w, assets/img/strips/xo-wide-1440.webp 1440w, assets/img/strips/xo-wide-1920.webp 1920w, assets/img/strips/xo-wide-2560.webp 2560w, assets/img/strips/xo-wide-3200.webp 3200w, assets/img/strips/xo-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/xo-1280.webp" srcset="assets/img/strips/xo-640.webp 640w, assets/img/strips/xo-960.webp 960w, assets/img/strips/xo-1280.webp 1280w, assets/img/strips/xo-1920.webp 1920w, assets/img/strips/xo-2560.webp 2560w, assets/img/strips/xo-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -261,12 +280,22 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="stage-pin">
-      <div class="stage-media">
+      <div class="stage-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film" data-film="xo-archviz" data-vimeo="939863488" data-panel style="--film-a: 0.5625; --panel-c: 0.4970; --panel-a: 1.6706">
+        
+        <span class="film-poster" aria-hidden="true"><img src="assets/img/renders/xo-archviz-poster-558.webp" alt="" width="558" height="334" loading="lazy" decoding="async"></span>
+        <button class="film-hit" type="button" data-details="xo-archviz"><span class="visually-hidden">XO Archviz: open the project page</span></button>
+        <figcaption class="film-bar mono">
+          <button class="chip chip-button film-watch" type="button" data-play="xo-archviz"><span class="film-watch-icon" aria-hidden="true">▶</span><span>Watch<span class="lbl-long">&nbsp;the film</span></span></button>
+          <span class="film-more" aria-hidden="true">Project page <span>↓</span></span>
+        </figcaption>
+      </figure>
+      <div class="stage-model">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
         <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/xo-1280.webp" srcset="assets/img/strips/xo-640.webp 640w, assets/img/strips/xo-960.webp 960w, assets/img/strips/xo-1280.webp 1280w, assets/img/strips/xo-1920.webp 1920w, assets/img/strips/xo-2560.webp 2560w, assets/img/strips/xo-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
+        <p class="stage-model-tag mono" aria-hidden="true"><span>Real-time 3D</span></p>
+        <p class="stage-status mono" data-stage-status>Loading model</p>
       </div>
-      <p class="stage-status mono" data-stage-status>Loading model</p>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
           <p class="mono"><span class="tag">03 XO Archviz</span> <span class="tag tag-dim">Own studio · Quito · 2023–2024</span></p>
@@ -289,9 +318,29 @@
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close XO Archviz">✕</button>
         <span class="stage-index">03 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="xo-archviz">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button details-chip" type="button" data-details="xo-archviz"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
       </div>
     </div>
+  </section>
+  <!-- 03. XO Archviz: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-xo-archviz" data-project="xo-archviz" data-for="s-xo" aria-label="XO Archviz, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">03 XO Archviz</span> <span class="tag tag-dim">Architectural visualization</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">From CAD lines to 23 finished interiors.</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>2023–2024</li><li>Own studio, Quito</li><li>Co-founder</li><li>CAD</li><li>Houdini</li><li>Unreal Engine 5</li></ul>
+    <div class="project-body">
+      <p class="project-brief">I co-founded XO, a boutique archviz studio in Quito. There I converted CAD data into a detailed five-story mixed-use building, inside and out.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 CAD</span><p>Converted the client’s CAD data into a detailed five-story mixed-use building.</p></li><li><span class="mono">02 Houdini · Unreal Engine 5</span><p>Taken through Houdini into Unreal Engine 5 and staged with Blueprints.</p></li><li><span class="mono">03 Render</span><p>23 interior spaces and 6 exterior angles, rendered as final stills and films.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-third"><img src="assets/img/renders/xo-archviz-1-558.webp" srcset="assets/img/renders/xo-archviz-1-558.webp 558w" sizes="(max-width: 719px) calc(100vw - 32px), 33vw" alt="The living room from above, sofa and jukebox" width="558" height="992" loading="lazy" decoding="async"></figure><figure class="project-render is-third"><img src="assets/img/renders/xo-archviz-2-558.webp" srcset="assets/img/renders/xo-archviz-2-558.webp 558w" sizes="(max-width: 719px) calc(100vw - 32px), 33vw" alt="Vases on a side table, the jukebox behind" width="558" height="992" loading="lazy" decoding="async"></figure><figure class="project-render is-third"><img src="assets/img/renders/xo-archviz-3-558.webp" srcset="assets/img/renders/xo-archviz-3-558.webp 558w" sizes="(max-width: 719px) calc(100vw - 32px), 33vw" alt="A chrome jack floating over the table" width="558" height="992" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Frames from the film: a vertical triptych, three shots stacked and played together.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">5</span><span class="mono">stories</span></li><li><span class="project-num">23</span><span class="mono">interior spaces</span></li><li><span class="project-num">6</span><span class="mono">exterior angles</span></li><li><span class="project-num">42</span><span class="mono">deliverables, 3 client projects</span></li></ul>
+    
+    <div class="project-actions"><button class="btn" type="button" data-play="xo-archviz"><span aria-hidden="true">▶</span> Watch the film</button><a class="btn btn-ghost project-next" href="#s-kara">Next: Kara Solar · Wiñajai <span aria-hidden="true">→</span></a></div>
   </section>
 
   <!-- 04. Kara Solar · Wiñajai: the solar boat in its lagoon, then, further down, the day goes dark
@@ -299,34 +348,7 @@
        The film plays on the backdrop behind both. -->
   <section class="stage stage-long stage-bright" id="s-kara" data-stage data-collapsible data-scene="kara" aria-label="Kara Solar: the solar boat, then the village of Sharamentsa from drone LiDAR, real-time 3D">
     <script type="application/json">
-      {
-        "model": "assets/models/boat.glb",
-        "exposure": 0.8,
-        "sun": [0.55, 0.8, -0.25],
-        "draft": 0.24,
-        "lens": [30, 38, 52],
-        "sway": 0.6,
-        "camera": { "pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4] },
-        "turn": 7,
-        "cloud": {
-          "model": "assets/models/sharamentsa.bin",
-          "at": [0.22, 0.46],
-          "background": "#0a0a0a",
-          "relief": 3,
-          "yaw": -28,
-          "pointSize": 1.6,
-          "fade": [130, 190],
-          "lens": [30, 38, 50],
-          "sway": 1.2,
-          "camera": { "pos": [0, 52, 76], "look": [0, 6, -11] },
-          "depth": 30
-        },
-        "preview": {
-          "film": "kara-solar", "label": "Watch the film", "duration": "2:05",
-          "vimeo": "1252570304", "aspect": 1.7778, "feather": 0.06, "depth": 30,
-          "rect": [0, 0.06, 1, 0.48], "rectNarrow": [0, 0.08, 1, 0.42]
-        }
-      }
+      {"model": "assets/models/boat.glb", "exposure": 0.8, "sun": [0.55, 0.8, -0.25], "draft": 0.24, "lens": [30, 38, 52], "sway": 0.6, "camera": {"pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4]}, "turn": 7, "cloud": {"model": "assets/models/sharamentsa.bin", "at": [0.22, 0.46], "background": "#0a0a0a", "relief": 3, "yaw": -28, "pointSize": 1.6, "fade": [130, 190], "lens": [30, 38, 50], "sway": 1.2, "camera": {"pos": [0, 52, 76], "look": [0, 6, -11]}, "depth": 30}, "box": {"camera": {"pos": [7.4, 1.65, 9.1], "look": [-0.3, 0.95, 0.0]}, "cloud": {"camera": {"pos": [0, 40, 58], "look": [0, -3, -6]}}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Kara Solar">
       <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 70%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/kara-wide-960.webp 960w, assets/img/strips/kara-wide-1440.webp 1440w, assets/img/strips/kara-wide-1920.webp 1920w, assets/img/strips/kara-wide-2560.webp 2560w, assets/img/strips/kara-wide-3200.webp 3200w, assets/img/strips/kara-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/kara-1280.webp" srcset="assets/img/strips/kara-640.webp 640w, assets/img/strips/kara-960.webp 960w, assets/img/strips/kara-1280.webp 1280w, assets/img/strips/kara-1920.webp 1920w, assets/img/strips/kara-2560.webp 2560w, assets/img/strips/kara-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -337,12 +359,21 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="stage-pin">
-      <div class="stage-media">
+      <div class="stage-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film" data-film="kara-solar" data-vimeo="1252570304" style="--film-a: 1.7778">
+        <span class="film-poster" aria-hidden="true"><img src="assets/img/renders/kara-solar-2-1402.webp" srcset="assets/img/renders/kara-solar-2-960.webp 960w, assets/img/renders/kara-solar-2-1402.webp 1402w" sizes="(max-width: 719px) 100vw, 60vw" alt="" width="1402" height="789" loading="lazy" decoding="async"></span>
+        <button class="film-hit" type="button" data-details="kara-solar"><span class="visually-hidden">Kara Solar · Wiñajai: open the project page</span></button>
+        <figcaption class="film-bar mono">
+          <button class="chip chip-button film-watch" type="button" data-play="kara-solar"><span class="film-watch-icon" aria-hidden="true">▶</span><span>Watch<span class="lbl-long">&nbsp;the film</span></span><span class="film-time">2:05</span></button>
+          <span class="film-more" aria-hidden="true">Project page <span>↓</span></span>
+        </figcaption>
+      </figure>
+      <div class="stage-model">
         <canvas class="stage-canvas" aria-hidden="true"></canvas>
         <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/kara-1280.webp" srcset="assets/img/strips/kara-640.webp 640w, assets/img/strips/kara-960.webp 960w, assets/img/strips/kara-1280.webp 1280w, assets/img/strips/kara-1920.webp 1920w, assets/img/strips/kara-2560.webp 2560w, assets/img/strips/kara-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
+        <p class="stage-model-tag mono" aria-hidden="true"><span>Real-time 3D</span></p>
+        <p class="stage-status mono" data-stage-status>Loading model</p>
       </div>
-      <p class="stage-status mono" data-stage-status>Loading model</p>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
           <p class="mono"><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">2021–22 · NGO · remote · 2:05</span></p>
@@ -375,9 +406,29 @@
         <span class="stage-index">04 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <a class="chip chip-button site-chip" href="https://karasolar.com/" target="_blank" rel="noopener"><span class="site-chip-verb">Visit&nbsp;</span>Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-        <button class="chip chip-button film-chip" type="button" data-play="kara-solar">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button details-chip" type="button" data-details="kara-solar"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
       </div>
     </div>
+  </section>
+  <!-- 04. Kara Solar · Wiñajai: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-kara-solar" data-project="kara-solar" data-for="s-kara" aria-label="Kara Solar · Wiñajai, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">04 Kara Solar · Wiñajai</span> <span class="tag tag-dim">Post-production &amp; CG</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">One word that means both “welcome” and “I am arriving.”</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>2021–22</li><li>Kara Solar (NGO)</li><li>Remote</li><li>Post-production &amp; CG</li><li>Unreal Engine</li><li>2:05</li></ul>
+    <div class="project-body">
+      <p class="project-brief">Kara Solar started with the Achuar of Ecuador, who run their own fleet of solar river boats. Now it’s taking that model to Indigenous partners on three continents. Wiñajai is one of a series of regionalized shorts that introduce new communities to the program in the Achuar’s own voice. I took the live footage through the whole post-production process and created every CG shot.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 Map</span><p>Rebuilt the Achuar village of Sharamentsa from drone LiDAR maps for the opening top-down flyover.</p></li><li><span class="mono">02 Globe</span><p>One continuous camera move rises from the village, up through the clouds and into orbit, then traces light paths to each new territory: Wampis (Peru), Ayari (Brazil), Tapanahony (Suriname) and Malaita (Solomon Islands).</p></li><li><span class="mono">03 Boat</span><p>Turned the solar boat’s CAD models into a render-ready asset and sailed it through a CG mangrove lagoon in Malaita.</p></li><li><span class="mono">04 Integrate</span><p>Cut about 50 seconds of CG into the documentary footage, so the move from real river to planet and back plays as one journey.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-wide"><img src="assets/img/renders/kara-solar-1-1402.webp" srcset="assets/img/renders/kara-solar-1-960.webp 960w, assets/img/renders/kara-solar-1-1402.webp 1402w" sizes="(max-width: 1099px) calc(100vw - 32px), calc(100vw - 300px)" alt="The CG flight down through the clouds over Malaita, Solomon Islands" width="1402" height="789" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/kara-solar-2-1402.webp" srcset="assets/img/renders/kara-solar-2-960.webp 960w, assets/img/renders/kara-solar-2-1402.webp 1402w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="Unloading a solar boat, from the drone" width="1402" height="789" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/kara-solar-3-1402.webp" srcset="assets/img/renders/kara-solar-3-960.webp 960w, assets/img/renders/kara-solar-3-1402.webp 1402w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="At the wheel of a solar boat" width="1402" height="789" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Frames from the film.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">2:05</span><span class="mono">film</span></li><li><span class="project-num">~50 s</span><span class="mono">of CG</span></li><li><span class="project-num">4</span><span class="mono">new territories</span></li></ul>
+    
+    <div class="project-actions"><button class="btn" type="button" data-play="kara-solar"><span aria-hidden="true">▶</span> Watch the film <span class="film-time">2:05</span></button><a class="btn btn-ghost" href="https://karasolar.com/" target="_blank" rel="noopener">Visit Kara Solar <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a><a class="btn btn-ghost project-next" href="#s-auditiva">Next: AUDITIVA <span aria-hidden="true">→</span></a></div>
   </section>
 
   <!-- 05. AUDITIVA: the model is lost, so the renders carry it. Scrolling grows the driftwood in the
@@ -392,12 +443,17 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="aud-pin">
-      <div class="aud-media">
+      <div class="aud-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film aud-film" style="--film-a: 1.7778">
         <canvas class="aud-canvas" aria-hidden="true"></canvas>
         <div class="aud-split" aria-hidden="true"><span class="mono">Final colour</span><span class="mono">Lighting only</span></div>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
-      </div>
-      <figure class="aud-window" aria-hidden="true">
+        <button class="film-hit" type="button" data-details="auditiva"><span class="visually-hidden">AUDITIVA: open the project page</span></button>
+        <figcaption class="film-bar mono">
+          <button class="chip chip-button film-watch" type="button" data-play="auditiva"><span class="film-watch-icon" aria-hidden="true">▶</span><span>Watch<span class="lbl-long">&nbsp;the film</span></span></button>
+          <span class="film-more" aria-hidden="true">Project page <span>↓</span></span>
+        </figcaption>
+      </figure>
+      <figure class="aud-window stage-model" aria-hidden="true">
         <div class="aud-window-bar mono"><span>TouchDesigner</span><span>audio in · 60 fps</span></div>
         <video muted loop playsinline preload="none" poster="assets/video/auditiva-td.jpg" data-src="assets/video/auditiva-td.mp4"></video>
       </figure>
@@ -431,9 +487,29 @@
         <button class="chip chip-button stage-close" type="button" data-stage-close aria-label="Close AUDITIVA">✕</button>
         <span class="stage-index">05 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-aud-progress></span></span>
-        <button class="chip chip-button film-chip" type="button" data-play="auditiva">Watch<span class="lbl-long"> the film</span> <span aria-hidden="true">▶</span></button>
+        <button class="chip chip-button details-chip" type="button" data-details="auditiva"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
       </div>
     </div>
+  </section>
+  <!-- 05. AUDITIVA: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-auditiva" data-project="auditiva" data-for="s-auditiva" aria-label="AUDITIVA, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">05 AUDITIVA</span> <span class="tag tag-dim">Real-time audiovisual</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">A garden that grows to the sound.</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>Real-time audiovisual</li><li>Unreal Engine</li><li>TouchDesigner</li><li>48 kHz</li><li>60 fps</li></ul>
+    <div class="project-body">
+      <p class="project-brief">Driftwood overgrowing with leaves and flowers, rendered out of Unreal Engine as an EXR image sequence. A 100+ node TouchDesigner network plays that sequence live and reacts to 48 kHz audio at 60 fps: the analysis of the sound drives how the frames move, mirror and displace.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 Render</span><p>The growth rendered out of Unreal Engine as an EXR sequence: a lighting pass and the final colour, frame for frame.</p></li><li><span class="mono">02 Play</span><p>A 100+ node TouchDesigner network plays the sequence live.</p></li><li><span class="mono">03 React</span><p>The analysis of 48 kHz audio drives the frames at 60 fps.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-wide"><img src="assets/img/renders/auditiva-1-1600.webp" srcset="assets/img/renders/auditiva-1-960.webp 960w, assets/img/renders/auditiva-1-1600.webp 1600w, assets/img/renders/auditiva-1-2400.webp 2400w, assets/img/renders/auditiva-1-2560.webp 2560w" sizes="(max-width: 1099px) calc(100vw - 32px), calc(100vw - 300px)" alt="The driftwood fully overgrown, the final colour render" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-2-1600.webp" srcset="assets/img/renders/auditiva-2-960.webp 960w, assets/img/renders/auditiva-2-1600.webp 1600w, assets/img/renders/auditiva-2-2400.webp 2400w, assets/img/renders/auditiva-2-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="Leaves and flowers on the bark, close up" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-3-1600.webp" srcset="assets/img/renders/auditiva-3-960.webp 960w, assets/img/renders/auditiva-3-1600.webp 1600w, assets/img/renders/auditiva-3-2400.webp 2400w, assets/img/renders/auditiva-3-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The growth spilling over the end of the branch" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-4-1600.webp" srcset="assets/img/renders/auditiva-4-960.webp 960w, assets/img/renders/auditiva-4-1600.webp 1600w, assets/img/renders/auditiva-4-2400.webp 2400w, assets/img/renders/auditiva-4-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="Flowers in close-up" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-5-1600.webp" srcset="assets/img/renders/auditiva-5-960.webp 960w, assets/img/renders/auditiva-5-1600.webp 1600w, assets/img/renders/auditiva-5-2400.webp 2400w, assets/img/renders/auditiva-5-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The branch end, half overgrown" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-6-1600.webp" srcset="assets/img/renders/auditiva-6-960.webp 960w, assets/img/renders/auditiva-6-1600.webp 1600w, assets/img/renders/auditiva-6-2400.webp 2400w, assets/img/renders/auditiva-6-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The lighting pass on its own" width="2560" height="1440" loading="lazy" decoding="async"></figure><figure class="project-render is-half"><img src="assets/img/renders/auditiva-7-1600.webp" srcset="assets/img/renders/auditiva-7-960.webp 960w, assets/img/renders/auditiva-7-1600.webp 1600w, assets/img/renders/auditiva-7-2400.webp 2400w, assets/img/renders/auditiva-7-2560.webp 2560w" sizes="(max-width: 719px) calc(100vw - 32px), (max-width: 1099px) 50vw, calc(50vw - 150px)" alt="The TouchDesigner network playing the sequence" width="2560" height="1440" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Frames from the Unreal Engine renders (colour and lighting passes) and from the TouchDesigner network.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">100+</span><span class="mono">TouchDesigner nodes</span></li><li><span class="project-num">48 kHz</span><span class="mono">audio in</span></li><li><span class="project-num">60 fps</span><span class="mono">out</span></li></ul>
+    
+    <div class="project-actions"><button class="btn" type="button" data-play="auditiva"><span aria-hidden="true">▶</span> Watch the film</button><a class="btn btn-ghost project-next" href="#s-overpressure">Next: Overpressure <span aria-hidden="true">→</span></a></div>
   </section>
 
   <!-- 06. Overpressure: a smoke study. A burst of pressure throws a ring of smoke; the visitor sets
@@ -452,12 +528,16 @@
       <span class="chip chip-button stage-head-open mono" aria-hidden="true">Open <span>↓</span></span>
     </button>
     <div class="stage-pin">
-      <div class="stage-media">
+      <div class="stage-media" aria-hidden="true"><i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i></div>
+      <figure class="stage-film is-live" style="--film-a: 1.7778">
         <canvas class="stage-canvas" aria-label="Rings of smoke: click or tap to set one off, hold for more pressure, drag sideways to turn the view"></canvas>
         <picture class="stage-poster" aria-hidden="true"><img src="assets/img/strips/overpressure-1280.webp" srcset="assets/img/strips/overpressure-640.webp 640w, assets/img/strips/overpressure-960.webp 960w, assets/img/strips/overpressure-1280.webp 1280w, assets/img/strips/overpressure-1920.webp 1920w, assets/img/strips/overpressure-2560.webp 2560w, assets/img/strips/overpressure-3200.webp 3200w" sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" alt="" width="3200" height="2000" loading="lazy"></picture>
-        <i class="fx-ca" aria-hidden="true"></i><i class="fx-ca fx-ca-r" aria-hidden="true"></i><i class="fx-vig" aria-hidden="true"></i>
-      </div>
-      <p class="stage-status mono" data-stage-status>Loading the simulation</p>
+        <p class="stage-status mono" data-stage-status>Loading the simulation</p>
+        <figcaption class="film-bar mono">
+          <span class="film-live" aria-hidden="true">Live · <span class="on-mouse">click</span><span class="on-touch">tap</span> to fire</span>
+          <button class="chip chip-button details-chip" type="button" data-details="overpressure"><span>Project<span class="lbl-long">&nbsp;page</span></span> <span aria-hidden="true">↓</span></button>
+        </figcaption>
+      </figure>
       <div class="stage-copy">
         <div class="chapter is-active" data-chapter>
           <p class="mono"><span class="tag">06 Overpressure</span> <span class="tag tag-dim">Smoke study · real time</span></p>
@@ -478,10 +558,30 @@
         <span class="stage-index">06 / 07</span>
         <span class="stage-track" aria-hidden="true"><span class="stage-progress" data-stage-progress></span></span>
         <button class="chip chip-button" type="button" data-op-fire><span class="lbl-long">Set one off</span><span class="lbl-short">Fire</span></button>
-        <button class="chip chip-button" type="button" data-op-slow aria-pressed="false">Slow<span class="lbl-long"> motion</span></button>
+        <button class="chip chip-button" type="button" data-op-slow aria-pressed="false">Slow<span class="lbl-long">&nbsp;motion</span></button>
         <button class="chip chip-button" type="button" data-op-clear>Clear</button>
       </div>
     </div>
+  </section>
+  <!-- 06. Overpressure: the project page, opened from its film (site.js). -->
+  <section class="project" id="p-overpressure" data-project="overpressure" data-for="s-overpressure" aria-label="Overpressure, project page" hidden>
+    <div class="project-top mono">
+      <p><span class="tag">06 Overpressure</span> <span class="tag tag-dim">Smoke study · real time</span></p>
+      <button class="chip chip-button project-close" type="button" data-details-close>Back to the film <span aria-hidden="true">↑</span></button>
+    </div>
+    <h2 class="project-hook">A ring of smoke you set off yourself.</h2>
+    <ul class="project-facts mono" aria-label="Facts"><li>Smoke study</li><li>Real time</li><li>WebGL</li><li>94,000 particles</li><li>3.5 MB</li></ul>
+    <div class="project-body">
+      <p class="project-brief">A burst of pressure throws a ring of smoke that tears itself apart in about eight seconds. Here it runs in the browser from the simulation’s own particles: click or tap to fire a ring, hold for more pressure.</p>
+      <ol class="project-process" aria-label="Process"><li><span class="mono">01 Simulate</span><p>The burst and the ring, simulated as particles.</p></li><li><span class="mono">02 Pack</span><p>The particle cache cut to 94,000 particles and a key every second frame, packed for the web at 3.5 MB.</p></li><li><span class="mono">03 Play</span><p>Played back on the GPU as streaks of light. Every ring you fire is a new copy, its pressure wave pushing the others.</p></li></ol>
+    </div>
+    <div class="project-renders">
+      <figure class="project-render is-wide"><img src="assets/img/renders/overpressure-1-1600.webp" srcset="assets/img/renders/overpressure-1-960.webp 960w, assets/img/renders/overpressure-1-1600.webp 1600w, assets/img/renders/overpressure-1-2400.webp 2400w, assets/img/renders/overpressure-1-3200.webp 3200w" sizes="(max-width: 1099px) calc(100vw - 32px), calc(100vw - 300px)" alt="A ring of smoke tearing itself apart, rendered live in the browser" width="3200" height="2000" loading="lazy" decoding="async"></figure>
+    </div>
+    <p class="project-caption mono">Rendered live, in the browser.</p>
+    <ul class="project-numbers" aria-label="In numbers"><li><span class="project-num">94,000</span><span class="mono">particles</span></li><li><span class="project-num">3.5 MB</span><span class="mono">cache</span></li><li><span class="project-num">GPU</span><span class="mono">playback</span></li></ul>
+    
+    <div class="project-actions"><a class="btn btn-ghost project-next" href="#s-wingman">Next: WINGMAN <span aria-hidden="true">→</span></a></div>
   </section>
 
 
@@ -675,8 +775,8 @@
 </dialog>
 
 <script src="assets/js/ascii.js?v=fad3a8f4" defer></script>
-<script src="assets/js/auditiva.js?v=f3f87c4a" defer></script>
-<script src="assets/js/site.js?v=c4f99be9" defer></script>
-<script type="module" src="assets/js/stage.min.js?v=7ef02aef"></script>
+<script src="assets/js/auditiva.js?v=1357ae31" defer></script>
+<script src="assets/js/site.js?v=1cbfd863" defer></script>
+<script type="module" src="assets/js/stage.min.js?v=1d076a8f"></script>
 </body>
 </html>

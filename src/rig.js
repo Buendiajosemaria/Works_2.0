@@ -1,11 +1,12 @@
 // Shared runner for the scroll-driven 3D stages: renderer, one fixed framing per stage, chapters,
-// progress, visibility, and the film that plays on a backdrop behind each model.
+// progress and visibility. Since round 12 the model plays in a small window at the lower right of
+// its project (.stage-model; the film is a page element, site.js): `box` in the stage's JSON holds
+// the framing for that window.
 // The camera holds still: scrolling turns the model gently (`turn`, degrees in total across the
 // whole section) and the pointer adds a small sway. No camera moves, no close-ups: the web
 // versions of the models do not hold up to them.
 // Each scene module (scenes/*.js) builds its own world and renders it; this file drives it.
 import { WebGLRenderer, PerspectiveCamera, Vector3, SRGBColorSpace, Timer, MathUtils } from 'three';
-import { FilmPreview } from './preview.js';
 
 export function runStage(root, sceneFactory) {
   const canvas = root.querySelector('canvas');
@@ -13,6 +14,12 @@ export function runStage(root, sceneFactory) {
   const chapters = [...root.querySelectorAll('[data-chapter]')];
   const progressBar = root.querySelector('[data-stage-progress]');
   const config = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+  // In a window (the model's, or the centre slot for a live piece) the canvas is its own size, and
+  // the window's framing replaces the full-screen one.
+  const boxed = !!canvas.closest('.stage-model, .stage-film');
+  if (boxed && config.box) for (const [k, v] of Object.entries(config.box)) {
+    config[k] = v && typeof v === 'object' && !Array.isArray(v) && config[k] ? { ...config[k], ...v } : v;
+  }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 719px)').matches;
   const testMode = /[?&]smoke=hi\b/.test(location.search);     // test mode: no easing, top quality
@@ -45,10 +52,7 @@ export function runStage(root, sceneFactory) {
   const basePos = new Vector3(...config.camera.pos), baseLook = new Vector3(...config.camera.look);
   const turn = MathUtils.degToRad(config.turn ?? 7);
 
-  // The film: a backdrop behind the model (a video, or a player seen through the canvas).
-  const preview = config.preview ? new FilmPreview(ctx, world, config.preview) : null;
-  if (preview) { world.previewMesh = preview.mesh; world.preview = preview; }
-  if (testMode) (window.__stages = window.__stages || {})[root.id] = { world, camera, ctx, preview };
+  if (testMode) (window.__stages = window.__stages || {})[root.id] = { world, camera, ctx };
 
   // A project can start (load, compile) while it is still a strip, so it's ready the moment it
   // opens (site.js): until then it draws nothing and its film stays paused.
@@ -95,7 +99,7 @@ export function runStage(root, sceneFactory) {
     renderer.setSize(w, h, false);
     // The canvas is taller than the screen by the crawl (site.js). The framing is designed for the
     // screen-sized top of it; the extra strip below shows more of the floor as the stage crawls up.
-    const frameH = Math.max(1, h - (+root.dataset.crawl || 0));
+    const frameH = boxed ? h : Math.max(1, h - (+root.dataset.crawl || 0));
     camera.aspect = w / frameH;
     if (frameH < h) camera.setViewOffset(w, frameH, 0, 0, w, h); else camera.clearViewOffset();
     // Narrow screens: wider lens, camera further back, subject centred, so it stays in frame.
@@ -107,7 +111,6 @@ export function runStage(root, sceneFactory) {
     camera.updateProjectionMatrix();
     framing(pos, look);
     world.resize(w, h);
-    if (preview) preview.resize(w, h, pos, look);
     converge = 16;
     requestRender();
   };
@@ -119,7 +122,6 @@ export function runStage(root, sceneFactory) {
   let visible = false, raf = 0;
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (preview) preview.setActive(visible && shown());
     if (visible) requestRender();
   });
   io.observe(root);
@@ -129,8 +131,7 @@ export function runStage(root, sceneFactory) {
     if (!raf && visible && shown() && !document.hidden && !disposed) raf = requestAnimationFrame(frame);
   }
   // Opened or folded back (site.js): lay out again for the new size, then draw or stop.
-  on(root, 'stage:shown', () => { if (preview) preview.setActive(visible); readScroll(); resize(); converge = 16; requestRender(); });
-  on(root, 'stage:hidden', () => { if (preview) preview.setActive(false); });
+  on(root, 'stage:shown', () => { readScroll(); resize(); converge = 16; requestRender(); });
 
   const pos = new Vector3(), look = new Vector3();
   // The framing for this screen shape (narrow screens pull back and centre the subject).
@@ -158,7 +159,6 @@ export function runStage(root, sceneFactory) {
     camera.updateMatrixWorld();
     world.turn = reduceMotion ? 0 : (progress - 0.5) * turn;
 
-    if (preview) preview.update(camera, dt);
     world.render(camera, clock, dt, progress);
 
     const i = Math.min(chapters.length - 1, Math.floor(progress * chapters.length + 0.0001));
@@ -172,7 +172,7 @@ export function runStage(root, sceneFactory) {
     const settling = Math.abs(target - progress) > 0.0005 || Math.abs(pointerX - px) + Math.abs(pointerY - py) > 0.002;
     if (settling || !ready) converge = 16;
     if (ready && !reduceMotion && world.animated) requestRender();   // smoke and water keep moving
-    else if (converge-- > 0 || (preview && preview.playing)) requestRender();
+    else if (converge-- > 0) requestRender();
   }
 
   readScroll();
@@ -186,7 +186,6 @@ export function runStage(root, sceneFactory) {
       cancelAnimationFrame(raf); raf = 0;
       cleanups.forEach(f => f());
       world.dispose?.();
-      preview?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       root.classList.remove('is-ready', 'is-last');

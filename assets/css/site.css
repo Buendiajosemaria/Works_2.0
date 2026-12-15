@@ -234,7 +234,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage-status { position: absolute; left: 50%; top: 50svh; transform: translate(-50%, -50%); color: var(--dim); }
 .stage.is-ready .stage-status { display: none; }
 
-.stage-pin::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(55svh + var(--crawl, 0px)); pointer-events: none; background: linear-gradient(to top, rgb(10 10 10 / 0.78) var(--crawl, 0px), rgb(10 10 10 / 0)); }
 .stage-copy { position: absolute; z-index: 3; left: var(--lead); right: var(--gut); bottom: calc(clamp(56px, 9vh, 96px) + var(--crawl, 0px)); pointer-events: none; }
 .chapter {
   position: absolute; left: 0; bottom: 0; max-width: 46ch;
@@ -252,47 +251,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage-index { color: var(--fg); white-space: nowrap; }
 .stage-canvas { z-index: 1; }
 
-/* Film preview in the negative space (src/preview.js): a click target clipped to the preview's
-   outline, and a chip riding its lower-left corner. A Vimeo preview sits behind the canvas. */
-.preview-frame { position: absolute; left: 0; top: 0; z-index: 0; width: 1280px; height: 720px; overflow: hidden; transform-origin: 0 0; pointer-events: none; background: #000; }
-.preview-frame iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; border: 0; }
-.preview-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.preview-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; clip-path: polygon(0 0); pointer-events: none; }
-.preview-layer.is-on .preview-hit { pointer-events: auto; }
-.preview-cta {
-  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px 0 6px;
-  border: 0; background: rgb(0 0 0 / 0.72); color: var(--fg); cursor: pointer; white-space: nowrap;
-  font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
-  opacity: 0; visibility: hidden; transition: opacity 360ms var(--ease), visibility 0s 360ms, background-color 160ms ease, color 160ms ease;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
-.preview-layer.is-on .preview-cta { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 360ms var(--ease), visibility 0s, background-color 160ms ease, color 160ms ease; }
-.preview-cta-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: #000; font-size: 0.625rem; padding-left: 2px; transition: transform 240ms var(--ease); }
-.preview-cta-time { color: var(--dim); }
-.preview-layer.is-compact .preview-cta { padding: 0 6px; }
-.preview-layer.is-compact .preview-cta-label, .preview-layer.is-compact .preview-cta-time { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .preview-cta:hover { background: var(--fg); color: #000; }
-  .preview-cta:hover .preview-cta-icon { background: #000; color: var(--fg); transform: scale(1.08); }
-  .preview-cta:hover .preview-cta-time { color: #444; }
-  .preview-layer:has(.preview-hit:hover) .preview-cta { background: var(--fg); color: #000; }
-  .preview-layer:has(.preview-hit:hover) .preview-cta-icon { background: #000; color: var(--fg); transform: scale(1.08); }
-}
-
-/* Kara Solar's stage opens in daylight (scenes/kara.js keeps .stage-bright on until the village
-   takes over): lighter scrim, and its captions keep a shadow for the bright sky. */
-.stage-bright .stage-pin::after { background: linear-gradient(to top, rgb(4 26 34 / 0.55) var(--crawl, 0px), rgb(4 26 34 / 0)); }
-.stage-bright .chapter-line { text-shadow: 0 1px 18px rgb(0 20 30 / 0.45); }
-.stage-bright .stage-foot { color: rgb(255 255 255 / 0.8); }
-.stage-bright .stage-track { background: rgb(255 255 255 / 0.3); }
 .btn-link { gap: 10px; margin-top: 22px; pointer-events: auto; }
 .stage-track { flex: 1; height: 1px; background: var(--line); overflow: hidden; }
 .stage-progress { display: block; height: 100%; background: var(--fg); transform-origin: 0 50%; transform: scaleX(0); }
-/* Always reachable: the film button lives in the foot for the whole stage, and fills in on the last shot. */
-.film-chip { gap: 8px; min-height: 36px; pointer-events: auto; transition: color 160ms ease, background-color 240ms ease; }
-.film-chip span { font-size: 0.625rem; }
-.stage.is-last .film-chip { background: var(--fg); color: #000; }
-/* The project's own site, beside the film button for the whole stage. */
+/* The project's own site, in the foot for the whole stage. */
 .site-chip { min-height: 36px; pointer-events: auto; }
 .site-chip span[aria-hidden] { margin-left: 8px; font-size: 0.625rem; }
 /* Once the village is up, a quiet note that it answers the pointer. */
@@ -328,6 +290,164 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage.is-fallback .chapter { position: relative; opacity: 1; transform: none; visibility: visible; }
 .stage.is-fallback .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px var(--lead); }
 .stage.is-fallback .stage-track, .stage.is-fallback .scroll-hint { display: none; }
+
+/* ---------------------------------------------------------------- Project layout (round 12)
+   The film is the centre of each project; the real-time model sits in a small window at the lower
+   right, its top on the same line as the captions (--band). Pointing at the film (a still mouse
+   for a moment) grows it to fill the project; scrolling puts it back (site.js). Clicking it opens
+   the project page below. Sizes come from the pin's width (container units) and the screen's height. */
+.stage-pin, .aud-pin {
+  container-type: inline-size;
+  --band0: 60svh;
+  --band: calc(var(--band0) + var(--settle, 0px));
+  --film-top: calc(9svh + var(--settle, 0px));
+  --foot-h: calc(var(--gut) + 60px);
+  --cw: calc(100cqw - var(--lead) - var(--gut));
+  --fh-max: calc(var(--band0) - 9svh - 3.5svh);
+  --fw: min(var(--cw), calc(var(--fh-max) * 2));            /* up to 2:1; the film covers it */
+  --fh: min(var(--fh-max), calc(var(--fw) * 9 / 16));
+  --fl: calc(var(--lead) + (var(--cw) - var(--fw)) / 2);
+  --mh: calc(100svh - var(--band0) - var(--foot-h) - var(--drift, 0px));
+  --mw: min(calc(var(--cw) * 0.5 - 12px), calc((100svh - var(--band0) - var(--foot-h)) * 1.9));
+}
+.stage-pin > .stage-foot, .aud-pin > .stage-foot { bottom: calc(var(--gut) + var(--crawl, 0px) - var(--settle, 0px) + var(--drift, 0px)); }
+.stage-media { z-index: 0; }
+.stage-film {
+  position: absolute; z-index: 2; top: var(--film-top); left: var(--fl); width: var(--fw); height: var(--fh); margin: 0;
+  container-type: size; overflow: hidden; background: #050505; box-shadow: 0 0 0 1px var(--line);
+  transition: top 650ms var(--ease), left 650ms var(--ease), width 650ms var(--ease), height 650ms var(--ease);
+}
+.stage-film.is-big { top: calc(6.5svh + var(--settle, 0px)); left: var(--lead); width: var(--cw); height: calc(100svh - 6.5svh - var(--foot-h)); }
+.film-poster { position: absolute; inset: 0; }
+.film-poster img { width: 100%; height: 100%; object-fit: cover; }
+/* The player covers the film's box whatever its shape (a vertical film shows one of its panels). */
+.film-player {
+  position: absolute; left: 50%; top: 50%; width: max(100cqw, calc(100cqh * var(--film-a))); height: auto; aspect-ratio: var(--film-a);
+  max-width: none; border: 0; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity 900ms ease; object-fit: cover;
+}
+.stage-film[data-panel] .film-player { width: max(100cqw, calc(100cqh * var(--panel-a))); transform: translate(-50%, calc(var(--panel-c) * -100%)); }
+.stage-film.is-playing .film-player { opacity: 1; }
+.film-hit { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.film-hit:focus-visible { outline-offset: -4px; }
+.film-bar { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.film-bar > * { pointer-events: auto; }
+.film-watch { gap: 10px; min-height: 36px; padding: 0 12px 0 4px; }
+.film-watch-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: #000; font-size: 0.625rem; padding-left: 2px; }
+.film-time { margin-left: 10px; color: var(--dim); }
+.film-more { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; background: rgb(0 0 0 / 0.72); color: var(--fg); pointer-events: none;
+  opacity: 0; transform: translate3d(0, 4px, 0); transition: opacity 240ms ease, transform 320ms var(--ease); }
+.film-live { display: inline-block; line-height: 32px; min-height: 32px; padding: 0 10px; background: rgb(0 0 0 / 0.72); color: var(--dim); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .film-watch:hover .film-watch-icon { background: #000; color: var(--fg); }
+  .film-watch:hover .film-time { color: #444; }
+  .stage-film:hover .film-more, .film-hit:focus-visible ~ .film-bar .film-more { opacity: 1; transform: none; }
+}
+/* The live piece (Overpressure) plays in the film's place. */
+.stage-film.is-live .stage-canvas, .stage-film.is-live .stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-film.is-live .stage-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+.stage-model {
+  position: absolute; z-index: 2; top: var(--band); right: var(--gut); width: var(--mw); height: var(--mh); margin: 0;
+  overflow: hidden; background: #060606; box-shadow: 0 0 0 1px var(--line);
+  transition: opacity 400ms var(--ease);
+}
+.stage-model .stage-canvas, .stage-model .stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-model-tag { position: absolute; z-index: 2; left: 8px; top: 8px; margin: 0; padding: 4px 7px; background: rgb(0 0 0 / 0.72); color: var(--dim); pointer-events: none; }
+.stage-model .stage-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+/* Captions start on the band, left of the model window; the chapters stack from their top. */
+.stage-copy, .aud-copy { top: var(--band); bottom: auto; left: var(--lead); right: calc(var(--gut) + var(--mw) + clamp(24px, 3vw, 48px)); transition: opacity 400ms var(--ease); }
+.stage-copy .chapter, .aud-copy .chapter { top: 0; bottom: auto; max-width: 40ch; }
+[data-scene="pressure"] .stage-copy { right: var(--gut); }
+.stage-copy .chapter-line, .aud-copy .chapter-line { font-size: clamp(1.25rem, 0.9rem + 1.05vw, 2rem); }
+.stage-hint { top: calc(var(--band) - 30px); bottom: auto; }
+.film-chip { display: none; }
+.details-chip { gap: 8px; min-height: 36px; }
+.details-chip span[aria-hidden] { font-size: 0.75rem; }
+/* The film grown: the captions and the model step back until it shrinks again. */
+.is-film-big .stage-model, .is-film-big .stage-copy, .is-film-big .aud-copy, .is-film-big .stage-hint, .is-film-big .disc { opacity: 0; pointer-events: none; }
+
+/* AUDITIVA in the same frame: the wipe between its passes is its film, the TouchDesigner window
+   its model, the round button on the film's corner. */
+.aud-film .aud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auditiva .aud-pin > .stage-foot { left: var(--lead); right: var(--gut); }
+.aud-pin > .aud-copy { top: var(--band); bottom: auto; left: var(--lead); right: calc(var(--gut) + var(--mw) + clamp(24px, 3vw, 48px)); }
+.aud-window.stage-model { --in: 1; display: flex; flex-direction: column; top: var(--band); right: var(--gut); width: var(--mw); height: var(--mh); opacity: 1; transform: none; box-shadow: 0 0 0 1px var(--line); }
+.aud-window.stage-model video { flex: 1; min-height: 0; width: 100%; height: auto; aspect-ratio: auto; }
+.auditiva .disc { --d: clamp(104px, 8vw, 148px); left: calc(var(--fl) + var(--fw) - var(--d) - 14px); right: auto; top: calc(var(--film-top) + 14px); bottom: auto; width: var(--d); transform-origin: 50% 50%; transition: opacity 400ms var(--ease), filter 200ms ease; }
+.auditiva .disc { transform: scale(calc(0.86 + var(--end) * 0.14)); }
+.aud-title { font-size: clamp(2.5rem, 1rem + 4vw, 5.5rem); }
+.aud-film .film-bar { left: 10px; right: auto; }
+
+@media (max-width: 719px) {
+  .stage-pin, .aud-pin {
+    --film-top: calc(64px + var(--settle, 0px));
+    --fw: var(--cw);
+    --fh: min(44svh, var(--cw));                            /* nearly square on phones: the film leads */
+    --band0: calc(64px + var(--fh) + 20px);
+    --mw: calc(var(--cw) * 0.44);
+    --mh: min(calc(100svh - var(--band0) - var(--foot-h) - var(--drift, 0px)), calc(var(--mw) * 1.35));
+  }
+  .stage-copy, .aud-copy { right: calc(var(--gut) + var(--mw) + 14px); }
+  .stage-copy .chapter-line, .aud-copy .chapter-line { font-size: 1.0625rem; line-height: 1.2; margin-top: 10px; }
+  .stage-copy .mono .tag-dim, .aud-copy .mono .tag-dim { display: none; }
+  .film-watch .lbl-long, .film-time { display: none; }
+  .auditiva .disc { display: none; }
+  .aud-window-bar span:last-child { display: none; }
+  .aud-window.stage-model { left: auto; right: var(--gut); width: var(--mw); top: var(--band); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-film, .stage-model, .aud-window.stage-model { position: relative; inset: auto; left: auto; top: auto; width: auto; margin: 24px var(--gut) 0 var(--lead); }
+  .stage-film { aspect-ratio: 16 / 9; height: auto; }
+  .stage-model { aspect-ratio: 16 / 10; height: auto; }
+  .stage-copy, .aud-copy, .aud-pin > .aud-copy { position: relative; top: auto; bottom: auto; left: auto; right: auto; }
+  .stage-copy .chapter, .aud-copy .chapter { top: auto; }
+  .stage-pin > .stage-foot, .aud-pin > .stage-foot, .auditiva .aud-pin > .stage-foot { bottom: auto; left: auto; right: auto; }
+  .auditiva .disc { display: none; }
+}
+
+/* ---------------------------------------------------------------- Project page (below each film)
+   Opened by clicking the film (site.js); built from the template in DESIGN.md: hook, facts,
+   brief, process, renders, numbers, the film and the next project. */
+.project { position: relative; padding: clamp(80px, 12vh, 140px) var(--gut) clamp(80px, 12vh, 140px) var(--lead); border-top: 1px solid var(--line); background: var(--bg); }
+.project[hidden] { display: none; }
+.project.is-entering { animation: enter 600ms var(--ease) both; }
+.project-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(32px, 5vh, 56px); }
+.project-top p { margin: 0; }
+.project-close { gap: 8px; }
+.project-hook:focus { outline: none; }   /* focused by script on opening, for screen readers */
+.project-hook { max-width: 20ch; font-size: clamp(2.25rem, 1rem + 3.4vw, 5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
+.project-facts { display: flex; flex-wrap: wrap; gap: 2px; margin: 28px 0 0; padding: 0; list-style: none; }
+.project-facts li { padding: 7px 9px; background: #000; color: var(--dim); }
+.project-facts li:first-child { background: var(--fg); color: #000; }
+.project-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 96px); margin-top: clamp(48px, 7vh, 80px); }
+.project-brief { margin: 0; max-width: 44ch; font-size: clamp(1.125rem, 0.98rem + 0.55vw, 1.5rem); line-height: 1.45; color: #d9d9d9; }
+.project-process { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.project-process li { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.project-process .mono { color: var(--fg); }
+.project-process p { margin: 0; max-width: 52ch; color: #b9b9b9; line-height: 1.5; }
+.project-renders { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: clamp(56px, 8vh, 96px); }
+.project-render { grid-column: span 3; margin: 0; background: #050505; }
+.project-render.is-wide { grid-column: 1 / -1; }
+.project-render.is-third { grid-column: span 2; }
+.project-render img { display: block; width: 100%; height: auto; }
+.project-caption { margin-top: 12px; color: var(--dim); text-transform: none; letter-spacing: 0.02em; }
+.project-numbers { display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 5vw, 88px); margin: clamp(56px, 8vh, 96px) 0 0; padding: 28px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.project-numbers li { display: grid; gap: 8px; }
+.project-num { font-size: clamp(2rem, 1rem + 2.4vw, 3.75rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.project-numbers .mono { color: var(--dim); }
+.project-credit { margin-top: 24px; color: var(--dim); text-transform: none; letter-spacing: 0.02em; }
+.project-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(40px, 6vh, 64px); }
+.project-actions .btn span[aria-hidden] { margin-right: 10px; font-size: 0.625rem; }
+.project-actions .film-time { margin-left: 10px; color: #555; }
+.btn-ghost { background: #000; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-ghost span[aria-hidden] { margin: 0 0 0 10px !important; }
+@media (hover: hover) and (pointer: fine) { .btn-ghost:hover { background: var(--fg); color: #000; } }
+@media (max-width: 719px) {
+  .project-body { grid-template-columns: 1fr; }
+  .project-render { grid-column: 1 / -1; }
+  .project-render.is-third { grid-column: span 3; }
+  .project-top { flex-wrap: wrap; }
+}
 
 /* ---------------------------------------------------------------- Showreel hero */
 /* The reel runs in a band across the top; the name sits below it on black. The reel has
@@ -606,7 +726,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .aud-window { left: var(--gut); right: var(--gut); width: auto; top: 76px; }
   .disc { width: 112px; bottom: calc(76px + var(--crawl, 0px)); }
   .aud-copy { bottom: calc(64px + var(--crawl, 0px)); right: 132px; }
-  .preview-cta-time { display: none; }
   .site-chip-verb { display: none; }
   .stage-hint { display: none; }
   .theatre-actions [data-theatre-case] { display: none; }
