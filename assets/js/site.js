@@ -231,7 +231,7 @@
       for (const it of items) {
         if (it.sec.classList.contains('is-fallback') || (it.sec.hasAttribute('data-collapsible') && !it.sec.classList.contains('is-open'))) {
           Object.assign(it.pin.style, { height: '', transform: '', animation: '' });
-          it.sec.style.marginBottom = ''; it.sec.style.removeProperty('--crawl'); delete it.sec.dataset.crawl; it.T = 0;
+          it.sec.style.marginBottom = ''; it.sec.style.removeProperty('--crawl'); it.sec.style.removeProperty('--settle'); it.sec.style.removeProperty('--drift'); delete it.sec.dataset.crawl; it.T = 0;
           continue;
         }
         const span = it.sec.offsetHeight - vh;
@@ -242,6 +242,12 @@
         it.pin.style.height = `${vh + it.S}px`;
         it.sec.style.marginBottom = `${-it.S}px`;
         it.sec.style.setProperty('--crawl', `${it.S}px`);
+        // How far the pin has moved up by the middle of its crawl: the project's layout is drawn
+        // that much lower, so it sits where it was designed while you read it.
+        it.sec.style.setProperty('--settle', `${(F(0.5, it.r) * it.T).toFixed(1)}px`);
+        // ...and it keeps creeping up by twice this over the crawl: the foot starts where it was
+        // designed when the crawl begins, and the model window is shortened to match.
+        it.sec.style.setProperty('--drift', `${((F(0.5, it.r) - F(it.r, it.r)) * it.T).toFixed(1)}px`);
         it.sec.dataset.crawl = it.S.toFixed(2);
         if (css) {
           let kf = '';
@@ -289,13 +295,16 @@
      clients, address bar) open the project and go to it; the strips they pass stay shut until the
      scroll settles. */
   const sections = [...document.querySelectorAll('[data-collapsible]')];
+  let openPage = () => false;
   const scrollToTop = (el, smooth) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
   const awake = new Set(), held = new Set(), primed = new Set();
   const isOpen = sec => sec.classList.contains('is-open');
   const wake = sec => { if (!awake.has(sec)) { awake.add(sec); sec.dispatchEvent(new CustomEvent('stage:open')); } };
   const sleep = sec => { if (awake.delete(sec)) sec.dispatchEvent(new CustomEvent('stage:close')); };
+  const pageFor = sec => document.querySelector(`[data-project][data-for="${sec.id}"]`);
   const setOpen = (sec, on) => {
     if (isOpen(sec) === on) return;
+    if (!on) { const pg = pageFor(sec); if (pg && !pg.hidden) pg.hidden = true; }
     sec.classList.toggle('is-open', on);
     if (on && !reduceMotion) { sec.classList.remove('is-entering'); void sec.offsetWidth; sec.classList.add('is-entering'); }
     sec.querySelector('[data-stage-open]').setAttribute('aria-expanded', String(on));
@@ -304,7 +313,9 @@
   };
   // Opening something that reaches above the screen: hold the view still while it grows.
   const expand = (sec, r) => {
-    const next = sec.nextElementSibling, before = next ? next.getBoundingClientRect().top : 0;
+    let next = sec.nextElementSibling;
+    while (next && next.hidden) next = next.nextElementSibling;
+    const before = next ? next.getBoundingClientRect().top : 0;
     setOpen(sec, true);
     if (r.top < 0 && next) { const d = next.getBoundingClientRect().top - before; if (d) scrollBy(0, d); }
   };
@@ -389,6 +400,107 @@
     history.replaceState(null, '', a.getAttribute('href'));
     openProject(sec);
   });
+  /* ---------- Project pages: below each film ----------
+     Clicking a film (or Project page in its foot) opens the project's page right below the
+     project and goes to it; one page is open at a time. Back to the film closes it and returns to
+     the top of the project. A page folds away with its project. #<slug> links open it. */
+  const pages = new Map([...document.querySelectorAll('[data-project]')].map(pg => [pg.dataset.project, pg]));
+  const headerOffset = () => (document.querySelector('.bar')?.offsetHeight || 0) + 8;
+  openPage = (slug, { smooth = true } = {}) => {
+    const page = pages.get(slug);
+    if (!page) return false;
+    const sec = document.getElementById(page.dataset.for);
+    pages.forEach(pg => { if (pg !== page) pg.hidden = true; });
+    if (sec) { held.delete(sec); setOpen(sec, true); }
+    if (page.hidden) {
+      page.hidden = false;
+      if (!reduceMotion) { page.classList.remove('is-entering'); void page.offsetWidth; page.classList.add('is-entering'); }
+    }
+    crawlLayout();
+    jumping = true;
+    scrollTo({ top: page.getBoundingClientRect().top + scrollY - headerOffset(), behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    settle();
+    if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
+    const hook = page.querySelector('.project-hook');
+    hook.tabIndex = -1; hook.focus({ preventScroll: true });
+    return true;
+  };
+  const closePage = page => {
+    const sec = document.getElementById(page.dataset.for);
+    page.hidden = true;
+    crawlLayout();
+    if (sec) { jumping = true; scrollToTop(sec, false); settle(); history.replaceState(null, '', '#' + sec.id); sec.querySelector('.film-hit, .stage-film canvas')?.focus({ preventScroll: true }); }
+  };
+  document.addEventListener('click', e => {
+    const open = e.target.closest('[data-details]');
+    if (open) { e.preventDefault(); openPage(open.dataset.details); return; }
+    const close = e.target.closest('[data-details-close]');
+    if (close) { e.preventDefault(); closePage(close.closest('[data-project]')); }
+  });
+
+  /* ---------- Films: the centre of each project ----------
+     A muted loop: our own video (Aston Martin) or a Vimeo background player. The player is made
+     when the project starts running and removed when it stops (with the 3D, site.js above), and
+     plays only while the project is open and on screen. The film fills the project; clicking it
+     opens the project page below. */
+  const vimeoSay = (frame, method, value) => {
+    try { frame.contentWindow.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), 'https://player.vimeo.com'); } catch (err) { /* not ready */ }
+  };
+  document.querySelectorAll('.stage-film').forEach(fig => {
+    const sec = fig.closest('section');
+    let player = null, onMessage = null, running = !sec.hasAttribute('data-collapsible'), inView = false;
+    const shown = () => !sec.hasAttribute('data-collapsible') || sec.classList.contains('is-open');
+    const want = () => running && inView && shown() && !document.hidden;
+    const sync = () => {
+      if (!player) return;
+      if (player.tagName === 'VIDEO') { if (want()) player.play().catch(() => {}); else player.pause(); }
+      else vimeoSay(player, want() ? 'play' : 'pause');
+    };
+    const mount = () => {
+      if (player || reduceMotion) return;
+      if (fig.dataset.video) {
+        player = document.createElement('video');
+        player.muted = true; player.loop = true; player.playsInline = true; player.preload = 'auto';
+        player.setAttribute('muted', ''); player.setAttribute('playsinline', '');
+        player.src = fig.dataset.video;
+        player.addEventListener('playing', () => fig.classList.add('is-playing'));
+      } else if (fig.dataset.vimeo) {
+        player = document.createElement('iframe');
+        player.src = `https://player.vimeo.com/video/${fig.dataset.vimeo}?background=1&autoplay=1&muted=1&loop=1&dnt=1`;
+        player.allow = 'autoplay'; player.tabIndex = -1; player.title = '';
+        const frame = player;
+        onMessage = e => {
+          if (e.origin !== 'https://player.vimeo.com' || e.source !== frame.contentWindow) return;
+          let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+          if (!d) return;
+          if (d.event === 'ready') { vimeoSay(frame, 'addEventListener', 'play'); sync(); }
+          if (d.event === 'play') fig.classList.add('is-playing');
+        };
+        addEventListener('message', onMessage);
+        player.addEventListener('load', () => { vimeoSay(frame, 'addEventListener', 'play'); sync(); });
+      } else return;
+      player.className = 'film-player';
+      player.setAttribute('aria-hidden', 'true');
+      fig.querySelector('.film-hit').before(player);
+      sync();
+    };
+    const unmount = () => {
+      if (!player) return;
+      if (player.tagName === 'VIDEO') { player.pause(); player.removeAttribute('src'); player.load(); }
+      if (onMessage) removeEventListener('message', onMessage);
+      player.remove(); player = null; onMessage = null;
+      fig.classList.remove('is-playing');
+    };
+    sec.addEventListener('stage:open', () => { running = true; mount(); sync(); });
+    sec.addEventListener('stage:close', () => { running = false; unmount(); });
+    sec.addEventListener('stage:shown', sync);
+    sec.addEventListener('stage:hidden', sync);
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(fig);
+    if (running) mount();
+
+  });
+
   const moved = { '#wingman': '#s-wingman' };     // projects that used to open a case sheet
   const fromProjectHash = () => {
     if (moved[location.hash]) history.replaceState(null, '', moved[location.hash]);
@@ -424,7 +536,9 @@
       document.documentElement.classList.toggle('has-side', shown);
       // The project on screen: the one across the line 40% down the screen.
       const line = innerHeight * 0.4;
-      const on = links.find(l => { const r = l.el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+      // A project's page (below its film) counts as the project.
+      const across = el => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; };
+      const on = links.find(l => across(l.el) || across(document.querySelector(`[data-project][data-for="${l.el.id}"]`)));
       links.forEach(l => l.a.classList.toggle('is-current', l === on));
     };
     const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } };
@@ -527,7 +641,7 @@
     playing = null;
   });
   theatre.querySelector('[data-theatre-close]').addEventListener('click', closeTheatre);
-  theatre.querySelector('[data-theatre-case]').addEventListener('click', () => { const p = playing; closeTheatre(); if (p) openCase(p.slug); });
+  theatre.querySelector('[data-theatre-case]').addEventListener('click', () => { const p = playing; closeTheatre(); if (p && !openPage(p.slug)) openCase(p.slug); });
   theatre.addEventListener('click', e => { if (e.target === theatre) closeTheatre(); });
 
   document.addEventListener('click', e => {
@@ -538,7 +652,15 @@
     else if (row) { e.preventDefault(); openCase(row.dataset.slug); }
     else if (trigger) { e.preventDefault(); openCase(trigger.dataset.open); }
   });
-  const fromHash = () => { const s = location.hash.slice(1); if (bySlug[s]) openCase(s, true); };
+  const fromHash = () => {
+    const s = location.hash.slice(1);
+    if (openPage(s, { smooth: false })) {
+      // Arriving on a project page: line it up again once fonts and images have settled the page.
+      if (document.readyState !== 'complete') addEventListener('load', () => openPage(s, { smooth: false }), { once: true });
+      return;
+    }
+    if (bySlug[s]) openCase(s, true);
+  };
   addEventListener('hashchange', fromHash);
   fromHash();
 

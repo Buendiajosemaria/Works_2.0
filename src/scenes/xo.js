@@ -2,7 +2,7 @@
 // table (the curved one lavender, the other white marble), the small chrome jack floating in front
 // of them, toward the camera. Archviz light: a warm low sun through a window
 // (the spot projects the window's panes), a cool sky fill, a dark micro-concrete floor.
-// The film plays on the backdrop behind (a Vimeo player seen through the canvas, see preview.js).
+// Shown in the small model window beside the film (the film itself is a page element, site.js).
 import {
   Group, Scene, Color, Fog, Vector3, Box3, Mesh, PlaneGeometry, CircleGeometry, SphereGeometry, MeshBasicMaterial,
   MeshStandardMaterial, MeshPhysicalMaterial, SpotLight, HemisphereLight, PMREMGenerator, CanvasTexture,
@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { fadeFloor, ring } from '../diorama.js';
 
 export function xo(ctx) {
   const { renderer, config, small, reduceMotion } = ctx;
@@ -20,8 +21,8 @@ export function xo(ctx) {
 
   const bg = new Color(config.background || '#0b0a09');
   const scene = new Scene();
-  scene.background = bg;
-  scene.fog = new Fog(bg, 4, 10);
+  const disc = config.disc || 1.0;                 // diorama: the radius of its floor, in metres
+  if (!ctx.diorama) { scene.background = bg; scene.fog = new Fog(bg, 4, 10); }
 
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(room(), 0.03).texture;
@@ -48,6 +49,7 @@ export function xo(ctx) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  if (ctx.diorama) { fadeFloor(floor.material, disc * 0.45, disc * 0.96); floor.renderOrder = -1; scene.add(ring(disc)); }
 
   const subject = new Group();                       // the still life, turned gently by the scroll
   scene.add(subject);

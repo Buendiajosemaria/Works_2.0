@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { ring } from '../diorama.js';
 
 // Swell: direction, wavelength (m), amplitude (m). Calm lagoon.
 const WAVES = [
@@ -64,6 +65,15 @@ export function lagoon(ctx) {
   refrRT.depthTexture = new DepthTexture(1, 1);
 
   const water = makeWater(cubeRT.texture, refrRT, sunDir, small);
+  // Diorama: a disc of lagoon round the boat, fading out, a ring at its edge; no sky drawn.
+  const disc = config.disc || 7;
+  if (ctx.diorama) {
+    water.material.transparent = true;
+    water.material.uniforms.uDisc.value.set(disc * 0.62, disc * 0.98);
+    water.material.uniforms.uDeep.value = 2.6;             // deeper, darker water: it sits over a film, not a sky
+    water.material.uniforms.uDim.value = 0.42;
+    scene.add(ring(disc, { y: 0.09, width: 0.006 }));
+  }
   scene.add(water);
   const wu = water.material.uniforms;
 
@@ -137,8 +147,10 @@ export function lagoon(ctx) {
       renderer.render(scene, cam);
       water.visible = true;
       if (api.previewMesh) api.previewMesh.visible = true;
+      if (ctx.diorama) sky.visible = false;
       renderer.setRenderTarget(null);
       renderer.render(scene, cam);
+      sky.visible = true;
     }
   };
   return api;
@@ -156,7 +168,7 @@ function makeWater(skyCube, refrRT, sunDir, small) {
       uTime: { value: 0 }, uSky: { value: skyCube }, uRipples: { value: ripples },
       uRefr: { value: refrRT.texture }, uDepth: { value: refrRT.depthTexture }, uRes: { value: new Vector2(1, 1) },
       uNear: { value: 0.1 }, uFar: { value: 4000 }, uSun: { value: sunDir.clone() }, uBoatInv: { value: new Matrix4() },
-      uHull: { value: null }
+      uHull: { value: null }, uDisc: { value: new Vector2(1e6, 2e6) }, uDeep: { value: 0 }, uDim: { value: 1 }
     },
     vertexShader: /* glsl */`
       ${waveDecl}
@@ -178,6 +190,8 @@ function makeWater(skyCube, refrRT, sunDir, small) {
       #include <packing>
       ${waveDecl}
       uniform float uTime, uNear, uFar;
+      uniform vec2 uDisc;
+      uniform float uDeep, uDim;
       uniform samplerCube uSky;
       uniform sampler2D uRipples, uRefr, uDepth;
       uniform vec2 uRes;
@@ -232,7 +246,7 @@ function makeWater(skyCube, refrRT, sunDir, small) {
         // Refraction down to a sandy bed: shallow around the boat, falling away toward the horizon.
         vec3 T = refract(V, N, 1.0 / 1.333);
         float r = length(vWorld.xz);
-        float bedDepth = 2.1 + smoothstep(12.0, 90.0, r) * 7.0 + 0.25 * sin(vWorld.x * 0.21) * sin(vWorld.z * 0.17);
+        float bedDepth = 2.1 + uDeep + smoothstep(12.0, 90.0, r) * 7.0 + 0.25 * sin(vWorld.x * 0.21) * sin(vWorld.z * 0.17);
         float tBed = (vWorld.y + bedDepth) / max(-T.y, 0.05);
         vec3 bed = vWorld + T * tBed;
         // Light on the sand: caustics, ripple marks, and the boat's shadow cast along the sun.
@@ -268,7 +282,7 @@ function makeWater(skyCube, refrRT, sunDir, small) {
         // Haze into the horizon.
         vec3 horizon = textureCube(uSky, normalize(vec3(V.x, 0.02, V.z))).rgb;
         col = mix(col, horizon, smoothstep(120.0, 600.0, dist));
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col * uDim, 1.0 - smoothstep(uDisc.x, uDisc.y, length(vWorld.xz)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`

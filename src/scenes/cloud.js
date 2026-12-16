@@ -5,9 +5,10 @@
 //  scan    once revealed, a scan line sweeps the village slowly, as on the opening flyover
 //  pointer the cursor (or a finger, while it scrolls) parts the points and lights them; a tap or a
 //          click sends a ripple out through them
-import { Scene, Color, Group, Points, BufferGeometry, BufferAttribute, ShaderMaterial, Vector3, Vector4 } from 'three';
+import { Scene, Color, Group, Points, BufferGeometry, BufferAttribute, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { ring } from '../diorama.js';
 
-export function cloudLayer(cfg, { dpr, small }) {
+export function cloudLayer(cfg, { dpr, small, diorama }) {
   const bg = new Color(cfg.background || '#0a0a0a');
   const bgOut = bg.clone().convertLinearToSRGB();      // the shader writes straight to the screen
   const scene = new Scene();
@@ -22,12 +23,13 @@ export function cloudLayer(cfg, { dpr, small }) {
       uBg: { value: new Vector3(bgOut.r, bgOut.g, bgOut.b) }, uFade: { value: cfg.fade || [40, 80] },
       uReveal: { value: 0 }, uScan: { value: 0 }, uAspect: { value: 1 },
       uMouse: { value: new Vector3(0, 0, 0) },          // pointer in clip space, strength
-      uPulse: { value: new Vector4(0, 0, 0, 0) }        // ripple: clip xy, age (s), strength
+      uPulse: { value: new Vector4(0, 0, 0, 0) },       // ripple: clip xy, age (s), strength
+      uDisc: { value: new Vector2(1e6, 2e6) }           // diorama: the patch's fade, world units
     },
     vertexShader: /* glsl */`
       attribute vec3 aColor;
       uniform float uTime, uSize, uReveal, uScan, uAspect;
-      uniform vec2 uFade;
+      uniform vec2 uFade, uDisc;
       uniform vec3 uMouse;
       uniform vec4 uPulse;
       varying vec3 vColor;
@@ -66,6 +68,10 @@ export function cloudLayer(cfg, { dpr, small }) {
         gl_Position = clip;
         gl_PointSize = clamp(uSize * 34.0 / -mv.z, 1.0, 5.0 * uSize) * (1.0 + f * 0.5 + ring * 0.4);
         vFog = smoothstep(uFade.x, uFade.y, -mv.z);
+        #ifdef DIORAMA
+          // a round patch of the village, fading out toward its ring
+          vFog = max(vFog, smoothstep(uDisc.x, uDisc.y, length((modelMatrix * vec4(position, 1.0)).xz)));
+        #endif
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uBg;
@@ -75,8 +81,15 @@ export function cloudLayer(cfg, { dpr, small }) {
         vec2 q = gl_PointCoord - 0.5;
         if (dot(q, q) > 0.25) discard;
         vec3 c = vColor * (1.12 + vGlow * 0.9) + vec3(0.55, 0.92, 1.0) * vGlow * 0.28;
-        gl_FragColor = vec4(mix(c, uBg, vFog), 1.0);
-      }`
+        #ifdef DIORAMA
+          if (vFog > 0.99) discard;
+          gl_FragColor = vec4(c, 1.0 - vFog);          // fades out into the film instead of the page
+        #else
+          gl_FragColor = vec4(mix(c, uBg, vFog), 1.0);
+        #endif
+      }`,
+    defines: diorama ? { DIORAMA: '' } : {},
+    transparent: !!diorama
   });
 
   const load = async () => {
@@ -96,6 +109,17 @@ export function cloudLayer(cfg, { dpr, small }) {
     pts.scale.set(scale[0], scale[1] * (cfg.relief || 3), scale[2]);
     pts.frustumCulled = false;
     subject.add(pts);
+    if (diorama) {
+      // The patch: a circle round the middle of the village, its ring on the ground (a low
+      // percentile of the heights, from an even sample of the points).
+      const disc = cfg.disc || scale[0] * 0.62;
+      material.uniforms.uDisc.value.set(disc * 0.55, disc * 0.97);
+      const ys = [], pos = g.attributes.position.array, step = Math.max(1, Math.floor(n / 4000));
+      for (let i = 0; i < n; i += step) if (Math.hypot(pos[i * 3] * scale[0], pos[i * 3 + 2] * scale[2]) < disc * 32767) ys.push(pos[i * 3 + 1]);
+      ys.sort((a, b) => a - b);
+      const y = (ys[Math.floor(ys.length * 0.08)] || 0) / 32767 * pts.scale.y;
+      subject.add(ring(disc, { y, width: 0.006, opacity: 0.28 }));
+    }
     layer.loaded = true;
   };
 
