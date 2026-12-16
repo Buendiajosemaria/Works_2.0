@@ -15,8 +15,10 @@ export function runStage(root, sceneFactory) {
   const progressBar = root.querySelector('[data-stage-progress]');
   const config = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
   // In a window (the model's, or the centre slot for a live piece) the canvas is its own size, and
-  // the window's framing replaces the full-screen one.
+  // the window's framing replaces the full-screen one. In the model's window the scene is a
+  // diorama (src/diorama.js): a transparent canvas over the film, its floor fading to a disc.
   const boxed = !!canvas.closest('.stage-model, .stage-film');
+  const diorama = !!canvas.closest('.stage-model');
   if (boxed && config.box) for (const [k, v] of Object.entries(config.box)) {
     config[k] = v && typeof v === 'object' && !Array.isArray(v) && config[k] ? { ...config[k], ...v } : v;
   }
@@ -26,7 +28,7 @@ export function runStage(root, sceneFactory) {
 
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: !!sceneFactory.antialias, alpha: !!sceneFactory.alpha, powerPreference: 'high-performance' });
+    renderer = new WebGLRenderer({ canvas, antialias: !!sceneFactory.antialias, alpha: !!sceneFactory.alpha || diorama, powerPreference: 'high-performance' });
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 needed');
   } catch (err) {
     root.classList.add('is-fallback');
@@ -40,12 +42,13 @@ export function runStage(root, sceneFactory) {
   const dpr = testMode ? devicePixelRatio : Math.min(devicePixelRatio, small ? 1.5 : sceneFactory.maxDpr || 1.75);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
+  if (diorama) renderer.setClearColor(0x000000, 0);
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
   // `view`: this screen's framing (pull-back, look shift, lens slot) and the eased pointer, for
   // scenes that frame a second camera the same way (scenes/kara.js).
   const view = { distance: 1, lookShift: 1, lensIndex: 0, px: 0, py: 0 };
-  const ctx = { root, renderer, camera, config, dpr, small, reduceMotion, testMode, view, requestRender: () => requestRender() };
+  const ctx = { root, renderer, camera, config, dpr, small, reduceMotion, testMode, view, diorama, requestRender: () => requestRender() };
   const world = sceneFactory(ctx);
 
   // One framing per stage.

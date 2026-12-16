@@ -6,7 +6,7 @@
 // Between them (config.cloud.at, a stretch of the scroll): a veil darkens the lagoon, then the
 // points are revealed by a front crossing the village. Past it, only the village is drawn.
 // The points answer the pointer, and a finger as it scrolls; a tap or click sends a ripple.
-import { Scene, Mesh, PlaneGeometry, PerspectiveCamera, ShaderMaterial, Vector3, MathUtils } from 'three';
+import { Scene, Mesh, PlaneGeometry, PerspectiveCamera, ShaderMaterial, Vector3, MathUtils, CustomBlending, AddEquation, ZeroFactor, OneMinusSrcAlphaFactor } from 'three';
 import { lagoon } from './lagoon.js';
 import { cloudLayer } from './cloud.js';
 
@@ -31,7 +31,10 @@ export function kara(ctx) {
     uniforms: { uColor: { value: new Vector3(cloud.bgOut.r, cloud.bgOut.g, cloud.bgOut.b) }, uAlpha: { value: 0 } },
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: 'uniform vec3 uColor; uniform float uAlpha; void main() { gl_FragColor = vec4(uColor, uAlpha); }',
-    transparent: true, depthTest: false, depthWrite: false
+    transparent: true, depthTest: false, depthWrite: false,
+    // Diorama: the veil takes the lagoon away (colour and coverage) instead of painting it black.
+    ...(ctx.diorama ? { blending: CustomBlending, blendEquation: AddEquation, blendSrc: ZeroFactor, blendDst: OneMinusSrcAlphaFactor,
+      blendEquationAlpha: AddEquation, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor } : {})
   });
   const veil = new Mesh(new PlaneGeometry(2, 2), veilMat);
   veil.frustumCulled = false;
@@ -110,7 +113,7 @@ export function kara(ctx) {
       u.uPulse.value.set(pulse.x, pulse.y, age, Math.max(0, 1 - age / 1.6));
 
       if (m >= 1) {
-        cloud.scene.background = cloud.bg;            // the village alone: clear to the page's black
+        if (!ctx.diorama) cloud.scene.background = cloud.bg;   // the village alone: clear to the page's black
         renderer.setRenderTarget(null);
         renderer.render(cloud.scene, cam);
         cloud.scene.background = null;

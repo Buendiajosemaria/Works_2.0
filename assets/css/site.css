@@ -291,33 +291,27 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .stage.is-fallback .stage-foot { position: relative; inset: auto; padding: 0 var(--gut) 32px var(--lead); }
 .stage.is-fallback .stage-track, .stage.is-fallback .scroll-hint { display: none; }
 
-/* ---------------------------------------------------------------- Project layout (round 12)
-   The film is the centre of each project; the real-time model sits in a small window at the lower
-   right, its top on the same line as the captions (--band). Pointing at the film (a still mouse
-   for a moment) grows it to fill the project; scrolling puts it back (site.js). Clicking it opens
-   the project page below. Sizes come from the pin's width (container units) and the screen's height. */
+/* ---------------------------------------------------------------- Project layout (round 13)
+   The film fills each project, from under the header to the foot; the captions sit over its lower
+   left. The real-time model is a diorama over its lower right: a small version of its own scene
+   on a disc of its floor that fades into the film, a fine ring marking its edge (src/diorama.js).
+   Pointing at it scales it up a little. Clicking the film opens the project page below.
+   Positions follow the pin's bottom (--anchor), so the crawl moves everything together. */
 .stage-pin, .aud-pin {
   container-type: inline-size;
-  --band0: 60svh;
-  --band: calc(var(--band0) + var(--settle, 0px));
-  --film-top: calc(9svh + var(--settle, 0px));
+  --top: 70px;                                               /* under the header */
   --foot-h: calc(var(--gut) + 60px);
   --cw: calc(100cqw - var(--lead) - var(--gut));
-  --fh-max: calc(var(--band0) - 9svh - 3.5svh);
-  --fw: min(var(--cw), calc(var(--fh-max) * 2));            /* up to 2:1; the film covers it */
-  --fh: min(var(--fh-max), calc(var(--fw) * 9 / 16));
-  --fl: calc(var(--lead) + (var(--cw) - var(--fw)) / 2);
-  --mh: calc(100svh - var(--band0) - var(--foot-h) - var(--drift, 0px));
-  --mw: min(calc(var(--cw) * 0.5 - 12px), calc((100svh - var(--band0) - var(--foot-h)) * 1.9));
+  --anchor: calc(var(--foot-h) + var(--crawl, 0px) - var(--settle, 0px) + var(--drift, 0px));
+  --mw: min(calc(var(--cw) * 0.36), 820px);
+  --mh: calc(var(--mw) / 1.9);
 }
-.stage-pin > .stage-foot, .aud-pin > .stage-foot { bottom: calc(var(--gut) + var(--crawl, 0px) - var(--settle, 0px) + var(--drift, 0px)); }
+.stage-pin > .stage-foot, .aud-pin > .stage-foot, .auditiva .aud-pin > .stage-foot { left: var(--lead); right: var(--gut); bottom: calc(var(--gut) + var(--crawl, 0px) - var(--settle, 0px) + var(--drift, 0px)); }
 .stage-media { z-index: 0; }
 .stage-film {
-  position: absolute; z-index: 2; top: var(--film-top); left: var(--fl); width: var(--fw); height: var(--fh); margin: 0;
-  container-type: size; overflow: hidden; background: #050505; box-shadow: 0 0 0 1px var(--line);
-  transition: top 650ms var(--ease), left 650ms var(--ease), width 650ms var(--ease), height 650ms var(--ease);
+  position: absolute; z-index: 1; top: calc(var(--top) + var(--settle, 0px)); left: var(--lead); right: var(--gut); bottom: var(--anchor); margin: 0;
+  container-type: size; overflow: hidden; background: #050505;
 }
-.stage-film.is-big { top: calc(6.5svh + var(--settle, 0px)); left: var(--lead); width: var(--cw); height: calc(100svh - 6.5svh - var(--foot-h)); }
 .film-poster { position: absolute; inset: 0; }
 .film-poster img { width: 100%; height: 100%; object-fit: cover; }
 /* The player covers the film's box whatever its shape (a vertical film shows one of its panels). */
@@ -327,78 +321,81 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 }
 .stage-film[data-panel] .film-player { width: max(100cqw, calc(100cqh * var(--panel-a))); transform: translate(-50%, calc(var(--panel-c) * -100%)); }
 .stage-film.is-playing .film-player { opacity: 1; }
+/* Shade under the captions and the diorama, so both read over any film. */
+.stage-film::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgb(10 10 10 / 0.92), rgb(10 10 10 / 0.66) 24%, rgb(10 10 10 / 0.2) 44%, rgb(10 10 10 / 0) 58%); }
 .film-hit { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .film-hit:focus-visible { outline-offset: -4px; }
-.film-bar { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.film-bar { position: absolute; z-index: 3; left: 14px; right: 14px; top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 .film-bar > * { pointer-events: auto; }
-.film-watch { gap: 10px; min-height: 36px; padding: 0 12px 0 4px; }
+.film-watch { gap: 10px; min-height: 40px; padding: 0 14px 0 6px; background: rgb(0 0 0 / 0.72); }
 .film-watch-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: #000; font-size: 0.625rem; padding-left: 2px; }
 .film-time { margin-left: 10px; color: var(--dim); }
 .film-more { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; background: rgb(0 0 0 / 0.72); color: var(--fg); pointer-events: none;
-  opacity: 0; transform: translate3d(0, 4px, 0); transition: opacity 240ms ease, transform 320ms var(--ease); }
+  opacity: 0; transform: translate3d(0, -4px, 0); transition: opacity 240ms ease, transform 320ms var(--ease); }
 .film-live { display: inline-block; line-height: 32px; min-height: 32px; padding: 0 10px; background: rgb(0 0 0 / 0.72); color: var(--dim); pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
   .film-watch:hover .film-watch-icon { background: #000; color: var(--fg); }
   .film-watch:hover .film-time { color: #444; }
-  .stage-film:hover .film-more, .film-hit:focus-visible ~ .film-bar .film-more { opacity: 1; transform: none; }
+  .film-hit:hover ~ .film-bar .film-more, .film-hit:focus-visible ~ .film-bar .film-more { opacity: 1; transform: none; }
 }
-/* The live piece (Overpressure) plays in the film's place. */
+/* The live piece (Overpressure) is its own film. */
+.stage-film.is-live::after { display: none; }
 .stage-film.is-live .stage-canvas, .stage-film.is-live .stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-film.is-live .stage-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 
+/* The diorama: no box. The canvas is transparent; its edges fade too, so nothing ever cuts hard. */
 .stage-model {
-  position: absolute; z-index: 2; top: var(--band); right: var(--gut); width: var(--mw); height: var(--mh); margin: 0;
-  overflow: hidden; background: #060606; box-shadow: 0 0 0 1px var(--line);
-  transition: opacity 400ms var(--ease);
+  position: absolute; z-index: 3; right: var(--gut); bottom: calc(var(--anchor) + 4px); width: var(--mw); height: var(--mh); margin: 0;
+  transform-origin: 60% 70%; transition: transform 600ms var(--ease), opacity 400ms var(--ease);
 }
-.stage-model .stage-canvas, .stage-model .stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage-model-tag { position: absolute; z-index: 2; left: 8px; top: 8px; margin: 0; padding: 4px 7px; background: rgb(0 0 0 / 0.72); color: var(--dim); pointer-events: none; }
-.stage-model .stage-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
-/* Captions start on the band, left of the model window; the chapters stack from their top. */
-.stage-copy, .aud-copy { top: var(--band); bottom: auto; left: var(--lead); right: calc(var(--gut) + var(--mw) + clamp(24px, 3vw, 48px)); transition: opacity 400ms var(--ease); }
-.stage-copy .chapter, .aud-copy .chapter { top: 0; bottom: auto; max-width: 40ch; }
+@media (hover: hover) and (pointer: fine) { .stage-model:hover { transform: scale(1.06); } }
+.stage-model .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.stage-model .stage-poster, .stage-model .stage-status { display: none; }
+.stage-model-tag { position: absolute; z-index: 2; left: 50%; bottom: 2px; margin: 0; transform: translateX(-50%); padding: 3px 6px; background: rgb(0 0 0 / 0.6); color: var(--dim); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 400ms ease; }
+.stage.is-ready .stage-model-tag { opacity: 1; }
+/* Captions over the film's lower left, clear of the diorama; chapters stack up from the bottom. */
+.stage-copy, .aud-copy, .aud-pin > .aud-copy { z-index: 3; top: auto; bottom: calc(var(--anchor) + clamp(28px, 4vh, 48px)); left: calc(var(--lead) + clamp(20px, 2.2vw, 40px)); right: calc(var(--gut) + var(--mw) + 32px); transition: opacity 400ms var(--ease); }
+.stage-copy .chapter, .aud-copy .chapter { top: auto; bottom: 0; max-width: 44ch; }
 [data-scene="pressure"] .stage-copy { right: var(--gut); }
-.stage-copy .chapter-line, .aud-copy .chapter-line { font-size: clamp(1.25rem, 0.9rem + 1.05vw, 2rem); }
-.stage-hint { top: calc(var(--band) - 30px); bottom: auto; }
+.stage-hint { right: calc(var(--gut) + 10px); top: auto; bottom: calc(var(--anchor) + var(--mh) + 14px); z-index: 3; }
 .film-chip { display: none; }
 .details-chip { gap: 8px; min-height: 36px; }
 .details-chip span[aria-hidden] { font-size: 0.75rem; }
-/* The film grown: the captions and the model step back until it shrinks again. */
-.is-film-big .stage-model, .is-film-big .stage-copy, .is-film-big .aud-copy, .is-film-big .stage-hint, .is-film-big .disc { opacity: 0; pointer-events: none; }
 
 /* AUDITIVA in the same frame: the wipe between its passes is its film, the TouchDesigner window
-   its model, the round button on the film's corner. */
+   sits over its lower right, the round button on the film's top right. */
 .aud-film .aud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.auditiva .aud-pin > .stage-foot { left: var(--lead); right: var(--gut); }
-.aud-pin > .aud-copy { top: var(--band); bottom: auto; left: var(--lead); right: calc(var(--gut) + var(--mw) + clamp(24px, 3vw, 48px)); }
-.aud-window.stage-model { --in: 1; display: flex; flex-direction: column; top: var(--band); right: var(--gut); width: var(--mw); height: var(--mh); opacity: 1; transform: none; box-shadow: 0 0 0 1px var(--line); }
+.aud-film::after { z-index: 0; }
+.aud-window.stage-model { --in: 1; display: flex; flex-direction: column; top: auto; right: var(--gut); bottom: calc(var(--anchor) + 16px); width: calc(var(--mw) * 0.82); height: calc(var(--mh) * 0.82 + 30px);
+  opacity: 1; transform: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 24px 60px rgb(0 0 0 / 0.45); transform-origin: 100% 100%; }
+@media (hover: hover) and (pointer: fine) { .aud-window.stage-model:hover { transform: scale(1.06); } }
 .aud-window.stage-model video { flex: 1; min-height: 0; width: 100%; height: auto; aspect-ratio: auto; }
-.auditiva .disc { --d: clamp(104px, 8vw, 148px); left: calc(var(--fl) + var(--fw) - var(--d) - 14px); right: auto; top: calc(var(--film-top) + 14px); bottom: auto; width: var(--d); transform-origin: 50% 50%; transition: opacity 400ms var(--ease), filter 200ms ease; }
+.auditiva .disc { --d: clamp(104px, 8vw, 148px); left: auto; right: calc(var(--gut) + 18px); top: calc(var(--top) + var(--settle, 0px) + 18px); bottom: auto; width: var(--d); transform-origin: 50% 50%; transition: opacity 400ms var(--ease), filter 200ms ease; }
 .auditiva .disc { transform: scale(calc(0.86 + var(--end) * 0.14)); }
 .aud-title { font-size: clamp(2.5rem, 1rem + 4vw, 5.5rem); }
-.aud-film .film-bar { left: 10px; right: auto; }
 
 @media (max-width: 719px) {
   .stage-pin, .aud-pin {
-    --film-top: calc(64px + var(--settle, 0px));
-    --fw: var(--cw);
-    --fh: min(44svh, var(--cw));                            /* nearly square on phones: the film leads */
-    --band0: calc(64px + var(--fh) + 20px);
-    --mw: calc(var(--cw) * 0.44);
-    --mh: min(calc(100svh - var(--band0) - var(--foot-h) - var(--drift, 0px)), calc(var(--mw) * 1.35));
+    --top: 64px;
+    --mw: calc(var(--cw) * 0.52);
+    --mh: calc(var(--mw) / 1.5);
   }
-  .stage-copy, .aud-copy { right: calc(var(--gut) + var(--mw) + 14px); }
+  .stage-copy, .aud-copy, .aud-pin > .aud-copy { left: calc(var(--lead) + 14px); right: calc(var(--gut) + var(--mw) * 0.92); bottom: calc(var(--anchor) + 22px); }
   .stage-copy .chapter-line, .aud-copy .chapter-line { font-size: 1.0625rem; line-height: 1.2; margin-top: 10px; }
   .stage-copy .mono .tag-dim, .aud-copy .mono .tag-dim { display: none; }
   .film-watch .lbl-long, .film-time { display: none; }
   .auditiva .disc { display: none; }
   .aud-window-bar span:last-child { display: none; }
-  .aud-window.stage-model { left: auto; right: var(--gut); width: var(--mw); top: var(--band); }
+  .aud-window.stage-model { left: auto; right: var(--gut); width: calc(var(--mw) * 0.9); height: calc(var(--mh) * 0.9 + 30px); }
+  .stage-model-tag { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-film, .stage-model, .aud-window.stage-model { position: relative; inset: auto; left: auto; top: auto; width: auto; margin: 24px var(--gut) 0 var(--lead); }
+  .stage-film, .stage-model, .aud-window.stage-model { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; margin: 24px var(--gut) 0 var(--lead); transform: none; }
   .stage-film { aspect-ratio: 16 / 9; height: auto; }
-  .stage-model { aspect-ratio: 16 / 10; height: auto; }
+  .stage-model { aspect-ratio: 1.9; height: auto; width: var(--mw); margin: 16px var(--gut) 0 auto; }
   .stage-copy, .aud-copy, .aud-pin > .aud-copy { position: relative; top: auto; bottom: auto; left: auto; right: auto; }
   .stage-copy .chapter, .aud-copy .chapter { top: auto; }
   .stage-pin > .stage-foot, .aud-pin > .stage-foot, .auditiva .aud-pin > .stage-foot { bottom: auto; left: auto; right: auto; }

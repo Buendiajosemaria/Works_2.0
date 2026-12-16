@@ -15,11 +15,11 @@
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="preload" href="assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/stage.min.js?v=1d076a8f">
+  <link rel="modulepreload" href="assets/js/stage.min.js?v=4ddb30ea">
   <link rel="preload" href="assets/video/reel-fallback.jpg" as="image" fetchpriority="high">
   <link rel="preconnect" href="https://www.youtube-nocookie.com">
   <link rel="preconnect" href="https://player.vimeo.com">
-  <link rel="stylesheet" href="assets/css/site.css?v=c4aa69e8">
+  <link rel="stylesheet" href="assets/css/site.css?v=0e1b4ed1">
 </head>
 <body>
 <!-- The display layer's chromatic aberration: red and blue pulled apart, outward on each side
@@ -114,7 +114,7 @@
   <!-- 01. The car in burnout smoke; the film plays in the dark above it. Scrolling moves the camera through four shots. -->
   <section class="stage" id="s-aston" data-stage data-collapsible data-scene="smoke" aria-label="Aston Martin, real-time 3D">
     <script type="application/json">
-      {"model": "assets/models/hero.glb", "modelRotationY": -90, "background": "#0a0a0a", "exposure": 1.0, "camera": {"pos": [5.0, 0.95, 7.0], "look": [-1.6, 0.4, 0.2]}, "turn": 7, "box": {"camera": {"pos": [3.9, 0.9, 5.1], "look": [-0.45, 0.42, 0.0]}}}
+      {"model": "assets/models/hero.glb", "modelRotationY": -90, "background": "#0a0a0a", "exposure": 1.0, "camera": {"pos": [5.0, 0.95, 7.0], "look": [-1.6, 0.4, 0.2]}, "turn": 7, "box": {"disc": 3.6, "lens": [26, 30, 40], "camera": {"pos": [6.1, 2.45, 7.9], "look": [0.0, 0.3, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Aston Martin">
       <span class="stage-head-media" aria-hidden="true" style="--pos: 70% 50%; --pos-wide: 50% 50%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/aston-film-wide-960.webp 960w, assets/img/strips/aston-film-wide-1440.webp 1440w, assets/img/strips/aston-film-wide-1920.webp 1920w, assets/img/strips/aston-film-wide-2560.webp 2560w, assets/img/strips/aston-film-wide-3200.webp 3200w, assets/img/strips/aston-film-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/aston-film-1280.webp" srcset="assets/img/strips/aston-film-640.webp 640w, assets/img/strips/aston-film-960.webp 960w, assets/img/strips/aston-film-1280.webp 1280w, assets/img/strips/aston-film-1920.webp 1920w, assets/img/strips/aston-film-2560.webp 2560w, assets/img/strips/aston-film-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -193,7 +193,7 @@
   <!-- 02. The chair in a dark terracotta studio, its film on a screen behind it. -->
   <section class="stage" id="s-andrea" data-stage data-collapsible data-scene="studio" aria-label="Andrea Lounge Chair, real-time 3D">
     <script type="application/json">
-      {"model": "assets/models/chair.glb", "background": "#0a0908", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.35, 0.95, 2.8], "look": [-0.25, 0.6, -0.2]}, "turn": 7, "box": {"camera": {"pos": [1.25, 0.85, 2.35], "look": [0.0, 0.42, 0.0]}}}
+      {"model": "assets/models/chair.glb", "background": "#0a0908", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.35, 0.95, 2.8], "look": [-0.25, 0.6, -0.2]}, "turn": 7, "box": {"disc": 0.85, "lens": [30, 34, 44], "camera": {"pos": [1.75, 1.0, 2.55], "look": [0.0, 0.3, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Andrea Lounge Chair">
       <span class="stage-head-media" aria-hidden="true" style="--pos: 35% 50%; --pos-wide: 50% 50%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/andrea-film-wide-960.webp 960w, assets/img/strips/andrea-film-wide-1440.webp 1440w, assets/img/strips/andrea-film-wide-1900.webp 1900w" sizes="100vw"><img src="assets/img/strips/andrea-film-1280.webp" srcset="assets/img/strips/andrea-film-640.webp 640w, assets/img/strips/andrea-film-960.webp 960w, assets/img/strips/andrea-film-1280.webp 1280w, assets/img/strips/andrea-film-1900.webp 1900w" sizes="135vw" alt="" width="1900" height="992" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -269,7 +269,7 @@
   <!-- 03. XO Archviz: the still life from the studio's short films, its film on the backdrop. -->
   <section class="stage" id="s-xo" data-stage data-collapsible data-scene="still" aria-label="XO Archviz, real-time 3D">
     <script type="application/json">
-      {"model": "assets/models/xo.glb", "background": "#0b0a09", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.2, 0.95, 2.6], "look": [-0.12, 0.6, 0.0]}, "turn": 7, "box": {"camera": {"pos": [1.1, 0.82, 1.95], "look": [0.07, 0.58, 0.0]}}}
+      {"model": "assets/models/xo.glb", "background": "#0b0a09", "exposure": 1.0, "lens": [30, 36, 46], "sway": 0.25, "camera": {"pos": [1.2, 0.95, 2.6], "look": [-0.12, 0.6, 0.0]}, "turn": 7, "box": {"disc": 0.75, "lens": [30, 34, 44], "camera": {"pos": [1.55, 0.95, 2.3], "look": [0.05, 0.38, 0.0]}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open XO Archviz">
       <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 95%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/xo-wide-960.webp 960w, assets/img/strips/xo-wide-1440.webp 1440w, assets/img/strips/xo-wide-1920.webp 1920w, assets/img/strips/xo-wide-2560.webp 2560w, assets/img/strips/xo-wide-3200.webp 3200w, assets/img/strips/xo-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/xo-1280.webp" srcset="assets/img/strips/xo-640.webp 640w, assets/img/strips/xo-960.webp 960w, assets/img/strips/xo-1280.webp 1280w, assets/img/strips/xo-1920.webp 1920w, assets/img/strips/xo-2560.webp 2560w, assets/img/strips/xo-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -348,7 +348,7 @@
        The film plays on the backdrop behind both. -->
   <section class="stage stage-long stage-bright" id="s-kara" data-stage data-collapsible data-scene="kara" aria-label="Kara Solar: the solar boat, then the village of Sharamentsa from drone LiDAR, real-time 3D">
     <script type="application/json">
-      {"model": "assets/models/boat.glb", "exposure": 0.8, "sun": [0.55, 0.8, -0.25], "draft": 0.24, "lens": [30, 38, 52], "sway": 0.6, "camera": {"pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4]}, "turn": 7, "cloud": {"model": "assets/models/sharamentsa.bin", "at": [0.22, 0.46], "background": "#0a0a0a", "relief": 3, "yaw": -28, "pointSize": 1.6, "fade": [130, 190], "lens": [30, 38, 50], "sway": 1.2, "camera": {"pos": [0, 52, 76], "look": [0, 6, -11]}, "depth": 30}, "box": {"camera": {"pos": [7.4, 1.65, 9.1], "look": [-0.3, 0.95, 0.0]}, "cloud": {"camera": {"pos": [0, 40, 58], "look": [0, -3, -6]}}}}
+      {"model": "assets/models/boat.glb", "exposure": 0.8, "sun": [0.55, 0.8, -0.25], "draft": 0.24, "lens": [30, 38, 52], "sway": 0.6, "camera": {"pos": [8.6, 1.7, 10.6], "look": [-0.9, 1.05, 0.4]}, "turn": 7, "cloud": {"model": "assets/models/sharamentsa.bin", "at": [0.22, 0.46], "background": "#0a0a0a", "relief": 3, "yaw": -28, "pointSize": 1.6, "fade": [130, 190], "lens": [30, 38, 50], "sway": 1.2, "camera": {"pos": [0, 52, 76], "look": [0, 6, -11]}, "depth": 30}, "box": {"disc": 6.2, "lens": [28, 32, 42], "camera": {"pos": [9.6, 4.6, 11.8], "look": [0.0, 0.7, 0.0]}, "cloud": {"camera": {"pos": [0, 27, 39], "look": [0, -2, -3]}}}}
     </script>
     <button class="stage-head" type="button" aria-expanded="false" data-stage-open aria-label="Open Kara Solar">
       <span class="stage-head-media" aria-hidden="true" style="--pos-wide: 50% 70%"><picture><source media="(min-width: 720px)" srcset="assets/img/strips/kara-wide-960.webp 960w, assets/img/strips/kara-wide-1440.webp 1440w, assets/img/strips/kara-wide-1920.webp 1920w, assets/img/strips/kara-wide-2560.webp 2560w, assets/img/strips/kara-wide-3200.webp 3200w, assets/img/strips/kara-wide-3840.webp 3840w" sizes="100vw"><img src="assets/img/strips/kara-1280.webp" srcset="assets/img/strips/kara-640.webp 640w, assets/img/strips/kara-960.webp 960w, assets/img/strips/kara-1280.webp 1280w, assets/img/strips/kara-1920.webp 1920w, assets/img/strips/kara-2560.webp 2560w, assets/img/strips/kara-3200.webp 3200w" sizes="135vw" alt="" width="3200" height="2000" loading="lazy" decoding="async"></picture><i class="fx-vig"></i></span>
@@ -776,7 +776,7 @@
 
 <script src="assets/js/ascii.js?v=fad3a8f4" defer></script>
 <script src="assets/js/auditiva.js?v=1357ae31" defer></script>
-<script src="assets/js/site.js?v=1cbfd863" defer></script>
-<script type="module" src="assets/js/stage.min.js?v=1d076a8f"></script>
+<script src="assets/js/site.js?v=2d93a7a7" defer></script>
+<script type="module" src="assets/js/stage.min.js?v=4ddb30ea"></script>
 </body>
 </html>

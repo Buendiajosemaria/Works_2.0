@@ -441,14 +441,13 @@
   /* ---------- Films: the centre of each project ----------
      A muted loop: our own video (Aston Martin) or a Vimeo background player. The player is made
      when the project starts running and removed when it stops (with the 3D, site.js above), and
-     plays only while the project is open and on screen. Pointing at a film with the mouse (a
-     moment's pause) grows it to fill the project; any scroll puts it back. */
+     plays only while the project is open and on screen. The film fills the project; clicking it
+     opens the project page below. */
   const vimeoSay = (frame, method, value) => {
     try { frame.contentWindow.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), 'https://player.vimeo.com'); } catch (err) { /* not ready */ }
   };
   document.querySelectorAll('.stage-film').forEach(fig => {
     const sec = fig.closest('section');
-    const pin = fig.closest('.stage-pin, .aud-pin');
     let player = null, onMessage = null, running = !sec.hasAttribute('data-collapsible'), inView = false;
     const shown = () => !sec.hasAttribute('data-collapsible') || sec.classList.contains('is-open');
     const want = () => running && inView && shown() && !document.hidden;
@@ -500,21 +499,6 @@
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(fig);
     if (running) mount();
 
-    if (!finePointer || reduceMotion) return;
-    let timer = 0;
-    const grow = () => { timer = 0; fig.classList.add('is-big'); pin.classList.add('is-film-big'); };
-    const shrink = () => {
-      clearTimeout(timer); timer = 0;
-      if (fig.classList.contains('is-big')) { fig.classList.remove('is-big'); pin.classList.remove('is-film-big'); }
-    };
-    // Real mouse moves only: the browser's own pointer events after a scroll have no movement.
-    fig.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY) || e.buttons) return;
-      if (!fig.classList.contains('is-big') && !timer) timer = setTimeout(grow, 300);
-    });
-    fig.addEventListener('pointerleave', shrink);
-    addEventListener('scroll', () => { if (timer || fig.classList.contains('is-big')) shrink(); }, { passive: true });
-    sec.addEventListener('stage:hidden', shrink);
   });
 
   const moved = { '#wingman': '#s-wingman' };     // projects that used to open a case sheet
