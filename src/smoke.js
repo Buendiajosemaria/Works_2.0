@@ -209,7 +209,7 @@ void main() {
 const COMPOSITE_FRAG = /* glsl */`
 precision highp float;
 uniform sampler2D tScene, tSmoke, tSmokeZ, tDepth;
-uniform float uExposure, uTime;
+uniform float uExposure, uTime, uAlpha;
 uniform vec2 uResolution, uSmokeSize, uNearFar;
 in vec2 vUv;
 out vec4 outColor;
@@ -251,7 +251,17 @@ vec4 smokeAt(vec2 uv) {
 }
 void main() {
   vec4 sm = smokeAt(vUv);
-  vec3 col = texture(tScene, vUv).rgb * sm.a + sm.rgb;
+  vec4 sc = texture(tScene, vUv);
+  vec3 col = sc.rgb * sm.a + sm.rgb;
+  if (uAlpha > 0.5) {
+    // Diorama: a transparent canvas. The scene's colour is premultiplied by its coverage; the
+    // smoke adds its own. Tone-map the straight colour, then premultiply again.
+    float a = clamp(sc.a * sm.a + (1.0 - sm.a), 0.0, 1.0);
+    vec3 c = srgb(aces(col / max(a, 1e-3)));
+    c += (hash(vUv * uResolution + fract(uTime) * 100.0) - 0.5) / 255.0 * 2.0;
+    outColor = vec4(c * a, a);
+    return;
+  }
   col = aces(col);
   vec2 q = vUv - 0.5;
   col *= 1.0 - dot(q, q) * 0.55;                       // vignette
@@ -267,7 +277,7 @@ function fullscreenTriangle() {
 }
 
 export class SmokePipeline {
-  constructor(renderer, { scale = 0.5, steps = 44 } = {}) {
+  constructor(renderer, { scale = 0.5, steps = 44, alpha = false } = {}) {
     this.renderer = renderer;
     this.scale = scale;
     this.steps = steps;
@@ -312,7 +322,8 @@ export class SmokePipeline {
       uniforms: {
         tScene: { value: null }, tSmoke: { value: null }, tSmokeZ: { value: null }, tDepth: { value: null },
         uExposure: { value: 1.0 }, uTime: { value: 0 }, uResolution: { value: new Vector2() },
-        uSmokeSize: { value: new Vector2(1, 1) }, uNearFar: { value: new Vector2(0.1, 100) }
+        uSmokeSize: { value: new Vector2(1, 1) }, uNearFar: { value: new Vector2(0.1, 100) },
+        uAlpha: { value: alpha ? 1 : 0 }
       },
       depthTest: false, depthWrite: false
     });

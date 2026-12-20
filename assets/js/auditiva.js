@@ -10,6 +10,7 @@
   if (!root) return;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = root.querySelector('.aud-canvas');
+  const boxed = !!canvas.closest('.stage-film');          // round 12: the wipe plays in the film's box
   const g = canvas.getContext('2d');
   const split = root.querySelector('.aud-split');
   const win = root.querySelector('.aud-window');
@@ -78,16 +79,17 @@
     const sx = Math.round(cw * state.wipe);         // the wipe travels left to right: colour behind it
     // Fit: cover on wide screens, a little wider than the screen on tall ones (the ground colours
     // around the frame match each pass, so the edges do not show).
-    // The canvas is taller than the screen by the crawl (site.js): lay out in its screen-sized top.
-    const ch0 = Math.max(1, ch - (+root.dataset.crawl || 0) * dpr);
+    // In the film's box (round 12) the canvas is its own size; full-bleed, it is taller than the
+    // screen by the crawl (site.js), so it lays out in its screen-sized top.
+    const ch0 = boxed ? ch : Math.max(1, ch - (+root.dataset.crawl || 0) * dpr);
     const fa = 16 / 9, ca = cw / ch0;
     let fw, fh;
     if (ca >= fa * 0.85) { fw = Math.max(cw, ch0 * fa); fh = fw / fa; }
     else { fw = cw * 1.25; fh = fw / fa; }
-    // Late in the piece the render steps back and up, to make room for the window and the title.
-    const shrink = 1 - 0.18 * state.win;
+    // Full-bleed, the render steps back and up late in the piece to make room for the window.
+    const shrink = boxed ? 1 : 1 - 0.18 * state.win;
     fw *= shrink; fh *= shrink;
-    const fx = (cw - fw) / 2, fy = (ch0 - fh) / 2 - ch0 * 0.08 * state.win;
+    const fx = (cw - fw) / 2, fy = (ch0 - fh) / 2 - (boxed ? 0 : ch0 * 0.08 * state.win);
     // Grounds: black for the lighting pass; for the colour pass the render's own backdrop, lighter
     // toward its top centre, so the edge of the frame does not show when it steps back.
     g.fillStyle = CLAY; g.fillRect(sx, 0, cw - sx, ch);
@@ -109,8 +111,9 @@
     steps.forEach((el, n) => el.classList.toggle('is-active', n === i));
     if (bar) bar.style.transform = `scaleX(${p})`;
     if (winVideo.src && visible && !reduceMotion) {
-      if (state.win > 0.05 && winVideo.paused) winVideo.play().catch(() => {});
-      else if (state.win <= 0.05 && !winVideo.paused) winVideo.pause();
+      const on = boxed || state.win > 0.05;                // in its own window it plays throughout
+      if (on && winVideo.paused) winVideo.play().catch(() => {});
+      else if (!on && !winVideo.paused) winVideo.pause();
     }
   }
 

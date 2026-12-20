@@ -1,5 +1,5 @@
 // Andrea Lounge Chair: a dark terracotta studio after the film's backdrop, one warm key, a cool rim.
-// The film plays on a screen behind the chair (a Vimeo player seen through the canvas, see preview.js).
+// Shown in the small model window beside the film (the film itself is a page element, site.js).
 import {
   Group, Scene, Color, Fog, Vector3, Box3, Mesh, PlaneGeometry, CircleGeometry, SphereGeometry, MeshBasicMaterial,
   MeshStandardMaterial, SpotLight, HemisphereLight, PMREMGenerator, CanvasTexture, ACESFilmicToneMapping,
@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { fadeFloor, ring } from '../diorama.js';
 
 export function chair(ctx) {
   const { renderer, config, small } = ctx;
@@ -17,8 +18,8 @@ export function chair(ctx) {
 
   const bg = new Color(config.background || '#0a0908');
   const scene = new Scene();
-  scene.background = bg;
-  scene.fog = new Fog(bg, 5.5, 13);
+  const disc = config.disc || 1.3;                 // diorama: the radius of its floor, in metres
+  if (!ctx.diorama) { scene.background = bg; scene.fog = new Fog(bg, 5.5, 13); }
 
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(softboxes(), 0.04).texture;
@@ -45,6 +46,7 @@ export function chair(ctx) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  if (ctx.diorama) { fadeFloor(floor.material, disc * 0.45, disc * 0.96); floor.renderOrder = -1; scene.add(ring(disc)); }
 
   const subject = new Group();                      // the chair and its contact shadow, turned by the scroll
   scene.add(subject);

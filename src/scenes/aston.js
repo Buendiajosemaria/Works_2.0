@@ -8,6 +8,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { SmokePipeline } from '../smoke.js';
+import { fadeFloor, ring } from '../diorama.js';
 
 export function aston(ctx) {
   const { renderer, config, dpr, small, testMode } = ctx;
@@ -17,8 +18,8 @@ export function aston(ctx) {
 
   const ground = new Color(config.background || '#0a0a0a');
   const scene = new Scene();
-  scene.background = ground;
-  scene.fog = new Fog(ground, 9, 21);
+  const disc = config.disc || 4.2;                 // diorama: the radius of its floor, in metres
+  if (!ctx.diorama) { scene.background = ground; scene.fog = new Fog(ground, 9, 21); }
 
   // Reflections: a black room with warm softboxes, mostly from behind, as in the film.
   const pmrem = new PMREMGenerator(renderer);
@@ -60,6 +61,7 @@ export function aston(ctx) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  if (ctx.diorama) { fadeFloor(floor.material, disc * 0.5, disc * 0.96); floor.renderOrder = -1; scene.add(ring(disc)); }
 
   const stage = new Group();
   scene.add(stage);
@@ -76,7 +78,7 @@ export function aston(ctx) {
   const tiers = [[0.85, 44], [0.7, 34], [0.55, 26], [0.42, 20]];
   let tier = small ? 2 : 0;
   const quality = t => [Math.min(1, tiers[t][0] / dpr), tiers[t][1]];
-  const smoke = new SmokePipeline(renderer, { scale: quality(tier)[0], steps: quality(tier)[1] });
+  const smoke = new SmokePipeline(renderer, { scale: quality(tier)[0], steps: quality(tier)[1], alpha: !!ctx.diorama });
 
   let progressCb = null;
   const load = () => new Promise((resolve, reject) => {
