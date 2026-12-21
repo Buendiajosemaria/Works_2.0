@@ -297,7 +297,11 @@
      over opens unseen, keeping the screen where it is. The strip's Open and the ✕ in the foot still
      work; one closed with ✕ stays closed until it has left the screen. Links (#s-…: hero, sidebar,
      clients, address bar) open the project and go to it; the strips they pass stay shut until the
-     scroll settles. */
+     scroll settles.
+     Phones and touch tablets (José, 2026-12-21): nothing opens or folds by itself. A strip opened
+     as it came up the screen before anyone saw it, and left a gap behind it; now each project stays
+     a strip until it's tapped (Open ↓) and stays open until Collapse ↑ in its foot. Only open
+     projects run there, so a strip costs nothing until it's opened. */
   const sections = [...document.querySelectorAll('[data-collapsible]')];
   let openPage = () => false;
   const scrollToTop = (el, smooth) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
@@ -326,6 +330,7 @@
   // Its stills load ahead, so a strip never opens onto black.
   const prime = sec => { if (!primed.has(sec)) { primed.add(sec); sec.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; }); } };
   const maxAwake = () => matchMedia('(max-width: 1023px), (pointer: coarse)').matches ? 2 : 3;
+  const byHand = matchMedia('(max-width: 719px), (hover: none) and (pointer: coarse)');
   let jumping = false, ticking = false, lastScroll = 0, idleTimer = 0;
   const tick = (idle = false) => {
     ticking = false;
@@ -334,7 +339,7 @@
       const r = sec.getBoundingClientRect();
       if (held.has(sec) && (r.top > H || r.bottom < 0)) held.delete(sec);
       if (r.top < H * 2.5 && r.bottom > -H) prime(sec);
-      if (jumping) continue;
+      if (jumping || byHand.matches) continue;
       if (!isOpen(sec)) { if (!held.has(sec) && r.top < H * 0.85) expand(sec, r); }
       else if (r.top > H * 0.9) setOpen(sec, false);
     }
@@ -342,7 +347,7 @@
     const ranked = sections.map(sec => {
       const r = sec.getBoundingClientRect();
       if (isOpen(sec)) return r.bottom > -H * 0.5 && r.top < H * 1.5 ? { sec, score: H + Math.min(H, r.bottom) - Math.max(0, r.top), urgent: Math.min(H, r.bottom) - Math.max(0, r.top) > H * 0.25 } : null;
-      return r.top >= 0 && r.top < H * 1.3 ? { sec, score: H - r.top, urgent: false } : null;
+      return !byHand.matches && r.top >= 0 && r.top < H * 1.3 ? { sec, score: H - r.top, urgent: false } : null;
     }).filter(Boolean).sort((x, y) => y.score - x.score);
     const max = maxAwake();
     const keep = ranked.slice(0, max);
