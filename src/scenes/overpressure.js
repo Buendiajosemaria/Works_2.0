@@ -175,7 +175,7 @@ const FRAG = /* glsl */`
 // touch, sideways drags only, so the page still scrolls), drifts when idle, and the scroll adds a
 // little turn. Click or tap to fire a ring where you point; hold for more pressure.
 export function overpressure(ctx) {
-  const { renderer, camera, config, root, small, reduceMotion } = ctx;
+  const { renderer, camera, config, root, small, reduceMotion, testMode } = ctx;
   const canvas = root.querySelector('canvas');
   renderer.toneMapping = NoToneMapping;
   renderer.setClearColor(new Color(config.background || '#0a0a0a'), 1);
@@ -247,7 +247,8 @@ export function overpressure(ctx) {
   const runs = Array.from({ length: MAX_RUNS }, makeRun);
   const pending = makeRun();               // the pocket being charged
 
-  let clock = 0, speed = 1, lastFire = -1e9, interacted = false;
+  let clock = 0, speed = 1, lastFire = -1e9, interacted = false, held = false;
+  const holdDist = testMode && Number(new URLSearchParams(location.search).get('opd')) || 0;   // stills: camera distance
   // Pressure waves, one per burst.
   let pulseNext = 0;
   const addPulse = (p, strength, runId) => {
@@ -370,11 +371,14 @@ export function overpressure(ctx) {
       shared.uPos.value = tex;
       shared.uLo.value.set(...data.lo); shared.uHi.value.set(...data.hi);
       if (reduceMotion) { fire(new Vector3(), 0.62); runs[0].kt = 16; speed = 0; }   // one still ring
+      // test mode: ?opkt=<key> holds one ring at that key, for stills of the system
+      const hold = testMode && new URLSearchParams(location.search).get('opkt');
+      if (hold && !reduceMotion) { fire(new Vector3(), Number(new URLSearchParams(location.search).get('opc') || 0.62)); runs[0].kt = Number(hold); speed = 0; held = true; }
     },
     resize(w, h) {
       res.set(w, h);
       const a = camera.aspect;
-      view.dist = a < 0.8 ? 760 : a < 1.2 ? 440 : 340;
+      view.dist = holdDist || (a < 0.8 ? 760 : a < 1.2 ? 440 : 340);
       target.y = a < 0.8 ? -18 : 16;      // portrait: the ring sits higher, clear of the captions
     },
     render(cam, t, dt) {
@@ -400,7 +404,7 @@ export function overpressure(ctx) {
           if (!r.active) { r.mesh.visible = false; continue; }
           const kt = r.kt += dt * data.fps * r.rate * speed / data.step;      // its own clock, so slow motion eases in place
           if (kt >= data.K - 1) { r.active = false; r.mesh.visible = false; continue; }
-          r.u.uKeyDt.value = data.step / (data.fps * r.rate * Math.max(speed, 0.05));
+          r.u.uKeyDt.value = data.step / (data.fps * r.rate * (held ? 1 : Math.max(speed, 0.05)));   // a held still keeps its streaks
           r.u.uOrigin.value.copy(r.origin); r.u.uYaw.value = r.yaw; r.u.uScale.value = r.scale; r.u.uRun.value = r.id; r.u.uCharge.value = 0;
           r.mesh.visible = setKeys(r, kt) > 0;
         }

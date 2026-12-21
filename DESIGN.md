@@ -79,6 +79,7 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 - Kara: the lagoon's water fades to a disc round the boat (`uDisc`), deeper and darker than full-screen (`uDeep` 2.6, `uDim` 0.42) so it doesn't glare over the documentary; the sky isn't drawn. The village becomes a round patch (points fade by distance from its centre, `DIORAMA` define, radius 0.62 of its half-length), its ring at a low percentile of the ground's height, and fades into the film instead of the page's black. The crossfade between the two takes the lagoon away (it blends to transparent) instead of painting it black.
 - The canvas also has a soft elliptical CSS mask at its edges, so nothing (smoke, embers, far points) ever cuts on a straight line.
 - Reduced motion: film, diorama and captions stack; the diorama keeps its size, right-aligned under the film.
+- Overpressure's project page shows three stills of the live system (2026-12-21; the first still, from late in a ring, was dim and sparse and didn't look like the piece): just after the burst (wide), the ring forming and the ring tearing apart (halves). They're held with a test hook in `overpressure.js`: `?smoke=hi&opkt=<key>&opd=<camera distance>` fires one ring, holds it at that key with its streaks, and brings the camera in; captured at 2400 × 1500 ×2 and cropped to 16:10 round the ring.
 
 ### Andrea Lounge Chair (`src/scenes/chair.js`)
 
@@ -88,7 +89,9 @@ Type: **Instrument Sans** (variable, 400–700) for display and text, tight trac
 ### Crawl (`site.js`)
 
 - The stages and AUDITIVA used to pin dead still. Now the pin keeps moving: normal speed as it arrives, easing down to 4% of the scroll over about a third of a screen, crawling, then easing back up as it leaves (speed `K + (1-K)·ramp²`, ramps of ~0.3 screen).
-- The pin is taller than the screen by the distance it crawls (`--crawl`, S), so nothing shows beneath it; the section gives S back with a negative bottom margin, so the next section follows straight on. Captions, foot and disc sit S above the pin's bottom; 3D stages frame the screen-sized top of the taller canvas (`camera.setViewOffset`), and the extra strip shows more floor as the stage crawls up.
+- The pin is taller than the screen by the distance it crawls (`--crawl`, S), so nothing shows beneath it; the section gives S back with a negative bottom margin, so the next section follows straight on.
+- The crawl leaves an empty stretch under the foot by the time it ends (S less the pin's travel over the first ramp, X). Since 2026-12-21 the section gives that back too (bottom margin −(S + X)), so the next project starts right under this one's foot. Before, a phone showed about 250 px of black between one project's foot and the next film (José: "an excessive amount of space appearing at the top of each project"); now it's the gutter plus the header's 64 px (80 px on a 390 px phone). The next section's empty top overlaps only the empty stretch, so nothing is covered.
+- Phones: the film starts right under the header as the project arrives (`top: var(--top)`, not `--settle` lower) and crawls up under the header from there; its bar (Watch the film) is held `--settle` lower, where it sits at mid-crawl. Wider screens keep the `--settle` offset. Captions, foot and disc sit S above the pin's bottom; 3D stages frame the screen-sized top of the taller canvas (`camera.setViewOffset`), and the extra strip shows more floor as the stage crawls up.
 - Runs as a CSS scroll-driven animation (each section's view timeline, `cover <screen height>` for the pinned stretch) where supported, so it never lags the scroll; elsewhere it updates on scroll. Off with reduced motion.
 
 ### XO Archviz (`src/scenes/xo.js`)
