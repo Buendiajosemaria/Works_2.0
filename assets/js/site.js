@@ -240,7 +240,11 @@
         it.S = (F1 * span) / (1 + F1);
         it.T = span - it.S;
         it.pin.style.height = `${vh + it.S}px`;
-        it.sec.style.marginBottom = `${-it.S}px`;
+        // The section gives back the crawl (S) and the empty stretch the crawl leaves under its foot
+        // by the time it ends (S less the pin's travel over the first ramp), so the next project
+        // starts right under this one's foot instead of a third of a phone screen further down.
+        it.X = (F(1, it.r) - F(it.r, it.r)) * it.T;
+        it.sec.style.marginBottom = `${-(it.S + it.X)}px`;
         it.sec.style.setProperty('--crawl', `${it.S}px`);
         // How far the pin has moved up by the middle of its crawl: the project's layout is drawn
         // that much lower, so it sits where it was designed while you read it.

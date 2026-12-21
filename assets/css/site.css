@@ -385,6 +385,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   }
   .stage-copy, .aud-copy, .aud-pin > .aud-copy { left: calc(var(--lead) + 14px); right: calc(var(--gut) + var(--mw) * 0.92); bottom: calc(var(--anchor) + 22px); }
   .stage-copy .chapter-line, .aud-copy .chapter-line { font-size: 1.0625rem; line-height: 1.2; margin-top: 10px; }
+  /* Phones: the film starts right under the header as the project arrives (not --settle lower) and
+     crawls up under the header from there; its bar is held where it would be at mid-crawl. */
+  .stage-film { top: var(--top); }
+  .film-bar { top: calc(12px + var(--settle, 0px)); }
   .stage-copy .mono .tag-dim, .aud-copy .mono .tag-dim { display: none; }
   .film-watch .lbl-long, .film-time { display: none; }
   .auditiva .disc { display: none; }
